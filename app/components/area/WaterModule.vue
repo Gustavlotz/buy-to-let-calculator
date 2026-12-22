@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
+import BlueDropScore from './BlueDropScore.vue'
 import { useAreaSearch } from './areaSearch'
 import { errorText } from '../../format'
 import type { Place } from '../../location/shared'
@@ -57,7 +58,11 @@ const formatDay = (time = '') =>
 </script>
 
 <template>
-  <AreaModule title="Water" description="Interruptions to the water supply.">
+  <AreaModule
+    title="Water"
+    description="How well the municipality manages the water, and interruptions to the supply."
+  >
+    <BlueDropScore :place="place" />
     <output class="note" :class="{ error: result?.problem }" aria-label="Water search">{{
       result?.problem ?? status
     }}</output>

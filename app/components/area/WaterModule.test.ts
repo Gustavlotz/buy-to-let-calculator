@@ -9,6 +9,7 @@ import {
   type WaterAlert,
   type WaterList,
 } from '../../location/water'
+import BlueDropScore from './BlueDropScore.vue'
 import WaterModule from './WaterModule.vue'
 
 vi.mock(import('../../location/water'), async (original) => ({
@@ -53,7 +54,10 @@ const alert: WaterAlert = {
   coversPlace: true,
 }
 const mountModule = async (chosen: Place | null = place) => {
-  const wrapper = mount(WaterModule, { props: { place: chosen, notes: '' } })
+  const wrapper = mount(WaterModule, {
+    props: { place: chosen, notes: '' },
+    global: { stubs: { BlueDropScore: true } },
+  })
   await flushPromises()
   return wrapper
 }
@@ -76,6 +80,7 @@ describe('WaterModule', () => {
       /HOUT BAY: 185 unplanned water\s+alerts in the 12 months to 22 Dec 2026\..*typically had\s+4\./s,
     )
     expect(wrapper.text()).toContain('No current or planned water alerts here.')
+    expect(wrapper.getComponent(BlueDropScore).props('place')).toEqual(place)
   })
   it.each([
     [20.5, /PAROW: 1 unplanned water\s+alert in/],
