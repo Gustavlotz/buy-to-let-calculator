@@ -41,8 +41,8 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: a folder each for `schools`, `transport`, `jobs` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
-- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts` and `server/`: keep the school, transport and jobs lists current, serve them in development and add them to the build.
+- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
+- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts` and `server/`: keep the school, transport, jobs and crime lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
 - `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools, Transport and Jobs work; the others are placeholders for now.
 
@@ -94,6 +94,17 @@ Jobs shows how many formal jobs there are within 10 km of a property.
 - The count is likely too low. It leaves out informal work, jobs across a metro's border and jobs that the source could not place in an area (7% to 17% extra, depending on the metro). Jobs are spread over postal code areas, so the figures are estimates.
 - The address behind it is the one the source's public map uses. It is not documented, so it may change.
 - The source asks to be acknowledged, so keep the credit in the app.
+
+## Crime figures
+
+The crime reported to each police station, and a map of the police areas, for the Safety section.
+
+- The figures are from the police (SAPS). [za-stats](https://github.com/gab-wyk/za-stats) reads them from the police's workbooks and checks for new ones weekly. The list updates itself in the same way as the school list, and is saved as `.data/crime.json` and `crime-list.json`.
+- The police areas and their 2022 residents are from Statistics South Africa, cleaned by [Adrian Frith](https://github.com/afrith/crime-stats). They are saved as `.data/police-areas.json`. Outlines are simplified.
+- A new station takes over part of its neighbours' areas, so their figures can fall for that reason alone.
+- Until the police publish a yearly figure, the script adds up twelve months. For 2021/22 to 2024/25 the two differed by at most 3% for the whole country.
+- On 2026-12-22 the monthly figures were compared with Adrian Frith's own copy: 236 513 of 236 520 were the same. The rest are from Port St Johns, where he adds in a new station.
+- za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. Neither the police nor Statistics South Africa states terms of use. Keep the credits in the app.
 
 ## Updating the rates
 
