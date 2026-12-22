@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AreaModules from './area/AreaModules.vue'
 import LoanTable from './LoanTable.vue'
 import LocationPicker from './LocationPicker.vue'
 import LocationScores from './LocationScores.vue'
@@ -13,6 +14,7 @@ import WhatIf, { type WhatIfValues } from './WhatIf.vue'
 import YearChart from './YearChart.vue'
 import YearTable from './YearTable.vue'
 import { formatRand, isNegative } from '../format'
+import type { Place } from '../location/googlePlaces'
 import type { Property } from '../model/document'
 import { METRICS, type Metric } from '../model/metrics'
 import {
@@ -27,6 +29,7 @@ import {
 const { property } = defineProps<{ property: Property }>()
 const emit = defineEmits<{ close: []; open: [id: string]; assumptions: [] }>()
 
+const place = ref<Place | null>(null)
 const whatIf = ref<WhatIfValues>({})
 const assumptions = computed(() => assumptionsFor(property))
 const analysis = computed(() => {
@@ -132,7 +135,8 @@ function remove(): void {
     <div class="columns">
       <div class="stack">
         <PropertyForm :property="property" />
-        <LocationPicker v-model="property.placeId" />
+        <LocationPicker v-model="property.placeId" v-model:place="place" />
+        <AreaModules :place="place" />
         <PropertyOverrides :property="property" />
         <LocationScores :property="property" />
       </div>

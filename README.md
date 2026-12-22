@@ -19,6 +19,7 @@ npm run update-rates  # refresh the saved Property24 fee tables
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
 - `app/location/`: the address lookup with Google Places.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. All are placeholders for now.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 

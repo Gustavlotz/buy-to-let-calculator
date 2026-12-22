@@ -4,12 +4,13 @@ import { getPlace, mapsUrl, suggestPlaces, type Place, type PlaceSuggestion } fr
 
 /** The Google place ID, or '' when no location is chosen. */
 const placeId = defineModel<string>({ required: true })
+/** The details of that place, for the area modules. Null until Google has answered. */
+const place = defineModel<Place | null>('place', { required: true })
 
 const apiKey = useRuntimeConfig().public.googlePlacesKey
 const id = useId()
 const search = ref('')
 const suggestions = ref<PlaceSuggestion[]>([])
-const place = ref<Place | null>(null)
 const status = ref('')
 const problem = ref('')
 

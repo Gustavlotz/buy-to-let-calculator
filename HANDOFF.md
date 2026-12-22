@@ -29,6 +29,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/format.ts` | Rand, percentage and number input formatting |
 | `app/style.css` | Colour and font tokens, shared classes |
 | `app/location/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
+| `app/components/area/` | Part 2, placeholders only: schools, transport, jobs, safety, water and municipal services. Each gets the chosen `Place`; none has a data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
 | `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
 ## Still open
