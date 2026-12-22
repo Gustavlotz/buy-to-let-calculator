@@ -1,4 +1,9 @@
-import type { ListedRoute, ListedStop, SourceId, TransportPart } from '../app/location/transportTypes.ts'
+import type {
+  ListedRoute,
+  ListedStop,
+  SourceId,
+  TransportPart,
+} from '../app/location/transportTypes.ts'
 import { toTitleCase } from './schoolList.ts'
 
 /** Raise this when the saved fields change, so that saved lists are rebuilt. */
