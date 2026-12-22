@@ -8,9 +8,13 @@ defineProps<{ rules: RuleResult[] }>()
 <template>
   <ul>
     <li v-for="rule in rules" :key="rule.key">
-      <span class="icon" :class="rule.status" aria-hidden="true">{{ VERDICTS[rule.status].icon }}</span>
+      <span class="icon" :class="rule.status" aria-hidden="true">{{
+        VERDICTS[rule.status].icon
+      }}</span>
       <span>
-        <span class="sr-only">{{ { pass: 'Passes', fail: 'Fails', incomplete: 'Needs a limit' }[rule.status] }}: </span>
+        <span class="sr-only"
+          >{{ { pass: 'Passes', fail: 'Fails', incomplete: 'Needs a limit' }[rule.status] }}:
+        </span>
         <strong>{{ describeRule(rule).label }}</strong>
         <span class="detail">{{ describeRule(rule).detail }}</span>
       </span>

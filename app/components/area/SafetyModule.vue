@@ -6,5 +6,8 @@ defineProps<{ place: Place | null }>()
 </script>
 
 <template>
-  <AreaModule title="Safety" description="Reported crime in the area and the nearest police station." />
+  <AreaModule
+    title="Safety"
+    description="Reported crime in the area and the nearest police station."
+  />
 </template>

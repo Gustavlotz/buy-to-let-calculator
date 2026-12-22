@@ -58,8 +58,8 @@ const fields = [
         <span>
           Must survive the bad case
           <span class="muted explain">
-            You cover each month up to the maximum shortfall. Anything above it comes from the cash left
-            after buying, which must not run out.
+            You cover each month up to the maximum shortfall. Anything above it comes from the cash
+            left after buying, which must not run out.
           </span>
         </span>
       </label>

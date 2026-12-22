@@ -22,6 +22,7 @@ There is no CI. Git hooks run the checks on your computer; `npm install` turns t
 - The branch is named `<type>/<short-desc>`, such as `feature/school-distances`.
 - The message reads `type: description` or `type(scope): description`, with at least 15 characters of description.
 - ESLint and Stylelint pass on the whole project. Staged files also get a stricter, type-aware lint, so touching a file means fixing all its lint errors.
+- Prettier finds nothing to change. Fix the formatting with `npm run format`.
 - Tests pass, and at least 80% of the branch's new and changed code is covered, taken together. This leaves out `scripts/update-*.ts`, which download as soon as they are loaded.
 - Staged files have at most 2.5% duplicated code.
 - The type check and build pass.

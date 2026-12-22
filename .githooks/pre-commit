@@ -61,6 +61,7 @@ start() {
 echo "→ Lint, tests and duplication..."
 start "Lint" npm run --silent lint
 start "CSS lint" npm run --silent lint:css
+start "Formatting" npm run --silent format:check
 start "Tests" npm run --silent test:coverage
 if [ "${#staged_files[@]}" -gt 0 ]; then
   start "Type-aware lint (staged files)" npm run --silent lint:typed -- "${staged_files[@]}"

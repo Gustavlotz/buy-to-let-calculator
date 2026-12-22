@@ -68,7 +68,11 @@ export const METRICS = {
     (a) => a.scenarios.base.totalInvested,
     'Upfront plus every month that runs short',
   ),
-  profit: rand('Profit after the sale', (a) => a.scenarios.base.profit, 'All cash in less all cash out'),
+  profit: rand(
+    'Profit after the sale',
+    (a) => a.scenarios.base.profit,
+    'All cash in less all cash out',
+  ),
 } satisfies Record<string, Metric>
 
 export const VERDICTS: Record<Verdict, { icon: string; label: string }> = {

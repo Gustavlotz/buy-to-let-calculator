@@ -41,7 +41,9 @@ const analysis = computed(() => {
 const base = computed(() => analysis.value?.scenarios.base)
 const isTrust = computed(() => assumptions.value.owner === 'trust')
 const placeholders = computed(() => unconfirmedSettings(property).length)
-const listingUrl = computed(() => (/^https?:\/\//i.test(property.url.trim()) ? property.url.trim() : null))
+const listingUrl = computed(() =>
+  /^https?:\/\//i.test(property.url.trim()) ? property.url.trim() : null,
+)
 
 const headline: Metric[] = [
   METRICS.cashBeforeTax,
@@ -98,7 +100,8 @@ function keep(): void {
   const { rent, ...changed } = whatIf.value
   if (rent !== undefined) updateProperty(property, { rent })
   if (changed.bondRatePct !== undefined) setOverride(property, 'bondRatePct', changed.bondRatePct)
-  if (changed.occupancyPct !== undefined) setOverride(property, 'occupancyPct', changed.occupancyPct)
+  if (changed.occupancyPct !== undefined)
+    setOverride(property, 'occupancyPct', changed.occupancyPct)
   whatIf.value = {}
 }
 function remove(): void {
@@ -128,7 +131,11 @@ function remove(): void {
     </div>
 
     <p v-if="placeholders" class="warning">
-      {{ placeholders === 1 ? '1 assumption behind these results is' : `${placeholders} assumptions behind these results are` }}
+      {{
+        placeholders === 1
+          ? '1 assumption behind these results is'
+          : `${placeholders} assumptions behind these results are`
+      }}
       still a placeholder, not your figure.
       <button type="button" class="link" @click="emit('assumptions')">Review assumptions</button>
     </p>
@@ -170,7 +177,9 @@ function remove(): void {
           <dl class="headline">
             <div v-for="metric in headline" :key="metric.label">
               <dt>{{ metric.label }}</dt>
-              <dd :class="{ negative: isNegative(metric.text(analysis)) }">{{ metric.text(analysis) }}</dd>
+              <dd :class="{ negative: isNegative(metric.text(analysis)) }">
+                {{ metric.text(analysis) }}
+              </dd>
               <dd class="muted">{{ metric.hint }}</dd>
             </div>
           </dl>
@@ -179,7 +188,9 @@ function remove(): void {
               <dt>
                 {{ metric.label }} <span v-if="metric.hint" class="muted">{{ metric.hint }}</span>
               </dt>
-              <dd :class="{ negative: isNegative(metric.text(analysis)) }">{{ metric.text(analysis) }}</dd>
+              <dd :class="{ negative: isNegative(metric.text(analysis)) }">
+                {{ metric.text(analysis) }}
+              </dd>
             </div>
           </dl>
         </section>

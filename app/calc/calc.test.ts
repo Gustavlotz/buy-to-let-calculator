@@ -3,7 +3,13 @@ import { irr, presentValue } from './irr'
 import { maxOffer } from './maxOffer'
 import { project } from './projection'
 import { checkRules, lowestReserve, verdictOf, type RuleLimits } from './rules'
-import { donationsTax, personalGainsTax, taxPersonalProfit, taxTrustProfit, trustGainsTax } from './tax'
+import {
+  donationsTax,
+  personalGainsTax,
+  taxPersonalProfit,
+  taxTrustProfit,
+  trustGainsTax,
+} from './tax'
 import { plain, testDeal, trust } from './testData'
 import type { Assumptions } from './types'
 import { monthlyFigures, upfrontCosts, yearOneRatios } from './yearOne'
@@ -51,12 +57,12 @@ describe('year 1', () => {
 
 describe('IRR', () => {
   it('finds the yearly rate', () => {
-    const flows = [-100, ...Array(11).fill(0), 110]
+    const flows = [-100, ...Array<number>(11).fill(0), 110]
     expect(irr(flows)).toBeCloseTo(0.1, 8)
     expect(presentValue(flows, 0.1)).toBeCloseTo(0, 8)
   })
   it('handles a loss', () => {
-    expect(irr([-100, ...Array(11).fill(0), 50])).toBeCloseTo(-0.5, 8)
+    expect(irr([-100, ...Array<number>(11).fill(0), 50])).toBeCloseTo(-0.5, 8)
   })
   it('is null without both money in and money out', () => {
     expect(irr([-100, -5])).toBeNull()

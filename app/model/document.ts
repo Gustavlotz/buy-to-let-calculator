@@ -229,7 +229,10 @@ function readProperty(value: unknown, path: string): Property {
     schoolNotes: readText(source, 'schoolNotes'),
     transportNotes: readText(source, 'transportNotes'),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
-    overrides: readSettings(asObject(source.overrides ?? {}, `${path}.overrides`), `${path}.overrides`),
+    overrides: readSettings(
+      asObject(source.overrides ?? {}, `${path}.overrides`),
+      `${path}.overrides`,
+    ),
   }
 }
 

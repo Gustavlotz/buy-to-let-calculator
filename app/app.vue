@@ -28,7 +28,14 @@ async function onFile(event: Event): Promise<void> {
       <div class="actions">
         <button type="button" class="button" @click="filePicker?.click()">Import</button>
         <button type="button" class="button" @click="exportDocument">Export</button>
-        <input ref="filePicker" type="file" accept=".json,application/json" hidden @change="onFile" />
+        <input
+          ref="filePicker"
+          type="file"
+          accept=".json,application/json"
+          aria-label="File to import"
+          hidden
+          @change="onFile"
+        />
       </div>
     </div>
     <nav aria-label="Sections">
@@ -52,8 +59,9 @@ async function onFile(event: Event): Promise<void> {
   </main>
 
   <footer class="muted">
-    Decision support, not tax or financial advice. Have a trust tax specialist check the trust deed, the
-    funding method and the tax formulas before you rely on these results. Your data stays in this browser.
+    Decision support, not tax or financial advice. Have a trust tax specialist check the trust deed,
+    the funding method and the tax formulas before you rely on these results. Your data stays in
+    this browser.
   </footer>
 </template>
 

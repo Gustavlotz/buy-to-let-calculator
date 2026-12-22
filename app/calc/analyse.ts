@@ -2,12 +2,7 @@ import { maxOffer } from './maxOffer'
 import { project, type Projection } from './projection'
 import { checkRules, verdictOf, type RuleLimits, type RuleResult, type Verdict } from './rules'
 import type { Assumptions, Deal, Scenario } from './types'
-import {
-  monthlyFigures,
-  yearOneRatios,
-  type MonthlyFigures,
-  type YearOneRatios,
-} from './yearOne'
+import { monthlyFigures, yearOneRatios, type MonthlyFigures, type YearOneRatios } from './yearOne'
 
 export type ScenarioName = 'base' | 'best' | 'bad'
 

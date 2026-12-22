@@ -75,7 +75,9 @@ const ruleOf = (column: Column, key: string) =>
           <label for="sort">Sort by</label>
           <div class="control">
             <select id="sort" v-model="sort">
-              <option v-for="(option, key) in SORTS" :key="key" :value="key">{{ option.label }}</option>
+              <option v-for="(option, key) in SORTS" :key="key" :value="key">
+                {{ option.label }}
+              </option>
             </select>
           </div>
         </div>
@@ -96,7 +98,9 @@ const ruleOf = (column: Column, key: string) =>
             <tbody>
               <tr>
                 <th scope="row">Asking price</th>
-                <td v-for="{ property } in columns" :key="property.id">{{ formatRand(property.price!) }}</td>
+                <td v-for="{ property } in columns" :key="property.id">
+                  {{ formatRand(property.price!) }}
+                </td>
               </tr>
               <tr v-for="metric in metrics" :key="metric.label">
                 <th scope="row">{{ metric.label }}</th>
@@ -123,7 +127,9 @@ const ruleOf = (column: Column, key: string) =>
                   :class="ruleOf(column, key).status"
                 >
                   <strong>{{
-                    { pass: '✓ Pass', fail: '✕ Fail', incomplete: '? Needs limits' }[ruleOf(column, key).status]
+                    { pass: '✓ Pass', fail: '✕ Fail', incomplete: '? Needs limits' }[
+                      ruleOf(column, key).status
+                    ]
                   }}</strong>
                   {{ describeRule(ruleOf(column, key)).detail }}
                 </td>
