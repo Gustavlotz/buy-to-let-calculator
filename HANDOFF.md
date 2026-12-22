@@ -31,7 +31,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/format.ts` | Rand, percentage and number input formatting |
 | `app/style.css` | Colour and font tokens, shared classes |
 | `app/location/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
-| `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/schoolList.ts` runs that by itself in development, and `server/routes/school-list.get.ts` serves it |
+| `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/schoolList.ts` runs that by itself in development and before each build, and `server/routes/school-list.json.get.ts` serves it and becomes a file in the static site |
 | `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport, jobs, safety, water and municipal services are placeholders with no data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
 | `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
@@ -48,7 +48,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
-- The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git or the static build, because the department reserves all rights.
+- The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).
 - Location module: start small and extend later. The Google key may sit in the browser while the app is local.
 
 ## Spec, condensed
