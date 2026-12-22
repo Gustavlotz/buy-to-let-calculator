@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   checkComplete,
+  findUpdateDay,
   findYear,
   readMunicipalities,
   type Amount,
@@ -43,6 +44,16 @@ describe('checkComplete', () => {
   it('rejects an answer with rows missing', () => {
     expect(checkComplete([1, 2], 2)).toEqual([1, 2])
     expect(() => checkComplete([1, 2], 3)).toThrow('only 2 of 3 rows')
+  })
+})
+
+describe('findUpdateDay', () => {
+  it('takes the newest day', () => {
+    const times = ['2026-12-08T09:51', '2026-12-09T00:30', '2026-11-30T08:00']
+    expect(findUpdateDay(times)).toBe('2026-12-09')
+  })
+  it.each([undefined, 'soon'])('rejects a dataset updated "%s"', (time) => {
+    expect(() => findUpdateDay(['2026-12-08T09:51', time])).toThrow('when it was updated')
   })
 })
 

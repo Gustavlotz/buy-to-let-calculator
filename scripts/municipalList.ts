@@ -5,7 +5,7 @@ import {
   type Opinion,
 } from '../app/location/municipal/municipalTypes.ts'
 
-export const LIST_VERSION = 1
+export const LIST_VERSION = 2
 export const AUDIT_YEARS = 5
 /** There are 257, so fewer finished audits mean that the year's results are still coming in. */
 const MIN_AUDITS = 200
@@ -38,6 +38,13 @@ export function checkComplete<T>(rows: T[], total: number): T[] {
     throw new Error(`The source sent only ${rows.length} of ${total} rows`)
   }
   return rows
+}
+
+/** The newest day in the datasets' update times, such as "2026-12-08T09:51". */
+export function findUpdateDay(times: (string | undefined)[]): string {
+  const newest = Math.max(...times.map((time) => Date.parse(time?.slice(0, 10) ?? '')))
+  if (!Number.isFinite(newest)) throw new Error('The source does not say when it was updated')
+  return new Date(newest).toISOString().slice(0, 10)
 }
 
 const isOpinion = (code: string): code is Opinion => Object.hasOwn(OPINIONS, code)

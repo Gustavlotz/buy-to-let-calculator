@@ -30,6 +30,8 @@ const { result, status, load } = useAreaSearch(
 
 /** 2025 becomes "2024/25". */
 const formatYear = (year: number) => `${year - 1}/${String(year).slice(-2)}`
+const formatDay = (day: string) =>
+  new Date(day).toLocaleDateString('en-ZA', { timeZone: 'UTC', dateStyle: 'long' })
 const formatAmount = (amount: number) =>
   amount < 100_000 ? formatRand(amount) : `R${formatRate(amount / 1_000_000)} million`
 const describeBadSpending = ({ badSpending = 0, badSpendingPct }: MunicipalFigures) => {
@@ -79,7 +81,8 @@ const describeBadSpending = ({ badSpending = 0, badSpendingPct }: MunicipalFigur
           are fixed in this street. Ask the neighbours. Source:
           <a href="https://municipaldata.treasury.gov.za" target="_blank" rel="noopener noreferrer"
             >Municipal Money, National Treasury<span class="sr-only"> in a new tab</span></a
-          >.
+          >, updated {{ formatDay(result.services.updatedOn) }}. The percentages and typical figures
+          are this app's own calculations.
         </p>
       </template>
     </template>
