@@ -44,6 +44,13 @@ export function formatDistance(km: number): string {
   return metres < 1000 ? `${metres}${NBSP}m` : `${group(km, 1)}${NBSP}km`
 }
 
+/** "35 min" or "1 h 5 min". */
+export function formatMinutes(minutes: number): string {
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60]
+  if (hours === 0) return `${rest}${NBSP}min`
+  return rest === 0 ? `${hours}${NBSP}h` : `${hours}${NBSP}h ${rest}${NBSP}min`
+}
+
 /** Plain number for a text field: 10.75 becomes "10,75". */
 export function formatInput(value: number | null): string {
   if (value === null) return ''

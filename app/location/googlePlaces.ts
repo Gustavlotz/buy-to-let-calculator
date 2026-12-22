@@ -1,5 +1,6 @@
 import { errorText } from '../format'
 import { distanceKm, type Coordinates } from './distance'
+import { requestGoogle } from './googleApi'
 
 /**
  * Google Places API (New), called straight from the browser.
@@ -25,27 +26,10 @@ export interface Place {
   longitude: number
 }
 
-type RequestOptions = Omit<RequestInit, 'headers'> & { headers: Record<string, string> }
-
-async function request<T>(apiKey: string, path: string, init: RequestOptions): Promise<T> {
-  const response = await fetch(`${API}/${path}`, {
-    ...init,
-    headers: { 'X-Goog-Api-Key': apiKey, ...init.headers },
-  })
-  const body: unknown = await response.json().catch(() => null)
-  if (!response.ok) {
-    const failure = body as { error?: { message?: string } } | null
-    throw new Error(
-      failure?.error?.message ?? `Google Places answered with status ${response.status}`,
-    )
-  }
-  return body as T
-}
-
 /** A failed lookup in words the user can act on. */
-export function describeProblem(error: unknown): string {
+export function describeProblem(error: unknown, service = 'Google Places'): string {
   if (error instanceof TypeError) return 'Could not reach Google. Check your connection.'
-  return `Google Places: ${errorText(error)}`
+  return `${service}: ${errorText(error)}`
 }
 
 interface AutocompleteResponse {
@@ -68,12 +52,21 @@ export async function suggestPlaces(
   sessionToken: string,
   signal?: AbortSignal,
 ): Promise<PlaceSuggestion[]> {
-  const { suggestions = [] } = await request<AutocompleteResponse>(apiKey, 'places:autocomplete', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input, sessionToken, includedRegionCodes: ['za'], languageCode: 'en' }),
-    signal,
-  })
+  const { suggestions = [] } = await requestGoogle<AutocompleteResponse>(
+    apiKey,
+    `${API}/places:autocomplete`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        input,
+        sessionToken,
+        includedRegionCodes: ['za'],
+        languageCode: 'en',
+      }),
+      signal,
+    },
+  )
   return suggestions.flatMap(({ placePrediction: place }) =>
     place
       ? [
@@ -102,9 +95,9 @@ export async function getPlace(
 ): Promise<Place> {
   const query = new URLSearchParams({ languageCode: 'en' })
   if (sessionToken) query.set('sessionToken', sessionToken)
-  const place = await request<DetailsResponse>(
+  const place = await requestGoogle<DetailsResponse>(
     apiKey,
-    `places/${encodeURIComponent(placeId)}?${query}`,
+    `${API}/places/${encodeURIComponent(placeId)}?${query}`,
     {
       headers: { 'X-Goog-FieldMask': 'id,formattedAddress,location' },
       signal,
@@ -153,20 +146,24 @@ export async function findNearby(
   signal?: AbortSignal,
 ): Promise<NearbyPlace[]> {
   const center = { latitude, longitude }
-  const { places = [] } = await request<NearbyResponse>(apiKey, 'places:searchNearby', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Goog-FieldMask':
-        'places.id,places.displayName,places.location,places.googleMapsUri,places.businessStatus',
+  const { places = [] } = await requestGoogle<NearbyResponse>(
+    apiKey,
+    `${API}/places:searchNearby`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-FieldMask':
+          'places.id,places.displayName,places.location,places.googleMapsUri,places.businessStatus',
+      },
+      body: JSON.stringify({
+        ...query,
+        languageCode: 'en',
+        locationRestriction: { circle: { center, radius: radiusKm * 1000 } },
+      }),
+      signal,
     },
-    body: JSON.stringify({
-      ...query,
-      languageCode: 'en',
-      locationRestriction: { circle: { center, radius: radiusKm * 1000 } },
-    }),
-    signal,
-  })
+  )
   return places
     .filter(({ businessStatus = 'OPERATIONAL' }) => businessStatus === 'OPERATIONAL')
     .slice(0, limit)

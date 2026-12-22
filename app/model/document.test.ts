@@ -21,6 +21,7 @@ describe('saved document', () => {
     property.scores.area = { score: 4, note: 'Near the station' }
     doc.properties.push(property)
     doc.confirmed = ['depositPct']
+    doc.destinations = [{ placeId: 'ChIJ2', name: 'Work' }]
     doc.rules.stress.bad.valueGrowthPct = null
     expect(roundTrip(doc)).toEqual(doc)
   })
@@ -36,6 +37,7 @@ describe('saved document', () => {
     ['missing properties', { ...emptyDocument(), properties: undefined }],
     ['a number out of range', { ...emptyDocument(), assumptions: { depositPct: 150 } }],
     ['text for a number', { ...emptyDocument(), properties: [{ price: '950000' }] }],
+    ['destinations that are not a list', { ...emptyDocument(), destinations: 'Work' }],
     ['an unknown choice', { ...emptyDocument(), assumptions: { owner: 'company' } }],
   ])('rejects %s', (_, value) => {
     expect(() => parseDocument(typeof value === 'string' ? value : JSON.stringify(value))).toThrow()
@@ -44,6 +46,15 @@ describe('saved document', () => {
     const { placeId: _, schoolNotes: _s, transportNotes: _t, ...old } = emptyProperty()
     const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
     expect(properties).toMatchObject([{ placeId: '', schoolNotes: '', transportNotes: '' }])
+  })
+  it('loads files saved before there were destinations', () => {
+    expect(roundTrip({ ...emptyDocument(), destinations: undefined }).destinations).toEqual([])
+  })
+  it('keeps one destination for each place', () => {
+    const destinations = [{ placeId: 'a', name: 'Old' }, { placeId: 'a' }, { name: 'No place' }]
+    expect(roundTrip({ ...emptyDocument(), destinations }).destinations).toEqual([
+      { placeId: 'a', name: 'Unnamed' },
+    ])
   })
   it('gives repeated ids a new id', () => {
     const property = emptyProperty()

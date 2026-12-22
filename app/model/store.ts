@@ -9,6 +9,7 @@ import {
   parseDocument,
   toDeal,
   type CalculatorDocument,
+  type Destination,
   type Property,
 } from './document'
 import { SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
@@ -117,6 +118,20 @@ export function deleteProperty(property: Property): boolean {
   if (!window.confirm(`Delete "${property.name || 'Unnamed property'}"?`)) return false
   doc.value.properties = doc.value.properties.filter((p) => p.id !== property.id)
   return true
+}
+
+/** Each one costs two searches for every property that is opened. */
+export const MAX_DESTINATIONS = 5
+
+/** Adding a place again renames it. */
+export function addDestination(destination: Destination): void {
+  const { destinations } = doc.value
+  const known = destinations.find(({ placeId }) => placeId === destination.placeId)
+  if (known) known.name = destination.name
+  else destinations.push(destination)
+}
+export function removeDestination(placeId: string): void {
+  doc.value.destinations = doc.value.destinations.filter((item) => item.placeId !== placeId)
 }
 
 export function confirmSetting(key: AssumptionKey): void {

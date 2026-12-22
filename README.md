@@ -40,7 +40,7 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: the address lookup with Google Places, and nearby schools and transport.
+- `app/location/`: the address lookup with Google Places, nearby schools and transport, and travel times with Google Routes.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts` and `server/`: keep the school and transport lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
 - `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools and Transport work; the others are placeholders for now.
@@ -49,8 +49,8 @@ Development stays on port 5173 because localStorage belongs to one address: on a
 
 ## Location lookup
 
-1. In Google Cloud, enable **Places API (New)** on a project with billing and create an API key.
-2. Restrict the key to that API and to the website `http://localhost:5173`. The browser can see the key, so also set a daily quota.
+1. In Google Cloud, enable **Places API (New)** and **Routes API** on a project with billing and create an API key.
+2. Restrict the key to those two APIs and to the website `http://localhost:5173`. The browser can see the key, so also set a daily quota.
 3. Put it in `.env`, which git ignores, and restart `npm run dev`:
 
    ```sh
@@ -59,7 +59,9 @@ Development stays on port 5173 because localStorage belongs to one address: on a
 
 Opening a property that has a location also looks up nearby universities. That makes one billed Nearby Search call for each location, and again after the page is reloaded.
 
-A property saves only its Google place ID. Google's terms do not allow saving addresses, so the address is fetched each time the property is opened.
+Travel times go to at most five places that the owner names. Google bills each place twice for every location: a drive in traffic (Compute Routes Pro) and public transport (which appears to be Compute Routes Essentials). The answers are kept until the page is reloaded.
+
+A property saves only its Google place ID, and so does a place for travel times, next to the owner's own name for it. Google's terms do not allow saving travel times either. Google's terms do not allow saving addresses, so the address is fetched each time the property is opened.
 
 ## School list
 
