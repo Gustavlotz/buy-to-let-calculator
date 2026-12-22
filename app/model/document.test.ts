@@ -56,6 +56,10 @@ describe('saved document', () => {
       { placeId: 'a', name: 'Unnamed' },
     ])
   })
+  it('keeps at most five destinations, because each one is billed', () => {
+    const destinations = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ placeId: id, name: id }))
+    expect(roundTrip({ ...emptyDocument(), destinations }).destinations).toHaveLength(5)
+  })
   it('gives repeated ids a new id', () => {
     const property = emptyProperty()
     const { properties } = roundTrip({ ...emptyDocument(), properties: [property, property] })

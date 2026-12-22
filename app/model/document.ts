@@ -43,6 +43,9 @@ export interface Rules {
   stress: Record<'best' | 'bad', Scenario>
 }
 
+/** Each destination costs two searches for every property that is opened. */
+export const MAX_DESTINATIONS = 5
+
 /** Somewhere a tenant would travel to. Google's terms allow saving the ID, not Google's name. */
 export interface Destination {
   placeId: string
@@ -239,7 +242,7 @@ function readDestinations(value: unknown = []): Destination[] {
     const placeId = readText(source, 'placeId')
     if (placeId) byPlace.set(placeId, { placeId, name: readText(source, 'name') || 'Unnamed' })
   })
-  return [...byPlace.values()]
+  return [...byPlace.values()].slice(0, MAX_DESTINATIONS)
 }
 
 /** Checks saved or imported data. Throws an Error that says what is wrong. */

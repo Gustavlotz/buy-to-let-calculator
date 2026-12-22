@@ -1,6 +1,6 @@
 # Rental property calculator
 
-Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional location lookup sends what you type there to Google. The official school list is a file in the built site.
+Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional place searches send what you type there to Google, and the travel times and nearby places send it the chosen locations. The official school list is a file in the built site.
 
 **This is decision support, not tax or financial advice.** A trust tax specialist must check the trust deed, the funding method and the tax formulas before you rely on the results.
 
@@ -59,9 +59,9 @@ Development stays on port 5173 because localStorage belongs to one address: on a
 
 Opening a property that has a location also looks up nearby universities. That makes one billed Nearby Search call for each location, and again after the page is reloaded.
 
-Travel times go to at most five places that the owner names. Google bills each place twice for every location: a drive in traffic (Compute Routes Pro) and public transport (which appears to be Compute Routes Essentials). The answers are kept until the page is reloaded.
+Travel times go to at most five places that the owner names. Google bills each place twice for every location: a drive in traffic (Compute Routes Pro) and public transport (which appears to be Compute Routes Essentials). The answers are kept until the page is reloaded. Searching for a place to add is billed too, for each suggestion request.
 
-A property saves only its Google place ID, and so does a place for travel times, next to the owner's own name for it. Google's terms do not allow saving travel times either. Google's terms do not allow saving addresses, so the address is fetched each time the property is opened.
+A property saves only its Google place ID. A place for travel times saves its ID and the owner's own name for it. Google's terms do not allow saving addresses or travel times, so they are fetched again.
 
 ## School list
 

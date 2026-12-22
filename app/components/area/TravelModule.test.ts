@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { suggestPlaces } from '../../location/googlePlaces'
 import { findTravelTime } from '../../location/travelTimes'
@@ -19,7 +19,7 @@ vi.stubGlobal('useRuntimeConfig', () => ({ public: { googlePlacesKey: 'key' } })
 const place = { placeId: 'home', address: '1 Main Rd', latitude: -33.9, longitude: 18.4 }
 const work = { placeId: 'work', name: 'Work' }
 const mountModule = async (chosen: typeof place | null = place) => {
-  const wrapper = mount(TravelModule, { props: { place: chosen } })
+  const wrapper = mount(TravelModule, { props: { place: chosen }, attachTo: document.body })
   await flushPromises()
   return wrapper
 }
@@ -38,6 +38,7 @@ describe('TravelModule', () => {
         ),
       )
   })
+  enableAutoUnmount(afterEach)
   afterEach(() => {
     vi.useRealTimers()
   })
@@ -71,12 +72,20 @@ describe('TravelModule', () => {
     expect(times(wrapper)).toHaveLength(4)
     expect(wrapper.find('input[type="search"]').exists()).toBe(false)
   })
-  it('removes a place', async () => {
+  it('asks once for each time when the first place is added', async () => {
+    doc.value.destinations = []
+    await mountModule()
+    doc.value.destinations = [work]
+    await flushPromises()
+    expect(findTravelTime).toHaveBeenCalledTimes(2)
+  })
+  it('removes a place, and moves the focus to the name field', async () => {
     const wrapper = await mountModule()
     await wrapper.get('li button').trigger('click')
     await flushPromises()
     expect(doc.value.destinations).toEqual([])
     expect(wrapper.find('.warning').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.get('input[type="text"]').element)
   })
   it('stops at five places', async () => {
     doc.value.destinations = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ placeId: id, name: id }))

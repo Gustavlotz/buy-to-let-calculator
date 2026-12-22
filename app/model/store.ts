@@ -120,9 +120,6 @@ export function deleteProperty(property: Property): boolean {
   return true
 }
 
-/** Each one costs two searches for every property that is opened. */
-export const MAX_DESTINATIONS = 5
-
 /** Adding a place again renames it. */
 export function addDestination(destination: Destination): void {
   const { destinations } = doc.value

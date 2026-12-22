@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import AreaModule from './AreaModule.vue'
 import { useAreaSearch } from './areaSearch'
 import PlaceSearch from '../PlaceSearch.vue'
@@ -12,13 +12,15 @@ import {
   type TravelMode,
   type TravelTime,
 } from '../../location/travelTimes'
-import { addDestination, doc, MAX_DESTINATIONS, removeDestination } from '../../model/store'
+import { MAX_DESTINATIONS } from '../../model/document'
+import { addDestination, doc, removeDestination } from '../../model/store'
 
 const props = defineProps<{ place: Place | null }>()
 
 const apiKey = useRuntimeConfig().public.googlePlacesKey
 const id = useId()
 const name = ref('')
+const nameField = useTemplateRef<HTMLInputElement>('nameField')
 const destinations = computed(() => doc.value.destinations)
 
 interface Search {
@@ -54,8 +56,8 @@ const { result, status, load } = useAreaSearch(
   () => (destinations.value.length ? props.place : null),
   'Looking for travel times…',
   search,
+  () => destinations.value.map(({ placeId }) => placeId).join(' '),
 )
-watch(() => destinations.value.map(({ placeId }) => placeId).join(' '), load)
 
 const problems = computed(() => result.value?.problems ?? [])
 const departs = computed(() =>
@@ -72,9 +74,19 @@ function describe(placeId: string, mode: TravelMode): string {
   if (time === null) return 'No route known'
   return time.isWalk ? `${formatMinutes(time.minutes)}, all on foot` : formatMinutes(time.minutes)
 }
-function add(placeId: string): void {
+/** The button that was pressed is gone, so keyboard users need a new place to continue from. */
+async function focusName(): Promise<void> {
+  await nextTick()
+  nameField.value?.focus()
+}
+async function add(placeId: string): Promise<void> {
   addDestination({ placeId, name: name.value.trim() })
   name.value = ''
+  await focusName()
+}
+async function remove(placeId: string): Promise<void> {
+  removeDestination(placeId)
+  await focusName()
 }
 </script>
 
@@ -87,7 +99,7 @@ function add(placeId: string): void {
       <li v-for="destination in destinations" :key="destination.placeId">
         <div class="head">
           <strong>{{ destination.name }}</strong>
-          <button type="button" class="link muted" @click="removeDestination(destination.placeId)">
+          <button type="button" class="link muted" @click="remove(destination.placeId)">
             Remove<span class="sr-only"> {{ destination.name }}</span>
           </button>
         </div>
@@ -128,7 +140,14 @@ function add(placeId: string): void {
       <div class="field">
         <label :for="id">Name a place to add</label>
         <div class="control">
-          <input :id="id" v-model="name" type="text" autocomplete="off" placeholder="Work" />
+          <input
+            :id="id"
+            ref="nameField"
+            v-model="name"
+            type="text"
+            autocomplete="off"
+            placeholder="Work"
+          />
         </div>
       </div>
       <PlaceSearch v-if="name.trim()" :label="`Find ${name.trim()}`" @pick="add" />
