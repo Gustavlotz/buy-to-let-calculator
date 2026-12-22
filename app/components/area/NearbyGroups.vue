@@ -54,6 +54,7 @@ watch(
             </a>
             <template v-else>{{ item.name }}</template>
             <div v-if="item.about" class="about">{{ item.about }}</div>
+            <span v-if="item.isOldSurvey" class="badge">Old survey</span>
           </div>
           <span class="distance">{{ formatDistance(item.distanceKm) }}</span>
         </li>

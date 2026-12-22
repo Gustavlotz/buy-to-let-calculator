@@ -49,7 +49,19 @@ describe('TransportModule', () => {
     expect(wrapper.text()).toContain('Bellville – Sea Point')
     expect(wrapper.find('li a').exists()).toBe(false)
     expect(wrapper.get('.warning a').attributes('href')).toContain('openstreetmap.org/copyright')
-    expect(wrapper.text()).not.toMatch(/may be incomplete|could not be downloaded/)
+    expect(wrapper.text()).not.toMatch(/Old survey|may be incomplete|could not be downloaded/)
+  })
+  it('marks old surveys and explains the mark', async () => {
+    vi.mocked(findTransport).mockResolvedValue(
+      found([item('Recent'), { ...item('Old'), isOldSurvey: true }]),
+    )
+    const wrapper = await mountModule()
+    expect(wrapper.findAll('li').map((row) => row.find('.badge').exists())).toEqual([
+      false,
+      true,
+      false,
+    ])
+    expect(wrapper.get('.warning').text()).toContain('more than five years ago')
   })
   it('asks Google when the list has no bus stop here', async () => {
     vi.mocked(findTransport).mockResolvedValue(found([]))

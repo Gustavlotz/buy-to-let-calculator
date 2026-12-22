@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { findNearby } from './googlePlaces'
 import type { ListedRoute, ListedStop, TransportList } from './transportTypes'
 
@@ -57,6 +57,9 @@ const search = async () => (await load()).findTransport(place)
 beforeEach(() => {
   vi.mocked(findNearby).mockReset()
 })
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('findTransport', () => {
   it('groups stops by kind, each within its own distance and nearest first', async () => {
@@ -93,6 +96,16 @@ describe('findTransport', () => {
     expect(a?.about).toBe('2 destinations (City of Cape Town, 2024)')
     expect(b?.about).toBe('OpenStreetMap')
     expect(new URL(a?.url ?? '').searchParams.get('query')).toMatch(/^-33\.9\d*,18\.4$/)
+  })
+  it('marks what was surveyed more than five years ago', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z') })
+    answer([
+      stop('Old', 'taxi', 1, { source: 'johannesburg', year: 2020 }),
+      stop('Recent', 'taxi', 2, { source: 'capeTown', year: 2021 }),
+      stop('Undated', 'taxi', 3),
+    ])
+    const { groups } = await search()
+    expect(groups[2]?.items.map(({ isOldSurvey }) => isOldSurvey)).toEqual([true, false, false])
   })
   it('lists routes that pass close by, once for both directions', async () => {
     answer(
@@ -140,6 +153,12 @@ describe('removeDuplicates', () => {
   it('within one list, drops only the same name', async () => {
     const stops = [stop('A', 'bus', 0), stop('A', 'bus', 0.05), stop('B', 'bus', 0.05)]
     expect(await names(...stops)).toEqual(['A', 'B'])
+  })
+  it('keeps the newest survey of a place', async () => {
+    const { removeDuplicates } = await load()
+    const surveyed = (year: number) =>
+      stop('Metro Mall', 'taxi', 0, { source: 'johannesburg', year })
+    expect(removeDuplicates([surveyed(2012), surveyed(2025)])).toEqual([surveyed(2025)])
   })
   it('keeps a different kind of stop, and a Gautrain station beside a Metrorail one', async () => {
     expect(await names(city, stop('Rank', 'taxi', 0))).toEqual(['City', 'Rank'])

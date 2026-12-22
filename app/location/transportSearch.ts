@@ -21,6 +21,7 @@ const SOURCES: Record<SourceId, string> = {
   osm: 'OpenStreetMap',
 }
 const LIMIT = 20
+const OLD_AFTER_YEARS = 5
 const BUS_RADIUS_KM = 2
 const ROUTE_RADIUS_KM = 0.5
 const CITY_RANK_RADIUS_KM = 10
@@ -98,13 +99,14 @@ function isSamePlace(a: ListedStop, b: ListedStop): boolean {
   )
 }
 
-/** A city's own stop wins over the same one on OpenStreetMap. */
+/** A city's own stop wins over the same one on OpenStreetMap, and a newer survey over an older. */
 export function removeDuplicates(stops: ListedStop[]): ListedStop[] {
-  const citiesFirst = stops.toSorted(
-    (a, b) => Number(a.source === 'osm') - Number(b.source === 'osm'),
+  const bestFirst = stops.toSorted(
+    (a, b) =>
+      Number(a.source === 'osm') - Number(b.source === 'osm') || (b.year ?? 0) - (a.year ?? 0),
   )
   const kept: ListedStop[] = []
-  for (const stop of citiesFirst) {
+  for (const stop of bestFirst) {
     if (!kept.some((other) => isSamePlace(other, stop))) kept.push(stop)
   }
   return kept
@@ -122,6 +124,7 @@ function toItem(stop: ListedStop, distance: number): NearbyItem {
     url: mapsUrl(`${latitude},${longitude}`),
     distanceKm: distance,
     about: about ? `${about} (${origin})` : origin,
+    isOldSurvey: year !== undefined && new Date().getFullYear() - year > OLD_AFTER_YEARS,
   }
 }
 
