@@ -1,0 +1,262 @@
+import type { RuleLimits } from '../calc/rules'
+import type { Assumptions, Deal, Scenario } from '../calc/types'
+import {
+  DEFAULT_ASSUMPTIONS,
+  PROPERTY_LIMITS,
+  RULE_LIMITS,
+  SCENARIO_LIMITS,
+  SCORES,
+  SETTINGS,
+  type AssumptionKey,
+  type NumberLimits,
+  type ScoreKey,
+  type Setting,
+} from './fields'
+
+export const SCHEMA_VERSION = 1
+
+export interface Property {
+  id: string
+  name: string
+  url: string
+  area: string
+  price: number | null
+  rent: number | null
+  levies: number | null
+  rates: number | null
+  rentSource: string
+  date: string
+  notes: string
+  isNewBuild: boolean
+  overrides: Partial<Assumptions>
+  scores: Record<ScoreKey, { score: number | null; note: string }>
+}
+
+export interface Rules {
+  limits: RuleLimits
+  stress: Record<'best' | 'bad', Scenario>
+}
+
+export interface CalculatorDocument {
+  schemaVersion: typeof SCHEMA_VERSION
+  assumptions: Assumptions
+  /** Placeholder defaults that the owner has changed or accepted. */
+  confirmed: AssumptionKey[]
+  rules: Rules
+  properties: Property[]
+}
+
+const newId = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+
+export function emptyProperty(): Property {
+  return {
+    id: newId(),
+    name: '',
+    url: '',
+    area: '',
+    price: null,
+    rent: null,
+    levies: null,
+    rates: null,
+    rentSource: '',
+    date: '',
+    notes: '',
+    isNewBuild: false,
+    overrides: {},
+    scores: Object.fromEntries(
+      SCORES.map(({ key }) => [key, { score: null, note: '' }]),
+    ) as Property['scores'],
+  }
+}
+
+export function copyProperty(property: Property): Property {
+  const copy = JSON.parse(JSON.stringify(property)) as Property
+  return { ...copy, id: newId(), name: `${property.name || 'Unnamed property'} (copy)` }
+}
+
+export const emptyDocument = (): CalculatorDocument => ({
+  schemaVersion: SCHEMA_VERSION,
+  assumptions: { ...DEFAULT_ASSUMPTIONS },
+  confirmed: [],
+  rules: {
+    limits: {
+      maxUpfront: null,
+      maxMonthlyShortfall: null,
+      minIrrPct: null,
+      availableCash: null,
+      minReserve: null,
+      mustSurviveBad: true,
+    },
+    stress: {
+      best: { rateChangePct: -1, emptyMonths: 0, specialLevy: 0, valueGrowthPct: 7 },
+      bad: { rateChangePct: 3, emptyMonths: 3, specialLevy: 20_000, valueGrowthPct: 0 },
+    },
+  },
+  properties: [],
+})
+
+/** Null until the price and rent are filled in. */
+export function toDeal(property: Property): Deal | null {
+  const { price, rent, levies, rates, isNewBuild } = property
+  if (price === null || rent === null) return null
+  return { price, rent, levies: levies ?? 0, rates: rates ?? 0, isNewBuild }
+}
+
+export function checkNumber(value: number, limits: NumberLimits): string | null {
+  const { min, max, whole } = limits
+  if (!Number.isFinite(value)) return 'Enter a number'
+  if (whole && !Number.isInteger(value)) return 'Enter a whole number'
+  if (value < min || value > max) {
+    return `Enter ${min.toLocaleString('en-ZA')} to ${max.toLocaleString('en-ZA')}`
+  }
+  return null
+}
+
+type Json = Record<string, unknown>
+
+function asObject(value: unknown, path: string): Json {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`"${path}" is missing or is not an object`)
+  }
+  return value as Json
+}
+function readNumber<T extends number | null>(
+  source: Json,
+  key: string,
+  limits: NumberLimits,
+  fallback: T,
+  path: string,
+): number | T {
+  const value = source[key]
+  if (value === undefined || (value === null && fallback === null)) return fallback
+  const problem = typeof value === 'number' ? checkNumber(value, limits) : 'Enter a number'
+  if (problem) throw new Error(`"${path}.${key}" is not valid. ${problem}`)
+  return value as number
+}
+const readText = (source: Json, key: string): string => {
+  const value = source[key]
+  return typeof value === 'string' ? value : ''
+}
+function readFlag(source: Json, key: string, fallback: boolean, path: string): boolean {
+  const value = source[key] ?? fallback
+  if (typeof value !== 'boolean') throw new Error(`"${path}.${key}" must be true or false`)
+  return value
+}
+
+/** The settings present in `source`; unknown keys are dropped. */
+function readSettings(source: Json, path: string): Partial<Assumptions> {
+  const result: Record<string, unknown> = {}
+  const isValid = (setting: Setting, value: unknown): boolean =>
+    setting.kind === 'number'
+      ? typeof value === 'number' && checkNumber(value, setting) === null
+      : setting.options.some((option) => option.value === value)
+  for (const setting of SETTINGS) {
+    const value = source[setting.key]
+    if (value === undefined) continue
+    if (!isValid(setting, value)) throw new Error(`"${path}.${setting.key}" is not valid`)
+    result[setting.key] = value
+  }
+  return result as Partial<Assumptions>
+}
+
+function readScenario(value: unknown, fallback: Scenario, path: string): Scenario {
+  if (value === undefined) return fallback
+  const source = asObject(value, path)
+  const { rateChangePct, emptyMonths, specialLevy, valueGrowthPct } = SCENARIO_LIMITS
+  return {
+    rateChangePct: readNumber(source, 'rateChangePct', rateChangePct, fallback.rateChangePct, path),
+    emptyMonths: readNumber(source, 'emptyMonths', emptyMonths, fallback.emptyMonths, path),
+    specialLevy: readNumber(source, 'specialLevy', specialLevy, fallback.specialLevy, path),
+    valueGrowthPct: readNumber<null>(source, 'valueGrowthPct', valueGrowthPct, null, path),
+  }
+}
+
+function readProperty(value: unknown, path: string): Property {
+  const source = asObject(value, path)
+  const property = emptyProperty()
+  const scores = asObject(source.scores ?? {}, `${path}.scores`)
+  for (const { key } of SCORES) {
+    const score = asObject(scores[key] ?? {}, `${path}.scores.${key}`)
+    property.scores[key] = {
+      score: readNumber<null>(
+        score,
+        'score',
+        { unit: 'points', min: 1, max: 5, whole: true },
+        null,
+        `${path}.scores.${key}`,
+      ),
+      note: readText(score, 'note'),
+    }
+  }
+  const money = (key: keyof typeof PROPERTY_LIMITS) =>
+    readNumber<null>(source, key, PROPERTY_LIMITS[key], null, path)
+  return {
+    ...property,
+    id: readText(source, 'id') || property.id,
+    name: readText(source, 'name'),
+    url: readText(source, 'url'),
+    area: readText(source, 'area'),
+    price: money('price'),
+    rent: money('rent'),
+    levies: money('levies'),
+    rates: money('rates'),
+    rentSource: readText(source, 'rentSource'),
+    date: readText(source, 'date'),
+    notes: readText(source, 'notes'),
+    isNewBuild: readFlag(source, 'isNewBuild', false, path),
+    overrides: readSettings(asObject(source.overrides ?? {}, `${path}.overrides`), `${path}.overrides`),
+  }
+}
+
+/** Checks saved or imported data. Throws an Error that says what is wrong. */
+export function parseDocument(text: string): CalculatorDocument {
+  let json: unknown
+  try {
+    json = JSON.parse(text)
+  } catch {
+    throw new Error('It is not a JSON file')
+  }
+  const source = asObject(json, 'file')
+  if (source.schemaVersion !== SCHEMA_VERSION) {
+    throw new Error(`Its schemaVersion must be ${SCHEMA_VERSION}`)
+  }
+  const defaults = emptyDocument()
+  const rules = asObject(source.rules, 'rules')
+  const limits = asObject(rules.limits ?? {}, 'rules.limits')
+  const stress = asObject(rules.stress ?? {}, 'rules.stress')
+  const limit = (key: keyof typeof RULE_LIMITS) =>
+    readNumber<null>(limits, key, RULE_LIMITS[key], null, 'rules.limits')
+  if (!Array.isArray(source.properties)) throw new Error('"properties" must be a list')
+
+  const usedIds = new Set<string>()
+  const properties = source.properties.map((value: unknown, index) => {
+    const property = readProperty(value, `properties[${index}]`)
+    if (usedIds.has(property.id)) property.id = newId()
+    usedIds.add(property.id)
+    return property
+  })
+  const confirmed = Array.isArray(source.confirmed) ? source.confirmed : []
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    assumptions: {
+      ...defaults.assumptions,
+      ...readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions'),
+    },
+    confirmed: SETTINGS.map((setting) => setting.key).filter((key) => confirmed.includes(key)),
+    rules: {
+      limits: {
+        maxUpfront: limit('maxUpfront'),
+        maxMonthlyShortfall: limit('maxMonthlyShortfall'),
+        minIrrPct: limit('minIrrPct'),
+        availableCash: limit('availableCash'),
+        minReserve: limit('minReserve'),
+        mustSurviveBad: readFlag(limits, 'mustSurviveBad', true, 'rules.limits'),
+      },
+      stress: {
+        best: readScenario(stress.best, defaults.rules.stress.best, 'rules.stress.best'),
+        bad: readScenario(stress.bad, defaults.rules.stress.bad, 'rules.stress.bad'),
+      },
+    },
+    properties,
+  }
+}

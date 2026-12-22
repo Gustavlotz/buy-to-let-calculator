@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { formatInput, formatRand, formatShortRand, parseNumber } from '../format'
+import { copyProperty, emptyDocument, emptyProperty, parseDocument, toDeal } from './document'
+import { DEFAULT_ASSUMPTIONS, SETTINGS } from './fields'
+
+const roundTrip = (value: unknown) => parseDocument(JSON.stringify(value))
+
+describe('saved document', () => {
+  it('survives saving and loading unchanged', () => {
+    const doc = emptyDocument()
+    const property = { ...emptyProperty(), name: 'Flat', price: 950_000, rent: 9_500 }
+    property.overrides = { depositPct: 20, owner: 'personal' }
+    property.scores.area = { score: 4, note: 'Near the station' }
+    doc.properties.push(property)
+    doc.confirmed = ['depositPct']
+    doc.rules.stress.bad.valueGrowthPct = null
+    expect(roundTrip(doc)).toEqual(doc)
+  })
+  it('has one setting for every assumption, with a valid default', () => {
+    expect(SETTINGS.map((s) => s.key).sort()).toEqual(Object.keys(DEFAULT_ASSUMPTIONS).sort())
+    expect(roundTrip(emptyDocument()).assumptions).toEqual(DEFAULT_ASSUMPTIONS)
+  })
+  it.each([
+    ['text that is not JSON', 'nope'],
+    ['another schema version', { ...emptyDocument(), schemaVersion: 2 }],
+    ['missing properties', { ...emptyDocument(), properties: undefined }],
+    ['a number out of range', { ...emptyDocument(), assumptions: { depositPct: 150 } }],
+    ['text for a number', { ...emptyDocument(), properties: [{ price: '950000' }] }],
+    ['an unknown choice', { ...emptyDocument(), assumptions: { owner: 'company' } }],
+  ])('rejects %s', (_, value) => {
+    expect(() => parseDocument(typeof value === 'string' ? value : JSON.stringify(value))).toThrow()
+  })
+  it('gives repeated ids a new id', () => {
+    const property = emptyProperty()
+    const { properties } = roundTrip({ ...emptyDocument(), properties: [property, property] })
+    expect(properties[0]!.id).not.toBe(properties[1]!.id)
+  })
+  it('copies a property without sharing its overrides', () => {
+    const property = emptyProperty()
+    const copy = copyProperty(property)
+    copy.overrides.depositPct = 50
+    expect(property.overrides).toEqual({})
+    expect(copy.id).not.toBe(property.id)
+  })
+  it('waits for the price and rent', () => {
+    expect(toDeal({ ...emptyProperty(), price: 1 })).toBeNull()
+    expect(toDeal({ ...emptyProperty(), price: 1, rent: 0 })).toMatchObject({ levies: 0 })
+  })
+})
+
+describe('numbers', () => {
+  it.each([
+    ['950 000', 950_000],
+    ['R950,000', 950_000],
+    ['10,75', 10.75],
+    ['10.75%', 10.75],
+    ['-5', -5],
+    ['', null],
+    ['abc', NaN],
+  ])('reads "%s"', (text, value) => expect(parseNumber(text)).toEqual(value))
+  it('writes them the South African way', () => {
+    expect(formatRand(-1234567.4)).toBe('−R1\u00a0234\u00a0567')
+    expect(formatRand(-0.2)).toBe('R0')
+    expect(formatShortRand(-1_250_000)).toBe('−R1,25m')
+    expect([10.75, 8.5, -5, 100, null].map(formatInput)).toEqual(['10,75', '8,5', '-5', '100', ''])
+  })
+})

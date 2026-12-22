@@ -1,0 +1,222 @@
+{
+  "fetchedOn": "2026-12-22",
+  "url": "https://www.property24.com/Calculators/BondCalcMatrices",
+  "data": {
+    "TransferDutiesBrackets": [
+      {
+        "Amount": 13310000,
+        "BaseCost": 1241456,
+        "ValuePercentage": 13
+      },
+      {
+        "Amount": 2994800,
+        "BaseCost": 106784,
+        "ValuePercentage": 11
+      },
+      {
+        "Amount": 2329300,
+        "BaseCost": 53544,
+        "ValuePercentage": 8
+      },
+      {
+        "Amount": 1663800,
+        "BaseCost": 13614,
+        "ValuePercentage": 6
+      },
+      {
+        "Amount": 1210000,
+        "BaseCost": 0,
+        "ValuePercentage": 3
+      },
+      {
+        "Amount": 0,
+        "BaseCost": 0,
+        "ValuePercentage": 0
+      }
+    ],
+    "BondFeeBrackets": [
+      {
+        "Amount": 5000000,
+        "BaseCost": 64260,
+        "PartCost": 5000,
+        "PartAmount": 1000000
+      },
+      {
+        "Amount": 1000000,
+        "BaseCost": 24560,
+        "PartCost": 1985,
+        "PartAmount": 200000
+      },
+      {
+        "Amount": 500000,
+        "BaseCost": 14635,
+        "PartCost": 1985,
+        "PartAmount": 100000
+      },
+      {
+        "Amount": 100000,
+        "BaseCost": 6435,
+        "PartCost": 1025,
+        "PartAmount": 50000
+      },
+      {
+        "Amount": 0,
+        "BaseCost": 6435,
+        "PartCost": 0,
+        "PartAmount": null
+      }
+    ],
+    "TransferFeeBrackets": [
+      {
+        "Amount": 5000000,
+        "BaseCost": 64260,
+        "PartCost": 5000,
+        "PartAmount": 1000000
+      },
+      {
+        "Amount": 1000000,
+        "BaseCost": 24560,
+        "PartCost": 1985,
+        "PartAmount": 200000
+      },
+      {
+        "Amount": 500000,
+        "BaseCost": 14635,
+        "PartCost": 1985,
+        "PartAmount": 100000
+      },
+      {
+        "Amount": 100000,
+        "BaseCost": 6435,
+        "PartCost": 1025,
+        "PartAmount": 50000
+      },
+      {
+        "Amount": 0,
+        "BaseCost": 6435,
+        "PartCost": 0,
+        "PartAmount": null
+      }
+    ],
+    "BondLevyBrackets": [
+      {
+        "Amount": 30000000,
+        "LevyCost": 9176
+      },
+      {
+        "Amount": 20000000,
+        "LevyCost": 6422
+      },
+      {
+        "Amount": 15000000,
+        "LevyCost": 5510
+      },
+      {
+        "Amount": 10000000,
+        "LevyCost": 4587
+      },
+      {
+        "Amount": 8000000,
+        "LevyCost": 3853
+      },
+      {
+        "Amount": 6000000,
+        "LevyCost": 3296
+      },
+      {
+        "Amount": 4000000,
+        "LevyCost": 2767
+      },
+      {
+        "Amount": 2000000,
+        "LevyCost": 2281
+      },
+      {
+        "Amount": 1000000,
+        "LevyCost": 1646
+      },
+      {
+        "Amount": 800000,
+        "LevyCost": 1464
+      },
+      {
+        "Amount": 600000,
+        "LevyCost": 1275
+      },
+      {
+        "Amount": 300000,
+        "LevyCost": 906
+      },
+      {
+        "Amount": 150000,
+        "LevyCost": 727
+      },
+      {
+        "Amount": 0,
+        "LevyCost": 561
+      }
+    ],
+    "TransferLevyBrackets": [
+      {
+        "Amount": 20000000,
+        "LevyCost": 7340
+      },
+      {
+        "Amount": 15000000,
+        "LevyCost": 5510
+      },
+      {
+        "Amount": 10000000,
+        "LevyCost": 4587
+      },
+      {
+        "Amount": 8000000,
+        "LevyCost": 3853
+      },
+      {
+        "Amount": 6000000,
+        "LevyCost": 3296
+      },
+      {
+        "Amount": 4000000,
+        "LevyCost": 2767
+      },
+      {
+        "Amount": 2000000,
+        "LevyCost": 2281
+      },
+      {
+        "Amount": 1000000,
+        "LevyCost": 1646
+      },
+      {
+        "Amount": 800000,
+        "LevyCost": 1464
+      },
+      {
+        "Amount": 600000,
+        "LevyCost": 1275
+      },
+      {
+        "Amount": 300000,
+        "LevyCost": 906
+      },
+      {
+        "Amount": 200000,
+        "LevyCost": 727
+      },
+      {
+        "Amount": 100000,
+        "LevyCost": 114
+      },
+      {
+        "Amount": 0,
+        "LevyCost": 50
+      }
+    ],
+    "BondApplicationFeesTotal": 1900,
+    "TransferApplicationFeesTotal": 2740,
+    "BankInitiationFee": 6037.5,
+    "VatMultiplier": 1.15
+  }
+}

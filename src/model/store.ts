@@ -1,0 +1,172 @@
+import { computed, ref, watch } from 'vue'
+import { analyse, type Analysis } from '../calc/analyse'
+import type { Assumptions } from '../calc/types'
+import {
+  copyProperty,
+  emptyDocument,
+  emptyProperty,
+  parseDocument,
+  toDeal,
+  type CalculatorDocument,
+  type Property,
+} from './document'
+import { SETTINGS, type AssumptionKey } from './fields'
+
+const STORAGE_KEY = 'rental-property-calculator'
+
+const reason = (error: unknown): string => (error instanceof Error ? error.message : String(error))
+
+/** Problem to show the user, if any. */
+export const notice = ref<string | null>(null)
+
+/** Off when saving would overwrite stored data that could not be read or backed up. */
+let canSave = true
+
+function load(): CalculatorDocument {
+  let stored: string | null
+  try {
+    stored = localStorage.getItem(STORAGE_KEY)
+  } catch (error) {
+    canSave = false
+    notice.value = `This browser blocks storage, so nothing is saved. Export your data to keep it. (${reason(error)})`
+    return emptyDocument()
+  }
+  if (stored === null) return emptyDocument()
+  try {
+    return parseDocument(stored)
+  } catch (error) {
+    const backupKey = `${STORAGE_KEY}-backup-${Date.now()}`
+    try {
+      localStorage.setItem(backupKey, stored)
+      notice.value = `Your saved data could not be read, so this is a fresh start. ${reason(error)}. The old data is kept in this browser's storage as "${backupKey}".`
+    } catch {
+      canSave = false
+      notice.value = `Your saved data could not be read or backed up. ${reason(error)}. Changes are not being saved, to keep the old data intact.`
+    }
+    return emptyDocument()
+  }
+}
+
+export const doc = ref<CalculatorDocument>(load())
+
+watch(
+  doc,
+  (value) => {
+    if (!canSave) return
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+    } catch (error) {
+      notice.value = `Your latest change could not be saved. Export your data to keep it. (${reason(error)})`
+    }
+  },
+  { deep: true },
+)
+
+// Keep other open tabs in step, so an old tab cannot overwrite newer data.
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORAGE_KEY || event.newValue === null) return
+  try {
+    doc.value = parseDocument(event.newValue)
+  } catch (error) {
+    notice.value = `Another tab saved data that could not be read. ${reason(error)}`
+  }
+})
+
+export function exportDocument(): void {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(doc.value, null, 2)], { type: 'application/json' }),
+  )
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `rental-properties-${new Date().toISOString().slice(0, 10)}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1_000)
+}
+
+export async function importDocument(file: File): Promise<boolean> {
+  let imported: CalculatorDocument
+  try {
+    imported = parseDocument(await file.text())
+  } catch (error) {
+    notice.value = `"${file.name}" was not imported. ${reason(error)}.`
+    return false
+  }
+  const count = imported.properties.length
+  const replaced = doc.value.properties.length
+  const question = `Replace everything here (${replaced} saved) with "${file.name}" (${count} in the file)?`
+  if (!window.confirm(question)) return false
+  doc.value = imported
+  canSave = true
+  notice.value = null
+  return true
+}
+
+export function addProperty(): string {
+  const property = emptyProperty()
+  doc.value.properties.push(property)
+  return property.id
+}
+export function duplicateProperty(property: Property): string {
+  const copy = copyProperty(property)
+  const { properties } = doc.value
+  properties.splice(properties.findIndex((p) => p.id === property.id) + 1, 0, copy)
+  return copy.id
+}
+export function deleteProperty(property: Property): boolean {
+  if (!window.confirm(`Delete "${property.name || 'Unnamed property'}"?`)) return false
+  doc.value.properties = doc.value.properties.filter((p) => p.id !== property.id)
+  return true
+}
+
+export function confirmSetting(key: AssumptionKey): void {
+  if (!doc.value.confirmed.includes(key)) doc.value.confirmed.push(key)
+}
+export function setAssumption(key: AssumptionKey, value: unknown): void {
+  Object.assign(doc.value.assumptions, { [key]: value })
+  confirmSetting(key)
+}
+/** An undefined value goes back to the shared assumption. */
+export function setOverride(property: Property, key: AssumptionKey, value: unknown): void {
+  if (value === undefined) delete property.overrides[key]
+  else Object.assign(property.overrides, { [key]: value })
+}
+
+/** Placeholder defaults still in use, for one property or for the shared set. */
+export function unconfirmedSettings(property?: Property): AssumptionKey[] {
+  const owner = property ? assumptionsFor(property).owner : doc.value.assumptions.owner
+  return SETTINGS.filter(
+    (setting) =>
+      setting.placeholder &&
+      (!setting.owner || setting.owner === owner) &&
+      !doc.value.confirmed.includes(setting.key) &&
+      property?.overrides[setting.key] === undefined,
+  ).map((setting) => setting.key)
+}
+
+export const assumptionsFor = (property: Property): Assumptions => ({
+  ...doc.value.assumptions,
+  ...property.overrides,
+})
+
+export function analyseProperty(
+  property: Property,
+  changes: { rent?: number; assumptions?: Partial<Assumptions> } = {},
+): Analysis | null {
+  const deal = toDeal(property)
+  if (!deal) return null
+  const { limits, stress } = doc.value.rules
+  return analyse(
+    { ...deal, rent: changes.rent ?? deal.rent },
+    { ...assumptionsFor(property), ...changes.assumptions },
+    stress,
+    limits,
+  )
+}
+
+export interface PropertyResult {
+  property: Property
+  analysis: Analysis | null
+}
+export const results = computed<PropertyResult[]>(() =>
+  doc.value.properties.map((property) => ({ property, analysis: analyseProperty(property) })),
+)

@@ -1,0 +1,84 @@
+# Handoff: rental property calculator
+
+Written 2026-12-22.
+
+## Where things stand
+
+Updated 2026-12-22. **The app runs and the build is complete.** Interface, charts, reference comparison, browser check and README are done.
+
+- Year 1 cash flow and upfront cash match the reference calculator to within R1 on ten deals (`src/calc/reference.test.ts`). The difference is rounding: the site adds up rounded rows.
+- `src/model/store.ts` and `src/model/metrics.ts` have no unit tests; they were checked in Chrome only.
+
+### How it got here
+
+1. A Vue copy of the calculator at https://riskestate.com/buy-to-let-calculator was finished. Its amounts matched the live site on ten deals.
+2. The owner then sent a larger build spec (condensed below). That first version's `src/lib/`, components and `App.vue` were deleted to restructure for it.
+3. The owner asked to use Property24's `BondCalcMatrices` endpoint for up-to-date figures.
+
+## What exists
+
+| Path | What it does |
+|---|---|
+| `src/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax, sale, trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
+| `src/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
+| `src/config/property24.json` | Saved Property24 response, refreshed by `npm run update-rates` |
+| `src/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
+| `src/model/document.ts` | The saved document, plus checks for loaded and imported files |
+| `src/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
+| `src/model/metrics.ts` | Result labels and text, rule descriptions, verdict labels |
+| `src/format.ts` | Rand, percentage and number input formatting |
+| `src/style.css` | Colour and font tokens, shared classes |
+| `src/App.vue`, `src/views/`, `src/components/` | The interface: four tabs, no router |
+
+## Still open
+
+1. The owner's own figures for the settings marked as placeholders, including both funding split percentages.
+2. The tax specialist's review (see "Modelling choices" below).
+3. Deeds Office fees checked against the gazette.
+4. Section 20A: the warning starts at a 39% marginal rate. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, which fits, but its enactment was not confirmed.
+
+## Decisions from the owner
+
+- Rent comes off first; only the shortfall is split between the trust and the individual.
+- The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
+
+## Spec, condensed
+
+The full text is in the original Claude Code chat. This is a summary of it.
+
+- **Goal:** model, stress test and compare South African buy-to-let properties bought by a trust, with one individual funding the shortfall. Decision support, not tax or financial advice.
+- **Stack:** Vue 3, TypeScript, Vite, Vitest. "No backend, login or scraping." Core in `src/calc/` with no Vue imports; rates in `src/config/` with `source` and `checkedOn`.
+- **Storage:** one JSON document `{ schemaVersion, assumptions, rules, properties[] }`, autosaved to localStorage in try/catch, with import and export. Store inputs and overrides only; recalculate results. (`confirmed` was added to track accepted placeholders.)
+- **Outputs:** gross and net yield, monthly cash flow in year 1 before and after tax, break-even rent, total cash invested, equity by year, after-tax IRR, profit on exit, maximum offer price at the hurdle return. A property view (all cash) and a funder view (the individual's cash only). Loan money counts as received only when repaid.
+- **Stress tests:** base, best and bad side by side, editable. Bad defaults: bond rate +3 points, 3 empty months in year 1, a special levy, no price growth.
+- **Rules, editable:** maximum upfront cash, maximum monthly shortfall, minimum IRR, must survive the bad case, minimum cash reserve. Show which rule failed and by how much.
+- **Interface:** detail view with a 10-year table and a chart of cash flow and equity. Compare up to 5 properties in columns, sortable by IRR or cash flow, pass/fail highlighted. Location scores 1 to 5 with an evidence note, shown beside the returns and not mixed into them.
+- **Rates:** take them from SARS and official tariffs. "Do not guess them."
+- **Later, not now:** Monte Carlo, company ownership, area data.
+- **Before relying on results:** a trust tax specialist must check the trust deed, funding method and tax formulas.
+
+## Figures: what is solid and what is not
+
+All checked 2026-12-22; URLs are in `src/config/`.
+
+- **From official sources:** transfer duty, attorney fee guideline (LSSA, from 1 July 2026), tax tables, donations tax, official interest rate 8.25%.
+- **Prime, 10.75%:** from the spec; the reference calculator uses it too.
+- **Deeds Office fees:** from a secondary website, not the gazette.
+- **Attorney sundries, R2 200 each:** inferred from the reference calculator's totals. Not published anywhere I found.
+- **Property24:** transfer duty matches SARS. Its attorney and Deeds Office fees are lower than the 2026 tariffs (at R2 million: R2 390 and R92 lower) and look like last year's, which is an inference. It has no prime rate or tax tables. So official tariffs are the default and Property24 is a per-setting choice (`tariffSource`).
+- **Why a script:** Property24 sent no CORS header, so browser code cannot read it. `npm run update-rates` fetches it, saves it and prints the differences.
+
+## Modelling choices to show the tax specialist
+
+- Every 12 months from purchase counts as one tax year, with one marginal rate throughout.
+- A trust uses its own cash first, then the shortfall is split. At year end it pays its tax, credits distributed profit to the loan, then repays the loan with cash left.
+- Loan interest is added to the loan, deducted by the trust and taxed in the individual's hands.
+- The section 7C donation is worked out monthly on the loan balance, then taxed yearly after the exemption.
+- The distribution percentage also applies to the capital gain on sale.
+- Special levies are not deducted by default. Bond registration costs are neither deducted nor added to base cost.
+- Carried-forward rental losses are not set against the capital gain.
+- Stress tests move the SARS official rate along with the bond rate.
+- Maximum offer assumes the property is still worth the asking price, so a lower offer does not lower the sale price.
+- "Survives the bad case": the individual covers each month up to the monthly limit; anything above it comes from cash left after buying, which must not run out.
+
+Defaults for growth, deposit, occupancy, commission, running costs, marginal rate, distribution, trust costs, selling costs and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `src/model/fields.ts`.

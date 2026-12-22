@@ -1,0 +1,51 @@
+const NBSP = '\u00a0'
+const MINUS = '\u2212'
+
+function group(value: number, decimals: number): string {
+  const [whole = '', fraction] = Math.abs(value).toFixed(decimals).split('.')
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, NBSP)
+  const text = fraction ? `${grouped},${fraction}` : grouped
+  return value < 0 && Number(value.toFixed(decimals)) !== 0 ? MINUS + text : text
+}
+
+/** "R1 000" or "−R1 000". */
+export function formatRand(value: number): string {
+  const text = group(value, 0)
+  return text.startsWith(MINUS) ? `${MINUS}R${text.slice(1)}` : `R${text}`
+}
+
+/** Whether formatted text reads as negative, so a rounded zero does not. */
+export const isNegative = (text: string): boolean => text.startsWith(MINUS)
+
+/** "R1,2m" or "R850k", for chart axes. */
+export function formatShortRand(value: number): string {
+  const size = Math.abs(value)
+  const sign = value < 0 ? MINUS : ''
+  const trim = (n: number) => String(Number(n.toFixed(2))).replace('.', ',')
+  if (size >= 1_000_000) return `${sign}R${trim(size / 1_000_000)}m`
+  if (size >= 1_000) return `${sign}R${trim(size / 1_000)}k`
+  return `${sign}R${trim(size)}`
+}
+
+/** Takes a fraction: 0.107 becomes "10,7%". */
+export const formatPercent = (fraction: number): string => `${group(fraction * 100, 1)}%`
+
+/** A return, or "None" when the cash flows have no IRR. */
+export const formatReturn = (value: number | null): string =>
+  value === null ? 'None' : formatPercent(value)
+
+/** Plain number for a text field: 10.75 becomes "10,75". */
+export function formatInput(value: number | null): string {
+  if (value === null) return ''
+  const decimals = Number.isInteger(value) ? 0 : 2
+  return group(value, decimals).replace(MINUS, '-').replace(/(,\d)0$/, '$1')
+}
+
+/** Accepts "950 000", "R950,000" and "10,75". Null means blank, NaN means invalid. */
+export function parseNumber(text: string): number | null {
+  let clean = text.replace(/[\s\u00a0R%]/gi, '').replace(MINUS, '-')
+  if (clean === '') return null
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) clean = clean.replaceAll(',', '')
+  else clean = clean.replace(',', '.')
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN
+}

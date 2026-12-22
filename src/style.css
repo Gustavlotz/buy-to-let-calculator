@@ -1,0 +1,341 @@
+:root {
+  --paper: #f6f3ec;
+  --card: #fff;
+  --field: #f8fafc;
+  --field-border: #cbd5e1;
+  --line: #e8ecf2;
+  --ink: #0b1220;
+  --soft: #3d4a5f;
+  --muted: #5d6b82;
+  --gold-deep: #a8823a;
+  --gold-text: #7a5b1e;
+  --gold-soft: #fbf4e3;
+  --negative: #c3003f;
+  --negative-soft: #fdeef2;
+  --positive: #04724d;
+  --positive-soft: #e9f6f0;
+  --chart: #257de0;
+  --serif: 'EB Garamond Variable', Georgia, serif;
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.15;
+}
+h1 {
+  font-size: 34px;
+}
+h2 {
+  font-size: 25px;
+}
+h3 {
+  font-size: 15px;
+}
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 15px;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.button.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.button.danger {
+  color: var(--negative);
+}
+.link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e5e8ee;
+  border-radius: 18px;
+  background: var(--card);
+}
+.stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.negative {
+  color: var(--negative);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 14px 20px;
+}
+.field label,
+.field .label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--field);
+}
+.control:focus-within {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 1px;
+}
+.control.invalid {
+  border-color: var(--negative);
+}
+.control :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.control textarea {
+  resize: vertical;
+}
+.control ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.unit {
+  color: var(--muted);
+  font-size: 14px;
+}
+.note {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.note:empty {
+  display: none;
+}
+.note.error {
+  color: var(--negative);
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+}
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+}
+
+.setting.changed .control {
+  border-color: var(--gold-deep);
+  background: var(--gold-soft);
+}
+.placeholder-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.placeholder-tag span:first-child {
+  padding: 1px 8px;
+  border: 1px dashed var(--gold-deep);
+  border-radius: 999px;
+  color: var(--gold-text);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge.pass {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.badge.fail {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+.warning {
+  padding: 12px 16px;
+  border: 1px solid #e6d3a3;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  font-size: 14px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+td {
+  white-space: nowrap;
+}
+th {
+  font-weight: 500;
+}
+thead th {
+  vertical-align: bottom;
+  color: var(--soft);
+}
+th:first-child,
+td.text,
+th.text {
+  text-align: left;
+}
+td.text {
+  white-space: normal;
+}
+/* The row label stays in view while a wide table scrolls. */
+.table-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+}
+
+.breakdown {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 6px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.breakdown dt {
+  color: var(--soft);
+}
+.breakdown dd {
+  padding-left: 16px;
+  text-align: right;
+}
+.breakdown .total {
+  padding-top: 6px;
+  border-top: 1px solid var(--field-border);
+  color: var(--ink);
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .card {
+    padding: 18px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+}
