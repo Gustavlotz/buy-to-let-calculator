@@ -1,3 +1,5 @@
+import { errorText } from '../format'
+
 /**
  * Google Places API (New), called straight from the browser.
  * https://developers.google.com/maps/documentation/places/web-service (checked 2026-12-22)
@@ -22,16 +24,27 @@ export interface Place {
   longitude: number
 }
 
-async function request<T>(apiKey: string, path: string, init: RequestInit): Promise<T> {
+type RequestOptions = Omit<RequestInit, 'headers'> & { headers: Record<string, string> }
+
+async function request<T>(apiKey: string, path: string, init: RequestOptions): Promise<T> {
   const response = await fetch(`${API}/${path}`, {
     ...init,
     headers: { 'X-Goog-Api-Key': apiKey, ...init.headers },
   })
-  const body = await response.json().catch(() => null)
+  const body: unknown = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new Error(body?.error?.message ?? `Google Places answered with status ${response.status}`)
+    const failure = body as { error?: { message?: string } } | null
+    throw new Error(
+      failure?.error?.message ?? `Google Places answered with status ${response.status}`,
+    )
   }
   return body as T
+}
+
+/** A failed lookup in words the user can act on. */
+export function describeProblem(error: unknown): string {
+  if (error instanceof TypeError) return 'Could not reach Google. Check your connection.'
+  return `Google Places: ${errorText(error)}`
 }
 
 interface AutocompleteResponse {
@@ -88,11 +101,95 @@ export async function getPlace(
 ): Promise<Place> {
   const query = new URLSearchParams({ languageCode: 'en' })
   if (sessionToken) query.set('sessionToken', sessionToken)
-  const place = await request<DetailsResponse>(apiKey, `places/${encodeURIComponent(placeId)}?${query}`, {
-    headers: { 'X-Goog-FieldMask': 'id,formattedAddress,location' },
+  const place = await request<DetailsResponse>(
+    apiKey,
+    `places/${encodeURIComponent(placeId)}?${query}`,
+    {
+      headers: { 'X-Goog-FieldMask': 'id,formattedAddress,location' },
+      signal,
+    },
+  )
+  return { placeId: place.id, address: place.formattedAddress ?? '', ...place.location }
+}
+
+export interface NearbyPlace {
+  placeId: string
+  name: string
+  /** Its page on Google Maps. */
+  url: string
+  /** In a straight line, so the route by road is longer. */
+  distanceKm: number
+}
+
+/** Types: https://developers.google.com/maps/documentation/places/web-service/place-types */
+export interface NearbySearch {
+  /** Matches any of a place's types. */
+  includedTypes?: string[]
+  /** Matches only a place's main type. */
+  includedPrimaryTypes?: string[]
+  excludedTypes?: string[]
+  /** Which places to pick when there are more than `limit`. */
+  rankPreference: 'DISTANCE' | 'POPULARITY'
+  radiusKm: number
+  limit: number
+}
+
+type Coordinates = Pick<Place, 'latitude' | 'longitude'>
+
+const EARTH_RADIUS_KM = 6371
+
+export function distanceKm(from: Coordinates, to: Coordinates): number {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180
+  const haversine =
+    Math.sin(radians(to.latitude - from.latitude) / 2) ** 2 +
+    Math.cos(radians(from.latitude)) *
+      Math.cos(radians(to.latitude)) *
+      Math.sin(radians(to.longitude - from.longitude) / 2) ** 2
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(haversine))
+}
+
+interface NearbyResponse {
+  places?: {
+    id: string
+    displayName?: { text: string }
+    location: Coordinates
+    googleMapsUri: string
+    businessStatus?: string
+  }[]
+}
+
+/** Open places around a point, listed nearest first. Google gives at most 20. Each call is billed. */
+export async function findNearby(
+  apiKey: string,
+  { latitude, longitude }: Coordinates,
+  { radiusKm, limit, ...query }: NearbySearch,
+  signal?: AbortSignal,
+): Promise<NearbyPlace[]> {
+  const center = { latitude, longitude }
+  const { places = [] } = await request<NearbyResponse>(apiKey, 'places:searchNearby', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-FieldMask':
+        'places.id,places.displayName,places.location,places.googleMapsUri,places.businessStatus',
+    },
+    body: JSON.stringify({
+      ...query,
+      languageCode: 'en',
+      locationRestriction: { circle: { center, radius: radiusKm * 1000 } },
+    }),
     signal,
   })
-  return { placeId: place.id, address: place.formattedAddress ?? '', ...place.location }
+  return places
+    .filter(({ businessStatus = 'OPERATIONAL' }) => businessStatus === 'OPERATIONAL')
+    .slice(0, limit)
+    .map((place) => ({
+      placeId: place.id,
+      name: place.displayName?.text ?? 'Unnamed',
+      url: place.googleMapsUri,
+      distanceKm: distanceKm(center, place.location),
+    }))
+    .toSorted((a, b) => a.distanceKm - b.distanceKm)
 }
 
 export function mapsUrl({ placeId, address, latitude, longitude }: Place): string {
