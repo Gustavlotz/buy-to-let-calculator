@@ -10,11 +10,14 @@ const list = {
 }
 const fetchMock = vi.fn<typeof fetch>()
 
-const find = async (...codes: string[]) => {
+const answer = (saved: object, codes: string[] = []) => {
   const features = codes.map((code) => ({ attributes: { CAT_B: code, DISTRICT: 'DC2' } }))
   fetchMock.mockImplementation((url) =>
-    Promise.resolve(Response.json(url === '/municipal-list.json' ? list : { features })),
+    Promise.resolve(Response.json(url === '/municipal-list.json' ? saved : { features })),
   )
+}
+const find = async (...codes: string[]) => {
+  answer(list, codes)
   // A fresh copy, because the module remembers what it has loaded.
   vi.resetModules()
   const { findMunicipalServices } = await import('./municipal')
@@ -38,5 +41,14 @@ describe('findMunicipalServices', () => {
   it('has no figures for an unknown municipality or outside South Africa', async () => {
     expect((await find('XX1')).figures).toBeNull()
     expect((await find()).figures).toBeNull()
+  })
+  it('rejects an old list without a date, and loads it again', async () => {
+    const { updatedOn, ...old } = list
+    answer(old)
+    vi.resetModules()
+    const { findMunicipalServices } = await import('./municipal')
+    await expect(findMunicipalServices(place)).rejects.toThrow('municipal figures is not available')
+    answer(list)
+    expect((await findMunicipalServices(place)).updatedOn).toBe(updatedOn)
   })
 })

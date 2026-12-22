@@ -9,6 +9,8 @@ export interface MunicipalServices extends Pick<MunicipalList, 'year' | 'typical
 const loadList = createListLoader<MunicipalList>(
   '/municipal-list.json',
   'list of municipal figures',
+  // A list from an older version has no date, and the Treasury's terms ask for one.
+  (list) => 'updatedOn' in list,
 )
 
 export async function findMunicipalServices(

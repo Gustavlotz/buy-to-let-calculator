@@ -49,7 +49,7 @@ describe('checkComplete', () => {
 
 describe('findUpdateDay', () => {
   it('takes the newest day', () => {
-    const times = ['2026-12-08T09:51', '2026-12-09T10:22', '2026-11-30T08:00']
+    const times = ['2026-12-08T09:51', '2026-12-09T00:30', '2026-11-30T08:00']
     expect(findUpdateDay(times)).toBe('2026-12-09')
   })
   it.each([undefined, 'soon'])('rejects a dataset updated "%s"', (time) => {
