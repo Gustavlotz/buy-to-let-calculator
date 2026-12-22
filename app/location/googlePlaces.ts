@@ -1,4 +1,5 @@
 import { errorText } from '../format'
+import { distanceKm, type Coordinates } from './distance'
 
 /**
  * Google Places API (New), called straight from the browser.
@@ -132,20 +133,6 @@ export interface NearbySearch {
   rankPreference: 'DISTANCE' | 'POPULARITY'
   radiusKm: number
   limit: number
-}
-
-type Coordinates = Pick<Place, 'latitude' | 'longitude'>
-
-const EARTH_RADIUS_KM = 6371
-
-export function distanceKm(from: Coordinates, to: Coordinates): number {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180
-  const haversine =
-    Math.sin(radians(to.latitude - from.latitude) / 2) ** 2 +
-    Math.cos(radians(from.latitude)) *
-      Math.cos(radians(to.latitude)) *
-      Math.sin(radians(to.longitude - from.longitude) / 2) ** 2
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(haversine))
 }
 
 interface NearbyResponse {
