@@ -58,6 +58,20 @@ describe('TransportModule', () => {
     expect(wrapper.text()).not.toContain('None found')
     expect(wrapper.get('.credit').text()).toBe('Google Maps')
   })
+  it.each([
+    ['in place of the empty group', found([]).groups],
+    ['where the group is left out', found([]).groups.slice(1)],
+  ])('puts the stops from Google after the stations, %s', async (_case, others) => {
+    const stations = { title: 'Train stations', radiusKm: 10, items: [item('Sea Point')] }
+    const groups = [stations, ...others]
+    vi.mocked(findTransport).mockResolvedValue(found([], { groups }))
+    const text = (await mountModule()).text()
+    const order = ['Train stations', 'Google stop', 'Minibus taxi routes'].map((title) =>
+      text.indexOf(title),
+    )
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+    expect(order).not.toContain(-1)
+  })
   it('says when ranks or parts of the list are missing', async () => {
     const gaps = { hasCityRanks: false, isPartial: true }
     vi.mocked(findTransport).mockResolvedValue(found([item('Promenade')], gaps))

@@ -85,7 +85,8 @@ const SAME_WITHIN_KM: Record<ListedStop['kind'], number> = {
 }
 
 /** Gautrain and Metrorail stations are often side by side, but are different trains. */
-const isGautrain = ({ name, about = '' }: ListedStop) => /gautrain/i.test(`${name} ${about}`)
+const isGautrain = ({ kind, name, about = '' }: ListedStop) =>
+  kind === 'train' && /gautrain/i.test(`${name} ${about}`)
 
 function isSamePlace(a: ListedStop, b: ListedStop): boolean {
   return (

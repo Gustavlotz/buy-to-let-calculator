@@ -31,8 +31,8 @@ async function search(place: Place, signal: AbortSignal): Promise<Search> {
     return undefined
   })
   if (!fromGoogle) return { groups, problems, list }
-  const others = groups.filter((group) => group !== listed)
-  return { groups: [...others, fromGoogle], problems, list }
+  const afterTrains = groups.findIndex(({ title }) => title === 'Train stations') + 1
+  return { groups: groups.toSpliced(afterTrains, listed ? 1 : 0, fromGoogle), problems, list }
 }
 
 const { result, status, load } = useAreaSearch(() => props.place, 'Looking for transport…', search)
@@ -55,7 +55,7 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Looking for t
         Part of the transport list could not be downloaded, so some results are missing.
       </p>
       <p v-if="!result.list.hasCityRanks">
-        No city list of taxi ranks covers this area, so ranks here may be incomplete.
+        No taxi ranks from a city's own list were found here, so ranks may be incomplete.
       </p>
       <p>
         Taxi routes are only known for Cape Town and Ekurhuleni. Some surveys are over ten years

@@ -46,7 +46,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 Agreed 2026-12-22. Part 1 is built; parts 2 and 3 are not. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
 
-1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app removes duplicates when it looks up a place (`app/location/transportSearch.ts`): city stops win, but a Gautrain station is never merged with a Metrorail one. Each result shows its source and survey year. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
+1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app removes duplicates when it looks up a place (`app/location/transportSearch.ts`): city stops win, but a Gautrain station is never merged with a Metrorail one. Results from the saved list show their source, and the survey year where it is known. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
 2. **Local knowledge.** A note for each property on what runs there and when.
 3. **Travel times.** Google's Routes API, to a few destinations the owner chooses. Not tested yet: it must be enabled on the key and work from the browser. Results may not be saved, so fetch them again.
 

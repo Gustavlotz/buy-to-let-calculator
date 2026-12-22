@@ -147,6 +147,10 @@ describe('removeDuplicates', () => {
     const gautrain = stop('Park', 'train', 0.1, { about: 'Gautrain' })
     expect(await names(metrorail, gautrain)).toEqual(['Park', 'Park'])
   })
+  it('joins a taxi rank that is named after a Gautrain station', async () => {
+    const rank = stop('Sandton', 'taxi', 0, { source: 'johannesburg' })
+    expect(await names(rank, stop('Sandton (Gautrain)', 'taxi', 0.1))).toEqual(['Sandton'])
+  })
 })
 
 describe('distanceToRoute', () => {
@@ -187,5 +191,15 @@ describe('findBusStops', () => {
     expect(group).toMatchObject({ title: 'Bus stops', isFromGoogle: true })
     await findBusStops('key', place)
     expect(findNearby).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(findNearby).mock.calls[0]?.slice(0, 3)).toEqual([
+      'key',
+      place,
+      {
+        includedTypes: ['bus_station', 'bus_stop'],
+        rankPreference: 'DISTANCE',
+        radiusKm: 2,
+        limit: 10,
+      },
+    ])
   })
 })

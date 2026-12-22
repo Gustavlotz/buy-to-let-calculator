@@ -76,7 +76,7 @@ Train stations, bus stops, taxi ranks, routes and motorway junctions come from t
 
 - Each part is checked and kept by itself. If one fails, its saved copy stays and a later start tries that part again. OpenStreetMap's server is often too busy, so after a failure it is left alone for an hour.
 - The file keeps every stop. The app leaves out a stop from OpenStreetMap when a city lists the same one.
-- Where the list has no bus stop within 2 km, the app asks Google Places. Google bills that search, once for each place while the page is open.
+- Where the list has no bus stop within 2 km, or cannot be loaded, the app asks Google Places. Google bills that search, once for each place while the page is open.
 - The file is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), because it includes OpenStreetMap data. Keep the credit in the app and in the file.
 - No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them without asking.
 - Durban's list has people's names and phone numbers, which are never saved.
