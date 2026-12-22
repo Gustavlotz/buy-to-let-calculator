@@ -142,7 +142,7 @@ function remove(): void {
           :model-value="property.placeId"
           @update:model-value="updateProperty(property, { placeId: $event })"
         />
-        <AreaModules :place="place" />
+        <AreaModules :place="place" :property="property" />
         <PropertyOverrides :property="property" />
         <LocationScores :property="property" />
       </div>

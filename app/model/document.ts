@@ -29,6 +29,10 @@ export interface Property {
   rentSource: string
   date: string
   notes: string
+  /** What the owner checked with the schools. */
+  schoolNotes: string
+  /** What the owner knows about transport there. */
+  transportNotes: string
   isNewBuild: boolean
   overrides: Partial<Assumptions>
   scores: Record<ScoreKey, { score: number | null; note: string }>
@@ -64,6 +68,8 @@ export function emptyProperty(): Property {
     rentSource: '',
     date: '',
     notes: '',
+    schoolNotes: '',
+    transportNotes: '',
     isNewBuild: false,
     overrides: {},
     scores: Object.fromEntries(
@@ -159,7 +165,7 @@ function readSettings(source: Json, path: string): Partial<Assumptions> {
     if (!isValid(setting, value)) throw new Error(`"${path}.${setting.key}" is not valid`)
     result[setting.key] = value
   }
-  return result as Partial<Assumptions>
+  return result
 }
 
 function readScenario(value: unknown, fallback: Scenario, path: string): Scenario {
@@ -207,6 +213,8 @@ function readProperty(value: unknown, path: string): Property {
     rentSource: readText(source, 'rentSource'),
     date: readText(source, 'date'),
     notes: readText(source, 'notes'),
+    schoolNotes: readText(source, 'schoolNotes'),
+    transportNotes: readText(source, 'transportNotes'),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
     overrides: readSettings(asObject(source.overrides ?? {}, `${path}.overrides`), `${path}.overrides`),
   }

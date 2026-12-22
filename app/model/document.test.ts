@@ -12,6 +12,8 @@ describe('saved document', () => {
       ...emptyProperty(),
       name: 'Flat',
       placeId: 'ChIJ1',
+      schoolNotes: 'In the feeder zone',
+      transportNotes: 'Taxis until 20:00',
       price: 950_000,
       rent: 9_500,
     }
@@ -38,9 +40,10 @@ describe('saved document', () => {
   ])('rejects %s', (_, value) => {
     expect(() => parseDocument(typeof value === 'string' ? value : JSON.stringify(value))).toThrow()
   })
-  it('loads files saved before properties had a location', () => {
-    const { placeId: _, ...old } = emptyProperty()
-    expect(roundTrip({ ...emptyDocument(), properties: [old] }).properties[0]!.placeId).toBe('')
+  it('loads files saved before properties had a location or area notes', () => {
+    const { placeId: _, schoolNotes: _s, transportNotes: _t, ...old } = emptyProperty()
+    const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
+    expect(properties).toMatchObject([{ placeId: '', schoolNotes: '', transportNotes: '' }])
   })
   it('gives repeated ids a new id', () => {
     const property = emptyProperty()

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AreaModule from './AreaModule.vue'
+import AreaNote from './AreaNote.vue'
 import NearbyGroups from './NearbyGroups.vue'
 import { useAreaSearch } from './areaSearch'
 import { errorText } from '../../format'
@@ -9,6 +10,7 @@ import type { NearbyGroup } from '../../location/nearbyGroup'
 import { findSchools, findUniversities } from '../../location/schools'
 
 const props = defineProps<{ place: Place | null }>()
+const notes = defineModel<string>('notes', { required: true })
 
 const apiKey = useRuntimeConfig().public.googlePlacesKey
 
@@ -64,6 +66,11 @@ const formattedDate = computed(() =>
       show how good a school is or which addresses it admits, and some locations and fee details in
       it are wrong. Check quality, fees and admission areas with the schools.
     </p>
+    <AreaNote
+      v-model="notes"
+      label="What you checked with the schools"
+      placeholder="Quality, fees, admission area, whether there is space"
+    />
   </AreaModule>
 </template>
 

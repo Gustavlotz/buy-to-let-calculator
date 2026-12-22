@@ -31,7 +31,7 @@ const found = (...items: NearbyItem[]) => ({
   groups: [{ title: 'High schools', radiusKm: 10, items }],
 })
 const mountModule = async (chosen: Place | null = place) => {
-  const wrapper = mount(SchoolsModule, { props: { place: chosen } })
+  const wrapper = mount(SchoolsModule, { props: { place: chosen, notes: '' } })
   await flushPromises()
   return wrapper
 }

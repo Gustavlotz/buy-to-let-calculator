@@ -6,9 +6,14 @@ import SchoolsModule from './SchoolsModule.vue'
 import TransportModule from './TransportModule.vue'
 import WaterModule from './WaterModule.vue'
 import type { Place } from '../../location/googlePlaces'
+import type { Property } from '../../model/document'
+import { updateProperty } from '../../model/store'
 
-/** The place found by the location lookup, or null while there is none. */
-defineProps<{ place: Place | null }>()
+defineProps<{
+  /** The place found by the location lookup, or null while there is none. */
+  place: Place | null
+  property: Property
+}>()
 </script>
 
 <template>
@@ -23,8 +28,16 @@ defineProps<{ place: Place | null }>()
         }}
       </p>
     </div>
-    <SchoolsModule :place="place" />
-    <TransportModule :place="place" />
+    <SchoolsModule
+      :place="place"
+      :notes="property.schoolNotes"
+      @update:notes="updateProperty(property, { schoolNotes: $event })"
+    />
+    <TransportModule
+      :place="place"
+      :notes="property.transportNotes"
+      @update:notes="updateProperty(property, { transportNotes: $event })"
+    />
     <JobsModule :place="place" />
     <SafetyModule :place="place" />
     <WaterModule :place="place" />

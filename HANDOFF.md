@@ -44,10 +44,10 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 ## Transport plan
 
-Agreed 2026-12-22. Part 1 is built; parts 2 and 3 are not. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
+Agreed 2026-12-22. Parts 1 and 2 are built; part 3 is not. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
 
 1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app removes duplicates when it looks up a place (`app/location/transportSearch.ts`): city stops win, but a Gautrain station is never merged with a Metrorail one. Results from the saved list show their source, and the survey year where it is known. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
-2. **Local knowledge.** A note for each property on what runs there and when.
+2. **Local knowledge.** A note for each property on what runs there and when, and one on what was checked with the schools (`transportNotes` and `schoolNotes`).
 3. **Travel times.** Google's Routes API, to a few destinations the owner chooses. Not tested yet: it must be enabled on the key and work from the browser. Results may not be saved, so fetch them again.
 
 | Area | Source | What it has |
