@@ -31,7 +31,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/format.ts` | Rand, percentage and number input formatting |
 | `app/style.css` | Colour and font tokens, shared classes |
 | `app/location/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
-| `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/schoolList.ts` runs that by itself in development and before each build, and `server/routes/school-list.json.get.ts` serves it and becomes a file in the static site |
+| `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/areaLists.ts` runs that by itself in development and before each build, and `server/routes/school-list.json.get.ts` serves it and becomes a file in the static site |
 | `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport, jobs, safety, water and municipal services are placeholders with no data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
 | `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
@@ -42,6 +42,29 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 3. Deeds Office fees checked against the gazette.
 4. Section 20A: the warning starts at a 39% marginal rate. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, which fits, but its enactment was not confirmed.
 
+## Transport plan
+
+Agreed 2026-12-22. The saved list is built (`scripts/update-transport.ts`); the module does not show it yet. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
+
+1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app must remove duplicates when it looks up a place: city stops win, but never merge a Gautrain station with a Metrorail one. Each result shows its source and survey year. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
+2. **Local knowledge.** A note for each property on what runs there and when.
+3. **Travel times.** Google's Routes API, to a few destinations the owner chooses. Not tested yet: it must be enabled on the key and work from the browser. Results may not be saved, so fetch them again.
+
+| Area | Source | What it has |
+|---|---|---|
+| Cape Town | [Transport layers](https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/Transport/MapServer) 3, 4 and 5, and the [fare survey](https://services6.arcgis.com/nyYfO9SxHU2ChQd9/arcgis/rest/services/Minibus_taxi_fares_surveyed_between_2023_2025_Rev2_06112026/FeatureServer/0) | MyCiTi routes and stops, 1,466 taxi routes, 246 taxi ranks with fares (surveyed 2022 to 2025) |
+| Johannesburg | [Transportation layers](https://ags.joburg.org.za/server/rest/services/Transportation/MapServer) 6, 23, 56 and 58 | 58 Rea Vaya stations, 798 taxi ranks (surveyed mostly 2011 to 2012). The names are in layers 56 and 58. The taxi route layer is empty |
+| Ekurhuleni | [GMS layers](https://gis.ekurhuleni.gov.za/arcgis/rest/services/GMS/GMS/MapServer) 111, 128 and 129 | 347 Gauteng train stations, 67 taxi ranks, 163 taxi routes. Undated. Does not support paging |
+| Durban | [Ranks](https://services3.arcgis.com/HO0zfySJshlD6Twu/arcgis/rest/services/Bus_Taxi_Ranks/FeatureServer/0) and [stations](https://services3.arcgis.com/HO0zfySJshlD6Twu/arcgis/rest/services/Railway_Stations/FeatureServer/0) | 34 taxi and 8 bus ranks (2012), 93 train stations (about 2004) |
+| Whole country | OpenStreetMap, through its Overpass API | Stations, bus stops, motorway junctions, a few taxi ranks |
+
+- **Accuracy:** 97% of the Western Cape's 73 Metrorail stations are within 100 m on OpenStreetMap. Its taxi ranks are sparse: one within 300 m of only 95 of Johannesburg's 798 and 17 of Cape Town's 246.
+- **Trains:** a station on the map may have no service. No reliable list of working stations was found.
+- **Overpass is often overloaded**, so never call it from the app. Keep the saved file when an update fails.
+- **Personal details:** Durban's rank list has people's names and phone numbers. Leave them out.
+- **Licences:** OpenStreetMap needs a visible credit and the extract must be shared under the same licence (ODbL). No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them anyway (see "Decisions from the owner").
+- **Gaps:** nothing usable was found for Tshwane or most smaller towns. Tshwane and the Gauteng transport department could be asked for their rank data.
+
 ## Decisions from the owner
 
 - Rent comes off first; only the shortfall is split between the trust and the individual.
@@ -49,6 +72,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
 - The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).
+- Publish all the area data, including transport, in the built site without asking the sources for permission (2026-12-22).
 - Location module: start small and extend later. The Google key may sit in the browser while the app is local.
 
 ## Spec, condensed

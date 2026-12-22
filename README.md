@@ -41,7 +41,7 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
 - `app/location/`: the address lookup with Google Places, and nearby schools.
-- `modules/schoolList.ts`, `scripts/update-schools.ts` and `server/routes/`: keep the official school list current, serve it in development and add it to the build.
+- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts` and `server/`: keep the school and transport lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
 - `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools works; the others are placeholders for now.
 
@@ -69,6 +69,16 @@ Primary, high, combined and special needs schools come from the Department of Ba
 - `npm run build` makes the same check, then saves the list in the site as `school-list.json`. If there is no saved list and the download fails, the build warns and the site shows no schools.
 - A published site keeps the list it was built with, so build and publish again to update it.
 - The department's site says "All rights reserved". The owner chose to publish the list without asking for permission. Git still leaves it out.
+
+## Transport list
+
+Train stations, bus stops, taxi ranks, routes and motorway junctions come from the public map servers of Cape Town, Johannesburg, Ekurhuleni and Durban, and from OpenStreetMap for the whole country. `PARTS` in `scripts/transportList.ts` has every address. The list updates itself in the same way as the school list, and is saved as `.data/transport.json` and `transport-list.json`.
+
+- Each part is checked and kept by itself. If one fails, its saved copy stays and the next start tries that part again. OpenStreetMap's server is often too busy.
+- The file keeps every stop, including those in both a city list and OpenStreetMap.
+- The file is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), because it includes OpenStreetMap data. Keep the credit in the app and in the file.
+- No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them without asking.
+- Durban's list has people's names and phone numbers, which are never saved.
 
 ## Updating the rates
 
