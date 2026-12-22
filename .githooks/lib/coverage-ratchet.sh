@@ -17,17 +17,15 @@ check_coverage_ratchet() {
     return 1
   fi
   merge_base="$(git merge-base HEAD "origin/$BASE_BRANCH")"
-  if [ "$(git rev-parse --abbrev-ref HEAD)" = "${PRE_HOOKS_BRANCH:-}" ]; then
-    merge_base="$PRE_HOOKS_COMMIT"
-  fi
 
   local changed_files=()
   while IFS= read -r f; do changed_files+=("$f"); done < <(
-    git diff --cached --name-only --diff-filter=ACMR "$merge_base" -- 'app/*.ts' 'app/*.vue' \
-      | grep -vE '\.(test|d)\.ts$'
+    git diff --cached --name-only --diff-filter=ACMR "$merge_base" -- \
+      'app/*.ts' 'app/*.vue' 'modules/*.ts' 'scripts/*.ts' 'server/*.ts' \
+      | grep -vE '\.(test|d)\.ts$|^scripts/update-'
   )
   if [ "${#changed_files[@]}" -eq 0 ]; then
-    echo "  (no app files changed)"
+    echo "  (no source files changed)"
     return 0
   fi
 

@@ -10,13 +10,15 @@ export default defineConfig({
       provider: 'v8',
       reportsDirectory: 'coverage',
       reporter: ['text-summary', 'lcov'],
-      include: ['app/**/*.{ts,vue}'],
+      include: ['app/**/*.{ts,vue}', '{modules,scripts,server}/**/*.ts'],
       exclude: [
         '**/*.test.ts',
         '**/*.d.ts',
         'app/calc/testData.ts',
         'app/calc/types.ts',
         'app/config/tariffTypes.ts',
+        // These download as soon as they are imported, so tests cannot load them.
+        'scripts/update-*.ts',
       ],
     },
   },

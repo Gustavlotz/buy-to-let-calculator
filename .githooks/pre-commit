@@ -14,7 +14,7 @@ cd "$(git rev-parse --show-toplevel)"
 echo "→ Branch name..."
 branch="$(git rev-parse --abbrev-ref HEAD)"
 # "HEAD" means no branch is checked out, as in the middle of a rebase.
-if [ "$branch" != HEAD ] && [ "$branch" != "$BASE_BRANCH" ] && [ "$branch" != "${PRE_HOOKS_BRANCH:-}" ] && ! [[ "$branch" =~ $BRANCH_NAME_RE ]]; then
+if [ "$branch" != HEAD ] && [ "$branch" != "$BASE_BRANCH" ] && ! [[ "$branch" =~ $BRANCH_NAME_RE ]]; then
   echo "✗ Branch name does not match <type>/<short-desc>."
   echo "  Types:   ${BRANCH_TYPES_RE//|/, }"
   echo "  Example: feature/school-distances"
@@ -25,7 +25,7 @@ fi
 # The checks read the files on disk, so those must match what is being committed.
 not_staged="$(
   git diff --name-only
-  git ls-files --others --exclude-standard -- app e2e eslint-rules tests
+  git ls-files --others --exclude-standard -- app e2e eslint-rules modules scripts server tests
 )"
 if [ -n "$not_staged" ]; then
   echo "✗ These changes are not staged, so the checks would not match the commit:"
