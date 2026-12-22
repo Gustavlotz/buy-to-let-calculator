@@ -18,6 +18,12 @@ const LISTS = [
     file: toPath('../.data/transport.json'),
     route: '/transport-list.json',
   },
+  {
+    name: 'jobs',
+    script: toPath('../scripts/update-jobs.ts'),
+    file: toPath('../.data/jobs.json'),
+    route: '/jobs-list.json',
+  },
 ]
 
 /** Each script has its own process, because reading a list takes a few seconds. */
@@ -39,7 +45,7 @@ async function update(): Promise<void> {
 }
 
 /**
- * Keeps the school and transport lists current: daily while the app runs in development, and
+ * Keeps the school, transport and jobs lists current: daily while the app runs in development, and
  * before each build, which saves them in the static site. The scripts decide what is due.
  */
 export default defineNuxtModule({

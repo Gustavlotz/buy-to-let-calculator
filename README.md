@@ -41,10 +41,10 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: a folder each for `schools`, `transport` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
-- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts` and `server/`: keep the school and transport lists current, serve them in development and add them to the build.
+- `app/location/`: a folder each for `schools`, `transport`, `jobs` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
+- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts` and `server/`: keep the school, transport and jobs lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools and Transport work; the others are placeholders for now.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools, Transport and Jobs work; the others are placeholders for now.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -83,6 +83,17 @@ Train stations, bus stops, taxi ranks, routes and motorway junctions come from t
 - The file is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), because it includes OpenStreetMap data. Keep the credit in the app and in the file.
 - No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them without asking.
 - Durban's list has people's names and phone numbers, which are never saved.
+
+## Jobs list
+
+Jobs shows how many formal jobs there are within 10 km of a property.
+
+- The counts come from the [Spatial Tax Panel](https://spatialtaxdata.org.za) of the National Treasury and the HSRC, which is based on SARS payroll records. The list updates itself in the same way as the school list, and is saved as `.data/jobs.json` and `jobs-list.json`.
+- The app uses the year before the latest one, because the latest still misses employers who file late.
+- Only Cape Town, Johannesburg, Tshwane, Ekurhuleni, eThekwini, Nelson Mandela Bay and Buffalo City have figures for small areas. Anywhere else, the app says that there are no figures.
+- Informal work is not counted, and neither are jobs across a metro's border. Jobs are spread over postal code areas, so the figures are estimates.
+- The address behind it is the one the source's public map uses. It is not documented, so it may change.
+- The source asks to be acknowledged, so keep the credit in the app.
 
 ## Updating the rates
 
