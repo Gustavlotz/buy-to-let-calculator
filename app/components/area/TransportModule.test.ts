@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { NearbyItem } from '../../location/nearbyGroup'
-import { findBusStops, findTransport, type TransportResult } from '../../location/transportSearch'
+import type { NearbyItem } from '../../location/shared'
+import { findBusStops, findTransport, type TransportResult } from '../../location/transport'
 import TransportModule from './TransportModule.vue'
 
-vi.mock(import('../../location/transportSearch'), () => ({
+vi.mock(import('../../location/transport'), () => ({
   findTransport: vi.fn<typeof findTransport>(),
   findBusStops: vi.fn<typeof findBusStops>(),
 }))

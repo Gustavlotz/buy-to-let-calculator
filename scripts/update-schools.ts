@@ -4,7 +4,7 @@
  * If anything goes wrong the saved list stays as it was, and the next run tries again.
  */
 import { createHash } from 'node:crypto'
-import type { SchoolList } from '../app/location/schools.ts'
+import type { SchoolList } from '../app/location/schools/index.ts'
 import { isCheckDue, readSaved, save } from './savedList.ts'
 import { findDownload, LIST_VERSION, readSchoolList } from './schoolList.ts'
 

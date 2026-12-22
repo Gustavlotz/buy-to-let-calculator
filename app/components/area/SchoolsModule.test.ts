@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Place } from '../../location/googlePlaces'
-import type { NearbyGroup, NearbyItem } from '../../location/nearbyGroup'
+import type { NearbyGroup, NearbyItem, Place } from '../../location/shared'
 import { findSchools, findUniversities } from '../../location/schools'
 import SchoolsModule from './SchoolsModule.vue'
 

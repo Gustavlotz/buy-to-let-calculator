@@ -41,7 +41,7 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: the address lookup with Google Places, nearby schools and transport, and travel times with Google Routes.
+- `app/location/`: a folder each for `schools`, `transport` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts` and `server/`: keep the school and transport lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
 - `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools and Transport work; the others are placeholders for now.

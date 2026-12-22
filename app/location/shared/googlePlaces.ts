@@ -1,4 +1,4 @@
-import { errorText } from '../format'
+import { errorText } from '../../format'
 import { distanceKm, type Coordinates } from './distance'
 import { requestGoogle } from './googleApi'
 

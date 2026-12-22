@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getPlace, suggestPlaces } from '../location/googlePlaces'
+import { getPlace, suggestPlaces } from '../location/shared'
 import LocationPicker from './LocationPicker.vue'
 
-vi.mock(import('../location/googlePlaces'), async (original) => ({
+vi.mock(import('../location/shared'), async (original) => ({
   ...(await original()),
   getPlace: vi.fn<typeof getPlace>(),
   suggestPlaces: vi.fn<typeof suggestPlaces>(),

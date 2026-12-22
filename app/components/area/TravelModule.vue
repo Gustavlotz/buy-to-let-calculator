@@ -4,14 +4,14 @@ import AreaModule from './AreaModule.vue'
 import { useAreaSearch } from './areaSearch'
 import PlaceSearch from '../PlaceSearch.vue'
 import { formatMinutes } from '../../format'
-import { describeProblem, type Place } from '../../location/googlePlaces'
+import { describeProblem, type Place } from '../../location/shared'
 import {
   directionsUrl,
   findTravelTime,
   nextTuesdayMorning,
   type TravelMode,
   type TravelTime,
-} from '../../location/travelTimes'
+} from '../../location/travel'
 import { MAX_DESTINATIONS } from '../../model/document'
 import { addDestination, doc, removeDestination } from '../../model/store'
 

@@ -3,7 +3,7 @@ import type {
   ListedStop,
   SourceId,
   TransportPart,
-} from '../app/location/transportTypes.ts'
+} from '../app/location/transport/index.ts'
 import { toTitleCase } from './schoolList.ts'
 
 /** Raise this when the saved fields change, so that saved lists are rebuilt. */

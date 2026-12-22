@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { formatDistance } from '../../format'
-import type { NearbyGroup } from '../../location/nearbyGroup'
+import type { NearbyGroup } from '../../location/shared'
 
 /** The results of an area module, with the state of its search. */
 const { groups, status, problems, label } = defineProps<{

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onScopeDispose, ref, useId } from 'vue'
-import { describeProblem, suggestPlaces, type PlaceSuggestion } from '../location/googlePlaces'
+import { describeProblem, suggestPlaces, type PlaceSuggestion } from '../location/shared'
 
 /** A search field for South African places. */
 defineProps<{ label: string }>()
