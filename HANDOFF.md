@@ -42,11 +42,21 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 3. Deeds Office fees checked against the gazette.
 4. Section 20A: the warning starts at a 39% marginal rate. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, which fits, but its enactment was not confirmed.
 
+## To do: an API for the area lists
+
+The published site is only files, so its school and transport lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
+
+- **What it does:** a small server refreshes the lists in the background and serves the saved copy. A visitor never waits for a download: the transport lists can take minutes, and Overpass is often overloaded.
+- **What to reuse:** `scripts/update-schools.ts` and `scripts/update-transport.ts` download the lists and keep the last good copy when a source fails. The routes in `server/routes/` already serve them at `/school-list.json` and `/transport-list.json`, so the app can keep its addresses.
+- **What to change:** `modules/areaLists.ts` only refreshes in development and before a build. The server needs its own schedule, and storage that survives a restart.
+- **Decide first:** where to host it. It replaces "no backend" in the spec for these lists only; properties stay in the browser.
+- **Until then:** rebuild and publish about once a month. Lists are downloaded again 30 days after the last check.
+
 ## Transport plan
 
 Agreed 2026-12-22. All three parts are built, but not yet tried with a real Google key. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
 
-1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app removes duplicates when it looks up a place (`app/location/transportSearch.ts`): city stops win, but a Gautrain station is never merged with a Metrorail one. Results from the saved list show their source, and the survey year where it is known. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
+1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app removes duplicates when it looks up a place (`app/location/transportSearch.ts`): city stops win, then the newest survey, but a Gautrain station is never merged with a Metrorail one. Results from the saved list show their source, and the survey year where it is known. Places surveyed more than five years ago are marked "Old survey". Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
 2. **Local knowledge.** A note for each property on what runs there and when, and one on what was checked with the schools (`transportNotes` and `schoolNotes`).
 3. **Travel times.** Google's Routes API (`app/location/travelTimes.ts`), by car and by public transport, to at most five destinations the owner names. They are saved once for all properties (`destinations`). The times are for the next Tuesday at 07:30. The API accepts calls from a browser (checked 2026-12-22), but must be enabled on the key. Results may not be saved, so they are fetched again. Google does not know minibus taxis.
 

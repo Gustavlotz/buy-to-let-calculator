@@ -5,6 +5,8 @@ export interface NearbyItem extends Omit<NearbyPlace, 'url'> {
   url?: string
   /** A line below the name. */
   about?: string
+  /** Surveyed so long ago that it may have moved or closed. */
+  isOldSurvey?: boolean
 }
 
 export interface NearbyGroup {

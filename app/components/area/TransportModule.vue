@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import NearbyGroups from './NearbyGroups.vue'
@@ -38,6 +39,9 @@ async function search(place: Place, signal: AbortSignal): Promise<Search> {
 }
 
 const { result, status, load } = useAreaSearch(() => props.place, 'Looking for transport…', search)
+const hasOldSurvey = computed(() =>
+  result.value?.groups.some(({ items }) => items.some(({ isOldSurvey }) => isOldSurvey)),
+)
 </script>
 
 <template>
@@ -59,10 +63,14 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Looking for t
       <p v-if="!result.list.hasCityRanks">
         No taxi ranks from a city's own list were found here, so ranks may be incomplete.
       </p>
+      <p v-if="hasOldSurvey">
+        <strong>Old survey</strong> marks places surveyed more than five years ago. They may have
+        moved or closed since.
+      </p>
       <p>
-        Taxi routes are only known for Cape Town and Ekurhuleni. Some surveys are over ten years
-        old, and a station on the map may have no trains. Check what runs, and when, with people who
-        live there.
+        Taxi routes are only known for Cape Town and Ekurhuleni. A place with no year has no known
+        survey date, and a station on the map may have no trains. Check what runs, and when, with
+        people who live there.
       </p>
       <p>
         Includes data from
