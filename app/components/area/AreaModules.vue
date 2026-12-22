@@ -40,7 +40,11 @@ defineProps<{
       @update:notes="updateProperty(property, { transportNotes: $event })"
     />
     <TravelModule :place="place" />
-    <JobsModule :place="place" />
+    <JobsModule
+      :place="place"
+      :notes="property.jobNotes"
+      @update:notes="updateProperty(property, { jobNotes: $event })"
+    />
     <SafetyModule :place="place" />
     <WaterModule :place="place" />
     <MunicipalServicesModule :place="place" />

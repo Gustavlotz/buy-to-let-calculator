@@ -31,7 +31,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/style.css` | Colour and font tokens, shared classes |
 | `app/location/shared/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
 | `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/areaLists.ts` runs that by itself in development and before each build, and `server/routes/school-list.json.get.ts` serves it and becomes a file in the static site |
-| `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport lists stations, stops, minibus taxi ranks and routes, and motorway junctions from the saved list, and asks Google Places for bus stops only where the list has none. Travel times go to the places the owner names, with Google Routes. Jobs, safety, water and municipal services are placeholders with no data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
+| `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport lists stations, stops, minibus taxi ranks and routes, and motorway junctions from the saved list, and asks Google Places for bus stops only where the list has none. Travel times go to the places the owner names, with Google Routes. Jobs counts the formal jobs within 10 km, for seven metros (see "Jobs list" in the README). Safety, water and municipal services are placeholders with no data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
 | `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
 ## Still open
@@ -43,10 +43,10 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 ## To do: an API for the area lists
 
-The published site is only files, so its school and transport lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
+The published site is only files, so its school, transport and jobs lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
 
 - **What it does:** a small server refreshes the lists in the background and serves the saved copy. A visitor never waits for a download: the transport lists can take minutes, and Overpass is often overloaded.
-- **What to reuse:** `scripts/update-schools.ts` and `scripts/update-transport.ts` download the lists and keep the last good copy when a source fails. The routes in `server/routes/` already serve them at `/school-list.json` and `/transport-list.json`, so the app can keep its addresses.
+- **What to reuse:** `scripts/update-schools.ts`, `scripts/update-transport.ts` and `scripts/update-jobs.ts` download the lists and keep the last good copy when a source fails. The routes in `server/routes/` already serve them at `/school-list.json`, `/transport-list.json` and `/jobs-list.json`, so the app can keep its addresses.
 - **What to change:** `modules/areaLists.ts` only refreshes in development and before a build. The server needs its own schedule, and storage that survives a restart.
 - **Decide first:** where to host it. It replaces "no backend" in the spec for these lists only; properties stay in the browser.
 - **Until then:** rebuild and publish about once a month. Lists are downloaded again 30 days after the last check.
@@ -82,6 +82,7 @@ Agreed 2026-12-22. All three parts are built, but not yet tried with a real Goog
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
 - The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).
 - Publish all the area data, including transport, in the built site without asking the sources for permission (2026-12-22).
+- The area modules should help show whether a property is high or low risk, not give details. The risk rating itself comes at a later stage (2026-12-22), so for now they only show what is nearby.
 - Location module: start small and extend later. The Google key may sit in the browser while the app is local.
 
 ## Spec, condensed

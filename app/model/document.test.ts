@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatInput, formatRand, formatShortRand, parseNumber } from '../format'
+import { formatCount, formatInput, formatRand, formatShortRand, parseNumber } from '../format'
 import { copyProperty, emptyDocument, emptyProperty, parseDocument, toDeal } from './document'
 import { DEFAULT_ASSUMPTIONS, SETTINGS } from './fields'
 
@@ -14,6 +14,7 @@ describe('saved document', () => {
       placeId: 'ChIJ1',
       schoolNotes: 'In the feeder zone',
       transportNotes: 'Taxis until 20:00',
+      jobNotes: 'Near the business park',
       price: 950_000,
       rent: 9_500,
     }
@@ -43,9 +44,17 @@ describe('saved document', () => {
     expect(() => parseDocument(typeof value === 'string' ? value : JSON.stringify(value))).toThrow()
   })
   it('loads files saved before properties had a location or area notes', () => {
-    const { placeId: _, schoolNotes: _s, transportNotes: _t, ...old } = emptyProperty()
+    const {
+      placeId: _,
+      schoolNotes: _s,
+      transportNotes: _t,
+      jobNotes: _j,
+      ...old
+    } = emptyProperty()
     const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
-    expect(properties).toMatchObject([{ placeId: '', schoolNotes: '', transportNotes: '' }])
+    expect(properties).toMatchObject([
+      { placeId: '', schoolNotes: '', transportNotes: '', jobNotes: '' },
+    ])
   })
   it('loads files saved before there were destinations', () => {
     expect(roundTrip({ ...emptyDocument(), destinations: undefined }).destinations).toEqual([])
@@ -94,6 +103,7 @@ describe('numbers', () => {
     expect(formatRand(-1234567.4)).toBe('−R1\u00a0234\u00a0567')
     expect(formatRand(-0.2)).toBe('R0')
     expect(formatShortRand(-1_250_000)).toBe('−R1,25m')
+    expect(formatCount(326_578)).toBe('326\u00a0600')
     expect([10.75, 8.5, -5, 100, null].map((value) => formatInput(value))).toEqual([
       '10,75',
       '8,5',
