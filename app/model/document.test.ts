@@ -8,7 +8,13 @@ const roundTrip = (value: unknown) => parseDocument(JSON.stringify(value))
 describe('saved document', () => {
   it('survives saving and loading unchanged', () => {
     const doc = emptyDocument()
-    const property = { ...emptyProperty(), name: 'Flat', placeId: 'ChIJ1', price: 950_000, rent: 9_500 }
+    const property = {
+      ...emptyProperty(),
+      name: 'Flat',
+      placeId: 'ChIJ1',
+      price: 950_000,
+      rent: 9_500,
+    }
     property.overrides = { depositPct: 20, owner: 'personal' }
     property.scores.area = { score: 4, note: 'Near the station' }
     doc.properties.push(property)
@@ -17,7 +23,9 @@ describe('saved document', () => {
     expect(roundTrip(doc)).toEqual(doc)
   })
   it('has one setting for every assumption, with a valid default', () => {
-    expect(SETTINGS.map((s) => s.key).sort()).toEqual(Object.keys(DEFAULT_ASSUMPTIONS).sort())
+    const names = Object.keys(DEFAULT_ASSUMPTIONS)
+    expect(SETTINGS).toHaveLength(names.length)
+    expect(new Set<string>(SETTINGS.map((s) => s.key))).toEqual(new Set(names))
     expect(roundTrip(emptyDocument()).assumptions).toEqual(DEFAULT_ASSUMPTIONS)
   })
   it.each([
@@ -60,12 +68,20 @@ describe('numbers', () => {
     ['10.75%', 10.75],
     ['-5', -5],
     ['', null],
-    ['abc', NaN],
-  ])('reads "%s"', (text, value) => expect(parseNumber(text)).toEqual(value))
+    ['abc', Number.NaN],
+  ])('reads "%s"', (text, value) => {
+    expect(parseNumber(text)).toEqual(value)
+  })
   it('writes them the South African way', () => {
     expect(formatRand(-1234567.4)).toBe('−R1\u00a0234\u00a0567')
     expect(formatRand(-0.2)).toBe('R0')
     expect(formatShortRand(-1_250_000)).toBe('−R1,25m')
-    expect([10.75, 8.5, -5, 100, null].map(formatInput)).toEqual(['10,75', '8,5', '-5', '100', ''])
+    expect([10.75, 8.5, -5, 100, null].map((value) => formatInput(value))).toEqual([
+      '10,75',
+      '8,5',
+      '-5',
+      '100',
+      '',
+    ])
   })
 })

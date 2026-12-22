@@ -7,10 +7,32 @@ Models, stress tests and compares South African buy-to-let properties bought by 
 ```sh
 npm install
 npm run dev           # local development
-npm test              # calculation and saved-file tests
+npm test              # unit and component tests
 npm run build         # type-check, then a static site in .output/public
 npm run update-rates  # refresh the saved Property24 fee tables
 ```
+
+## Checks
+
+There is no CI. Git hooks run the checks on your computer; `npm install` turns them on. Use Node 24 (`nvm use`).
+
+**Every commit**
+
+- The branch is named `<type>/<short-desc>`, such as `feature/school-distances`.
+- The message reads `type(scope): description`, with at least 15 characters of description.
+- ESLint and Stylelint pass on the whole project. Staged files also get a stricter, type-aware lint, so touching a file means fixing all its lint errors.
+- Tests pass, and at least 80% of the branch's new and changed code is covered, taken together.
+- Staged files have at most 2.5% duplicated code.
+- The type check and build pass.
+
+**Before a pull request**
+
+```sh
+npx playwright install chromium  # once, for the browser test
+npm run pre-pr                   # PR size, mutation tests and browser test
+```
+
+Mutation tests change the code in small ways and list the changes that no test noticed. The result is a report, not a pass mark. The details are in `reports/mutation/index.html`.
 
 ## Where things are
 

@@ -26,7 +26,7 @@ export interface Property24Snapshot {
 export function toTariffs(data: Property24Data): Tariffs {
   const number = (value: unknown): number => {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      throw new Error(`Property24 sent an unexpected value: ${String(value)}`)
+      throw new Error(`Property24 sent an unexpected value: ${JSON.stringify(value)}`)
     }
     return value
   }
@@ -35,7 +35,7 @@ export function toTariffs(data: Property24Data): Tariffs {
     convert: (row: T) => R,
   ): R[] => {
     if (!Array.isArray(rows) || rows.length === 0) throw new Error('Property24 sent an empty table')
-    return rows.map(convert).sort((a, b) => b.over - a.over)
+    return rows.map((row) => convert(row)).sort((a, b) => b.over - a.over)
   }
   const fee = (row: Property24Fee): AttorneyBand => ({
     over: number(row.Amount),

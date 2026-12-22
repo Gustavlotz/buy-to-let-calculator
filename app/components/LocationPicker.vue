@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onScopeDispose, ref, useId, watch } from 'vue'
+import { errorText } from '../format'
 import { getPlace, mapsUrl, suggestPlaces, type Place, type PlaceSuggestion } from '../location/googlePlaces'
 
 /** The Google place ID, or '' when no location is chosen. */
@@ -29,15 +30,27 @@ function restart(): AbortSignal {
 }
 onScopeDispose(restart)
 
+function describe(error: unknown): string {
+  if (error instanceof TypeError) return 'Could not reach Google. Check your connection.'
+  return `Google Places: ${errorText(error)}`
+}
 function report(error: unknown, signal: AbortSignal): void {
   if (signal.aborted) return
   status.value = ''
-  problem.value =
-    error instanceof TypeError
-      ? 'Could not reach Google. Check your connection.'
-      : `Google Places: ${error instanceof Error ? error.message : String(error)}`
+  problem.value = describe(error)
 }
 
+async function suggest(input: string, signal: AbortSignal): Promise<void> {
+  try {
+    const found = await suggestPlaces(apiKey, input, sessionToken, signal)
+    if (signal.aborted) return
+    suggestions.value = found
+    status.value = found.length ? '' : 'No places found.'
+  } catch (error) {
+    suggestions.value = []
+    report(error, signal)
+  }
+}
 function onSearch(): void {
   const signal = restart()
   const input = search.value.trim()
@@ -45,17 +58,7 @@ function onSearch(): void {
     suggestions.value = []
     return
   }
-  timer = setTimeout(async () => {
-    try {
-      const found = await suggestPlaces(apiKey, input, sessionToken, signal)
-      if (signal.aborted) return
-      suggestions.value = found
-      status.value = found.length ? '' : 'No places found.'
-    } catch (error) {
-      suggestions.value = []
-      report(error, signal)
-    }
-  }, 300)
+  timer = setTimeout(() => void suggest(input, signal), 300)
 }
 
 async function load(token?: string): Promise<void> {
@@ -129,7 +132,7 @@ watch(
           </li>
         </ul>
       </div>
-      <p class="note" :class="{ error: problem }" role="status">{{ problem || status }}</p>
+      <output class="note" :class="{ error: problem }" aria-label="Location lookup">{{ problem || status }}</output>
       <!-- Google requires this credit, in this form, wherever its results show without a map. -->
       <p v-if="place || suggestions.length" class="credit" translate="no">Google Maps</p>
     </template>

@@ -10,7 +10,7 @@ import RingFenceWarning from './RingFenceWarning.vue'
 import RuleList from './RuleList.vue'
 import StressTable from './StressTable.vue'
 import VerdictBadge from './VerdictBadge.vue'
-import WhatIf, { type WhatIfValues } from './WhatIf.vue'
+import WhatIf from './WhatIf.vue'
 import YearChart from './YearChart.vue'
 import YearTable from './YearTable.vue'
 import { formatRand, isNegative } from '../format'
@@ -24,7 +24,9 @@ import {
   duplicateProperty,
   setOverride,
   unconfirmedSettings,
+  updateProperty,
 } from '../model/store'
+import type { WhatIfValues } from '../model/whatIf'
 
 const { property } = defineProps<{ property: Property }>()
 const emit = defineEmits<{ close: []; open: [id: string]; assumptions: [] }>()
@@ -94,7 +96,7 @@ const saleLines = computed(() => {
 
 function keep(): void {
   const { rent, ...changed } = whatIf.value
-  if (rent !== undefined) property.rent = rent
+  if (rent !== undefined) updateProperty(property, { rent })
   if (changed.bondRatePct !== undefined) setOverride(property, 'bondRatePct', changed.bondRatePct)
   if (changed.occupancyPct !== undefined) setOverride(property, 'occupancyPct', changed.occupancyPct)
   whatIf.value = {}
@@ -135,7 +137,11 @@ function remove(): void {
     <div class="columns">
       <div class="stack">
         <PropertyForm :property="property" />
-        <LocationPicker v-model="property.placeId" v-model:place="place" />
+        <LocationPicker
+          v-model:place="place"
+          :model-value="property.placeId"
+          @update:model-value="updateProperty(property, { placeId: $event })"
+        />
         <AreaModules :place="place" />
         <PropertyOverrides :property="property" />
         <LocationScores :property="property" />

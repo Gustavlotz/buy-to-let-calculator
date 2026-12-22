@@ -78,49 +78,56 @@ export const VERDICTS: Record<Verdict, { icon: string; label: string }> = {
   none: { icon: '–', label: 'No rules set' },
 }
 
+const ifFailed = ({ status }: RuleResult, text: string): string =>
+  status === 'fail' ? `: ${text}` : ''
+const gapOf = ({ actual, limit }: RuleResult): number => Math.abs((actual ?? 0) - (limit ?? 0))
+
+/** "R110 000, limit R100 000: R10 000 too much". */
+function againstLimit(rule: RuleResult, limitName: string, miss: string): string {
+  const missed = ifFailed(rule, `${formatRand(gapOf(rule))} ${miss}`)
+  return `${formatRand(rule.actual!)}, ${limitName} ${formatRand(rule.limit!)}${missed}`
+}
+
+const RULES: Record<RuleResult['key'], { label: string; detail: (rule: RuleResult) => string }> = {
+  upfront: {
+    label: 'Upfront cash',
+    detail: (rule) => againstLimit(rule, 'limit', 'too much'),
+  },
+  shortfall: {
+    label: 'Monthly shortfall, year 1',
+    detail: (rule) => againstLimit(rule, 'limit', 'too much'),
+  },
+  irr: {
+    label: 'Property return',
+    detail: (rule) => {
+      const minimum = `minimum ${formatPercent(rule.limit!)}`
+      if (rule.actual === null) return `No return, ${minimum}`
+      const points = (gapOf(rule) * 100).toFixed(1).replace('.', ',')
+      const missed = ifFailed(rule, `${points} points short`)
+      return `${formatPercent(rule.actual)}, ${minimum}${missed}`
+    },
+  },
+  reserve: {
+    label: 'Cash reserve after buying',
+    detail: (rule) =>
+      rule.status === 'incomplete'
+        ? 'Fill in your available cash under Rules'
+        : againstLimit(rule, 'minimum', 'short'),
+  },
+  bad: {
+    label: 'Survives the bad case',
+    detail: (rule) => {
+      if (rule.status === 'incomplete') {
+        return 'Fill in available cash and the monthly limit under Rules'
+      }
+      if (rule.status === 'fail') return `Cash runs out: ${formatRand(gapOf(rule))} short`
+      return `${formatRand(rule.actual!)} left after covering the bad case`
+    },
+  },
+}
+
 /** Says what the rule found and, when it fails, by how much. */
-export function describeRule({ key, status, actual, limit }: RuleResult): {
-  label: string
-  detail: string
-} {
-  const gap = Math.abs((actual ?? 0) - (limit ?? 0))
-  const failed = status === 'fail'
-  switch (key) {
-    case 'upfront':
-      return {
-        label: 'Upfront cash',
-        detail: `${formatRand(actual!)}, limit ${formatRand(limit!)}${failed ? `: ${formatRand(gap)} too much` : ''}`,
-      }
-    case 'shortfall':
-      return {
-        label: 'Monthly shortfall, year 1',
-        detail: `${formatRand(actual!)}, limit ${formatRand(limit!)}${failed ? `: ${formatRand(gap)} too much` : ''}`,
-      }
-    case 'irr':
-      return {
-        label: 'Property return',
-        detail:
-          actual === null
-            ? `No return, minimum ${formatPercent(limit!)}`
-            : `${formatPercent(actual)}, minimum ${formatPercent(limit!)}${failed ? `: ${(gap * 100).toFixed(1).replace('.', ',')} points short` : ''}`,
-      }
-    case 'reserve':
-      return {
-        label: 'Cash reserve after buying',
-        detail:
-          status === 'incomplete'
-            ? 'Fill in your available cash under Rules'
-            : `${formatRand(actual!)}, minimum ${formatRand(limit!)}${failed ? `: ${formatRand(gap)} short` : ''}`,
-      }
-    case 'bad':
-      return {
-        label: 'Survives the bad case',
-        detail:
-          status === 'incomplete'
-            ? 'Fill in available cash and the monthly limit under Rules'
-            : failed
-              ? `Cash runs out: ${formatRand(gap)} short`
-              : `${formatRand(actual!)} left after covering the bad case`,
-      }
-  }
+export function describeRule(rule: RuleResult): { label: string; detail: string } {
+  const { label, detail } = RULES[rule.key]
+  return { label, detail: detail(rule) }
 }

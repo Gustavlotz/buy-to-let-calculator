@@ -7,7 +7,9 @@ Written 2026-12-22.
 Updated 2026-12-22. **The app runs and the build is complete.** Interface, charts, reference comparison, browser check and README are done.
 
 - Year 1 cash flow and upfront cash match the reference calculator to within R1 on ten deals (`app/calc/reference.test.ts`). The difference is rounding: the site adds up rounded rows.
-- `app/model/store.ts` and `app/model/metrics.ts` have no unit tests; they were checked in Chrome only.
+- Checks run in git hooks, with no CI (see "Checks" in the README). They follow Travelstart's white-label, without Jira, Sonar, reviewer and deploy steps.
+- `app/model/store.ts` has tests for saving, scores and overrides only. Import, export and unreadable saved data were checked in Chrome only.
+- After PR #1 is merged, delete the exceptions for `chore/local-checks`: `PRE_HOOKS_BRANCH` and `PRE_HOOKS_COMMIT` in `.githooks/lib/git-standards.sh`, and `preHooksBase` in `tests/mutation/run-changed.mjs`.
 
 ### How it got here
 
@@ -19,7 +21,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 | Path | What it does |
 |---|---|
-| `app/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax, sale, trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
+| `app/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax and sale), `cashBook.ts` (trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
 | `app/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
 | `app/config/property24.json` | Saved Property24 response, refreshed by `npm run update-rates` |
 | `app/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |

@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatInput, formatRand } from '../format'
+import type { WhatIfValues } from '../model/whatIf'
 
-export interface WhatIfValues {
-  rent?: number
-  bondRatePct?: number
-  occupancyPct?: number
-}
 /** The saved figures the sliders start from. */
 const props = defineProps<{ saved: Required<WhatIfValues> }>()
 const changes = defineModel<WhatIfValues>({ required: true })
@@ -50,9 +46,9 @@ const isChanged = computed(() => Object.keys(changes.value).length > 0)
 
 function slide(key: Key, event: Event): void {
   const value = Math.round(Number((event.target as HTMLInputElement).value) * 100) / 100
-  const next = { ...changes.value, [key]: value }
-  if (Math.abs(value - props.saved[key]) < 0.006) delete next[key]
-  changes.value = next
+  const { [key]: _previous, ...others } = changes.value
+  const isSaved = Math.abs(value - props.saved[key]) < 0.006
+  changes.value = isSaved ? others : { ...others, [key]: value }
 }
 </script>
 
@@ -70,7 +66,9 @@ function slide(key: Key, event: Event): void {
     <div class="fields">
       <div v-for="slider in sliders" :key="slider.key" class="slider">
         <label :for="`what-if-${slider.key}`">{{ slider.label }}</label>
-        <output :for="`what-if-${slider.key}`">{{ slider.format(slider.value) }}</output>
+        <output :for="`what-if-${slider.key}`" :aria-label="`${slider.label} now`">
+          {{ slider.format(slider.value) }}
+        </output>
         <input
           :id="`what-if-${slider.key}`"
           type="range"
@@ -86,13 +84,13 @@ function slide(key: Key, event: Event): void {
         </span>
       </div>
     </div>
-    <p class="muted" role="status">
+    <output class="muted" aria-label="What-if status">
       {{
         isChanged
           ? 'Everything below uses the sliders. Nothing is saved until you choose "Keep these".'
           : 'Move a slider to test a change without saving it.'
       }}
-    </p>
+    </output>
   </section>
 </template>
 
@@ -106,7 +104,7 @@ function slide(key: Key, event: Event): void {
   align-content: start;
   font-size: 14px;
 }
-output {
+.slider output {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
