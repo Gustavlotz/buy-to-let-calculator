@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { PoliceAreas, Position } from './crimeTypes'
+import type { Position } from '../shared'
+import type { PoliceAreas } from './crimeTypes'
 import { findStationFor } from './policeAreas'
 
 const square = (from: number, to: number): Position[] => [
