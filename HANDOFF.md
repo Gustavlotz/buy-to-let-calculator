@@ -42,6 +42,16 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 3. Deeds Office fees checked against the gazette.
 4. Section 20A: the warning starts at a 39% marginal rate. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, which fits, but its enactment was not confirmed.
 
+## To do: an API for the area lists
+
+The published site is only files, so its school and transport lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
+
+- **What it does:** a small server refreshes the lists in the background and serves the saved copy. A visitor never waits for a download: the transport lists can take minutes, and Overpass is often overloaded.
+- **What to reuse:** `scripts/update-schools.ts` and `scripts/update-transport.ts` download the lists and keep the last good copy when a source fails. The routes in `server/routes/` already serve them at `/school-list.json` and `/transport-list.json`, so the app can keep its addresses.
+- **What to change:** `modules/areaLists.ts` only refreshes in development and before a build. The server needs its own schedule, and storage that survives a restart.
+- **Decide first:** where to host it. It replaces "no backend" in the spec for these lists only; properties stay in the browser.
+- **Until then:** rebuild and publish about once a month. Lists are downloaded again 30 days after the last check.
+
 ## Transport plan
 
 Agreed 2026-12-22. All three parts are built, but not yet tried with a real Google key. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
