@@ -13,10 +13,13 @@ const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
   <div class="stack">
     <div class="head">
       <h1>Properties</h1>
-      <button type="button" class="button primary" @click="navigateTo(pageOf(addProperty()))">Add property</button>
+      <button type="button" class="button primary" @click="navigateTo(pageOf(addProperty()))">
+        Add property
+      </button>
     </div>
     <p v-if="results.length === 0" class="card">
-      Nothing here yet. Add a property with its asking price and rent to see what it earns and costs.
+      Nothing here yet. Add a property with its asking price and rent to see what it earns and
+      costs.
     </p>
     <ul v-else>
       <li v-for="{ property, analysis } in results" :key="property.id" class="card">
@@ -29,7 +32,10 @@ const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
             </h2>
             <p class="muted">
               {{
-                [property.area, property.price === null ? 'No price yet' : formatRand(property.price)]
+                [
+                  property.area,
+                  property.price === null ? 'No price yet' : formatRand(property.price),
+                ]
                   .filter(Boolean)
                   .join(', ')
               }}
@@ -41,13 +47,21 @@ const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
         <dl v-if="analysis">
           <div v-for="metric in metrics" :key="metric.label">
             <dt class="muted">{{ metric.label }}</dt>
-            <dd :class="{ negative: isNegative(metric.text(analysis)) }">{{ metric.text(analysis) }}</dd>
+            <dd :class="{ negative: isNegative(metric.text(analysis)) }">
+              {{ metric.text(analysis) }}
+            </dd>
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="button" @click="navigateTo(pageOf(property.id))">Edit</button>
-          <button type="button" class="button" @click="duplicateProperty(property)">Duplicate</button>
-          <button type="button" class="button danger" @click="deleteProperty(property)">Delete</button>
+          <button type="button" class="button" @click="navigateTo(pageOf(property.id))">
+            Edit
+          </button>
+          <button type="button" class="button" @click="duplicateProperty(property)">
+            Duplicate
+          </button>
+          <button type="button" class="button danger" @click="deleteProperty(property)">
+            Delete
+          </button>
         </div>
       </li>
     </ul>

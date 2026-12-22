@@ -63,7 +63,8 @@ function onBlur(): void {
     </div>
     <p :id="`${id}-note`" class="note" :class="{ error: problem }">
       <template v-if="problem">
-        {{ problem }}. <template v-if="modelValue !== null">Still using {{ formatInput(modelValue) }}.</template>
+        {{ problem }}.
+        <template v-if="modelValue !== null">Still using {{ formatInput(modelValue) }}.</template>
       </template>
       <template v-else>{{ hint }}</template>
     </p>

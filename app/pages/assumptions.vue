@@ -28,8 +28,8 @@ const sources = [...TARIFF_SOURCES, ...TAX_SOURCES]
     </div>
     <output class="warning" aria-label="Placeholder settings">
       <template v-if="waiting.length">
-        {{ waiting.length }} {{ waiting.length === 1 ? 'setting is' : 'settings are' }} still a placeholder.
-        Change each one to your own figure, or accept it.
+        {{ waiting.length }} {{ waiting.length === 1 ? 'setting is' : 'settings are' }} still a
+        placeholder. Change each one to your own figure, or accept it.
       </template>
       <template v-else>You have changed or accepted every placeholder.</template>
     </output>

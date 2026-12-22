@@ -57,7 +57,9 @@ function slide(key: Key, event: Event): void {
     <div class="head">
       <h2>What if</h2>
       <div class="actions">
-        <button type="button" class="button" :disabled="!isChanged" @click="changes = {}">Reset</button>
+        <button type="button" class="button" :disabled="!isChanged" @click="changes = {}">
+          Reset
+        </button>
         <button type="button" class="button primary" :disabled="!isChanged" @click="emit('keep')">
           Keep these
         </button>

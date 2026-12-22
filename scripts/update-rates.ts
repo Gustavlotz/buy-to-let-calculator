@@ -20,23 +20,25 @@ await writeFile(
 )
 console.log(`Saved Property24 tables for ${snapshot.fetchedOn}.\n`)
 
-const rows = [500_000, 1_000_000, 2_000_000, 5_000_000].flatMap((value) => [
-  ['Transfer duty', transferDuty(officialTariffs, value), transferDuty(latest, value)] as const,
+const rows = [500_000, 1_000_000, 2_000_000, 5_000_000].flatMap((value) =>
   [
-    'Attorney fee',
-    attorneyFee(officialTariffs.transferFee, value),
-    attorneyFee(latest.transferFee, value),
-  ] as const,
-  [
-    'Deeds Office',
-    flatFee(officialTariffs.deedsTransfer, value),
-    flatFee(latest.deedsTransfer, value),
-  ] as const,
-].map(([fee, official, property24]) => ({
-  price: value,
-  fee,
-  official,
-  property24,
-  difference: Math.round(property24 - official),
-})))
+    ['Transfer duty', transferDuty(officialTariffs, value), transferDuty(latest, value)] as const,
+    [
+      'Attorney fee',
+      attorneyFee(officialTariffs.transferFee, value),
+      attorneyFee(latest.transferFee, value),
+    ] as const,
+    [
+      'Deeds Office',
+      flatFee(officialTariffs.deedsTransfer, value),
+      flatFee(latest.deedsTransfer, value),
+    ] as const,
+  ].map(([fee, official, property24]) => ({
+    price: value,
+    fee,
+    official,
+    property24,
+    difference: Math.round(property24 - official),
+  })),
+)
 console.table(rows)

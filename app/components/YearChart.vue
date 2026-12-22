@@ -60,9 +60,7 @@ function bar(index: number, value: number): string {
 const line = computed(() =>
   props.points.map((point, i) => `${i ? 'L' : 'M'}${x(i)},${y(point.value)}`).join(''),
 )
-const activePoint = computed(() =>
-  active.value === null ? undefined : props.points[active.value],
-)
+const activePoint = computed(() => (active.value === null ? undefined : props.points[active.value]))
 const last = computed(() => props.points.length - 1)
 
 function onPointer(event: PointerEvent): void {
@@ -76,7 +74,13 @@ function onPointer(event: PointerEvent): void {
     <figcaption :id="titleId">
       <strong>{{ title }}</strong> <span class="muted">{{ note }}</span>
     </figcaption>
-    <div ref="frame" class="frame" @pointermove="onPointer" @pointerdown="onPointer" @pointerleave="active = null">
+    <div
+      ref="frame"
+      class="frame"
+      @pointermove="onPointer"
+      @pointerdown="onPointer"
+      @pointerleave="active = null"
+    >
       <svg :width="width" :height="HEIGHT" role="img" :aria-labelledby="titleId">
         <g v-for="tick in ticks" :key="tick">
           <line
@@ -86,7 +90,9 @@ function onPointer(event: PointerEvent): void {
             :y2="y(tick)"
             :class="tick === 0 ? 'zero' : 'grid'"
           />
-          <text :x="MARGIN.left - 8" :y="y(tick) + 4" text-anchor="end">{{ formatShortRand(tick) }}</text>
+          <text :x="MARGIN.left - 8" :y="y(tick) + 4" text-anchor="end">
+            {{ formatShortRand(tick) }}
+          </text>
         </g>
         <template v-for="(point, index) in points" :key="point.year">
           <text v-if="index % labelEvery === 0" :x="x(index)" :y="HEIGHT - 6" text-anchor="middle">
@@ -109,7 +115,12 @@ function onPointer(event: PointerEvent): void {
             class="crosshair"
           />
           <path :d="line" class="line" />
-          <circle :cx="x(active ?? last)" :cy="y(points[active ?? last]!.value)" r="4.5" class="dot" />
+          <circle
+            :cx="x(active ?? last)"
+            :cy="y(points[active ?? last]!.value)"
+            r="4.5"
+            class="dot"
+          />
         </template>
       </svg>
       <div

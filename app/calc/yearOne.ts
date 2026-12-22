@@ -66,12 +66,7 @@ export function monthlyFigures(deal: Deal, a: Assumptions): MonthlyFigures {
   const rentCollected = deal.rent * (a.occupancyPct / 100)
   const commission = withVat(rentCollected * (a.commissionPct / 100))
   const runningCosts =
-    deal.levies +
-    deal.rates +
-    a.insurance +
-    a.maintenance +
-    a.otherMonthly +
-    a.placementFee / 12
+    deal.levies + deal.rates + a.insurance + a.maintenance + a.otherMonthly + a.placementFee / 12
   const { repairAllowance, levyAllowance } = a
   const bondRepayment = monthlyRepayment(loanAmount(deal, a), a.bondRatePct, a.termYears)
   return {

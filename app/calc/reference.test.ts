@@ -48,10 +48,13 @@ const deals = [
 ]
 
 describe('reference calculator', () => {
-  it.each(deals)('matches at R$price', ({ price, rent, set, isNewBuild = false, cash, upfront }) => {
-    const deal = { price, rent, levies: 0, rates: 1_900, isNewBuild }
-    const assumptions = { ...shared, ...set }
-    expect(Math.abs(monthlyFigures(deal, assumptions).cashFlow - cash)).toBeLessThanOrEqual(1)
-    expect(Math.abs(upfrontCosts(deal, assumptions).total - upfront)).toBeLessThanOrEqual(1)
-  })
+  it.each(deals)(
+    'matches at R$price',
+    ({ price, rent, set, isNewBuild = false, cash, upfront }) => {
+      const deal = { price, rent, levies: 0, rates: 1_900, isNewBuild }
+      const assumptions = { ...shared, ...set }
+      expect(Math.abs(monthlyFigures(deal, assumptions).cashFlow - cash)).toBeLessThanOrEqual(1)
+      expect(Math.abs(upfrontCosts(deal, assumptions).total - upfront)).toBeLessThanOrEqual(1)
+    },
+  )
 })

@@ -11,7 +11,9 @@ onMounted(() => {
   if (!property.name && property.price === null) nameField.value?.focus()
 })
 
-const editable = <K extends 'name' | 'area' | 'rentSource' | 'date' | 'isNewBuild' | 'url' | 'notes'>(
+const editable = <
+  K extends 'name' | 'area' | 'rentSource' | 'date' | 'isNewBuild' | 'url' | 'notes',
+>(
   key: K,
 ) =>
   computed({
@@ -42,7 +44,9 @@ const money = [
     <div class="fields">
       <div class="field">
         <label for="name">Name</label>
-        <div class="control"><input id="name" ref="nameField" v-model="name" autocomplete="off" /></div>
+        <div class="control">
+          <input id="name" ref="nameField" v-model="name" autocomplete="off" />
+        </div>
       </div>
       <div class="field">
         <label for="area">Area</label>

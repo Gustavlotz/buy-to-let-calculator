@@ -83,7 +83,12 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
         hint: 'Share of rent collected.',
         placeholder: true,
       },
-      { ...amount, key: 'placementFee', label: 'Placement fee per year, with VAT', placeholder: true },
+      {
+        ...amount,
+        key: 'placementFee',
+        label: 'Placement fee per year, with VAT',
+        placeholder: true,
+      },
       { ...amount, key: 'insurance', label: 'Insurance per month', placeholder: true },
       { ...amount, key: 'maintenance', label: 'Maintenance per month', placeholder: true },
       { ...amount, key: 'otherMonthly', label: 'Other costs per month', placeholder: true },
@@ -183,7 +188,13 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
         placeholder: true,
         owner: 'trust',
       },
-      { ...amount, key: 'trustSetupCost', label: 'Trust setup cost', placeholder: true, owner: 'trust' },
+      {
+        ...amount,
+        key: 'trustSetupCost',
+        label: 'Trust setup cost',
+        placeholder: true,
+        owner: 'trust',
+      },
       {
         ...amount,
         key: 'trustAnnualCost',
