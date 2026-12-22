@@ -48,6 +48,7 @@
     "eslint-plugin-unicorn": "^65.0.1",
     "eslint-plugin-vitest": "^0.5.4",
     "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "fflate": "^0.8.4",
     "jscpd": "^5.4.4",
     "jsdom": "^27.4.0",
     "postcss-html": "^2.0.1",
