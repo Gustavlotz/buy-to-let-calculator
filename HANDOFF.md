@@ -41,6 +41,8 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 3. Deeds Office fees checked against the gazette.
 4. Section 20A: the warning starts at a 39% marginal rate. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, which fits, but its enactment was not confirmed.
 
+Features for later are in `docs/later-features.md`.
+
 ## To do: an API for the area lists
 
 The published site is only files, so its school, transport and jobs lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
