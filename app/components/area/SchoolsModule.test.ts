@@ -2,12 +2,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../../location/googlePlaces'
-import {
-  findSchools,
-  findUniversities,
-  type School,
-  type SchoolGroup,
-} from '../../location/schools'
+import type { NearbyGroup, NearbyItem } from '../../location/nearbyGroup'
+import { findSchools, findUniversities } from '../../location/schools'
 import SchoolsModule from './SchoolsModule.vue'
 
 vi.mock(import('../../location/schools'), () => ({
@@ -17,17 +13,22 @@ vi.mock(import('../../location/schools'), () => ({
 vi.stubGlobal('useRuntimeConfig', () => ({ public: { googlePlacesKey: 'key' } }))
 
 const place: Place = { placeId: 'home', address: '1 Main Rd', latitude: -33.9, longitude: 18.4 }
-const school = (name: string): School => ({
+const school = (name: string): NearbyItem => ({
   placeId: name,
   name,
   url: `https://maps.test/${name}`,
   distanceKm: 1.24,
   about: 'Public, no fees',
 })
-const universities: SchoolGroup = { title: 'Universities', radiusKm: 30, schools: [] }
-const found = (...schools: School[]) => ({
+const universities: NearbyGroup = {
+  title: 'Universities',
+  radiusKm: 30,
+  items: [],
+  isFromGoogle: true,
+}
+const found = (...items: NearbyItem[]) => ({
   listDate: '2026-01-16',
-  groups: [{ title: 'High schools', radiusKm: 10, schools }],
+  groups: [{ title: 'High schools', radiusKm: 10, items }],
 })
 const mountModule = async (chosen: Place | null = place) => {
   const wrapper = mount(SchoolsModule, { props: { place: chosen } })

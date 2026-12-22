@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { distanceKm, findNearby, getPlace, mapsUrl, suggestPlaces } from './googlePlaces'
+import { distanceKm } from './distance'
+import { findNearby, getPlace, mapsUrl, suggestPlaces } from './googlePlaces'
 
 const fetchMock = vi.fn<typeof fetch>()
 const answer = (body: unknown, status = 200) =>

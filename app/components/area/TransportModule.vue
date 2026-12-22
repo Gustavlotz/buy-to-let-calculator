@@ -1,10 +1,81 @@
 <script setup lang="ts">
 import AreaModule from './AreaModule.vue'
-import type { Place } from '../../location/googlePlaces'
+import NearbyGroups from './NearbyGroups.vue'
+import { useAreaSearch } from './areaSearch'
+import { errorText } from '../../format'
+import { describeProblem, type Place } from '../../location/googlePlaces'
+import type { NearbyGroup } from '../../location/nearbyGroup'
+import { findBusStops, findTransport, type TransportResult } from '../../location/transportSearch'
 
-defineProps<{ place: Place | null }>()
+const props = defineProps<{ place: Place | null }>()
+
+const apiKey = useRuntimeConfig().public.googlePlacesKey
+
+interface Search {
+  groups: NearbyGroup[]
+  problems: string[]
+  list?: TransportResult
+}
+
+async function search(place: Place, signal: AbortSignal): Promise<Search> {
+  const problems: string[] = []
+  const list = await findTransport(place).catch((error: unknown) => {
+    problems.push(errorText(error))
+    return undefined
+  })
+  const groups = list?.groups ?? []
+  const listed = groups.find(({ title }) => title === 'Bus stops')
+  if (listed?.items.length || signal.aborted) return { groups, problems, list }
+  const fromGoogle = await findBusStops(apiKey, place, signal).catch((error: unknown) => {
+    problems.push(describeProblem(error))
+    return undefined
+  })
+  if (!fromGoogle) return { groups, problems, list }
+  const others = groups.filter((group) => group !== listed)
+  return { groups: [...others, fromGoogle], problems, list }
+}
+
+const { result, status, load } = useAreaSearch(() => props.place, 'Looking for transport…', search)
 </script>
 
 <template>
-  <AreaModule title="Transport" description="Stations, bus and taxi routes, and main roads." />
+  <AreaModule
+    title="Transport"
+    description="Train stations, bus stops, minibus taxis and motorway junctions nearby, with distances in a straight line."
+  >
+    <NearbyGroups
+      label="Transport search"
+      :groups="result?.groups ?? []"
+      :status="status"
+      :problems="result?.problems ?? []"
+      @retry="load"
+    />
+    <div v-if="result?.list" class="warning">
+      <p v-if="result.list.isPartial">
+        Part of the transport list could not be downloaded, so some results are missing.
+      </p>
+      <p v-if="!result.list.hasCityRanks">
+        No city list of taxi ranks covers this area, so ranks here may be incomplete.
+      </p>
+      <p>
+        Taxi routes are only known for Cape Town and Ekurhuleni. Some surveys are over ten years
+        old, and a station on the map may have no trains. Check what runs, and when, with people who
+        live there.
+      </p>
+      <p>
+        Includes data from
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          >© OpenStreetMap contributors<span class="sr-only"> in a new tab</span></a
+        >.
+      </p>
+    </div>
+  </AreaModule>
 </template>
+
+<style scoped>
+.warning {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+</style>

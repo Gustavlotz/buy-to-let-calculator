@@ -49,13 +49,13 @@ describe('findSchools', () => {
     const { findSchools } = await load()
     const { listDate, groups } = await findSchools(place)
     expect(listDate).toBe('2026-01-16')
-    expect(groups.map(({ schools }) => schools.map(({ name }) => name))).toEqual([
+    expect(groups.map(({ items }) => items.map(({ name }) => name))).toEqual([
       ['Near', 'Far'],
       ['High'],
       ['Both'],
       ['Special'],
     ])
-    const near = groups[0]?.schools[0]
+    const near = groups[0]?.items[0]
     expect(near?.distanceKm).toBeCloseTo(1, 1)
     expect(near?.about).toBe('Public')
     expect(new URL(near?.url ?? '').searchParams.get('query')).toBe('Near, Cape Town, South Africa')
@@ -64,7 +64,7 @@ describe('findSchools', () => {
     answer(...Array.from({ length: 25 }, (_, index) => listed(`School ${index}`, index / 10)))
     const { findSchools } = await load()
     const { groups } = await findSchools(place)
-    expect(groups[0]?.schools).toHaveLength(20)
+    expect(groups[0]?.items).toHaveLength(20)
   })
   it('loads the list once, but tries again after a failure', async () => {
     const { findSchools } = await load()
@@ -87,7 +87,7 @@ describe('findUniversities', () => {
     vi.mocked(findNearby).mockResolvedValue([university('Cornwall Hill college'), university('UP')])
     const { findUniversities } = await load()
     const group = await findUniversities('key', place)
-    expect(group.schools.map(({ name }) => name)).toEqual(['UP'])
+    expect(group.items.map(({ name }) => name)).toEqual(['UP'])
     expect(await findUniversities('key', place)).toEqual(group)
     expect(findNearby).toHaveBeenCalledTimes(1)
   })
@@ -95,9 +95,9 @@ describe('findUniversities', () => {
     fetchList.mockResolvedValue(new Response('', { status: 404 }))
     vi.mocked(findNearby).mockResolvedValue([university('UP')])
     const { findUniversities } = await load()
-    expect(await findUniversities('key', place)).toMatchObject({ schools: [{ name: 'UP' }] })
+    expect(await findUniversities('key', place)).toMatchObject({ items: [{ name: 'UP' }] })
     answer(listed('UP', 1))
-    expect(await findUniversities('key', place)).toMatchObject({ schools: [] })
+    expect(await findUniversities('key', place)).toMatchObject({ items: [] })
     expect(findNearby).toHaveBeenCalledTimes(1)
   })
 })

@@ -40,10 +40,10 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: the address lookup with Google Places, and nearby schools.
+- `app/location/`: the address lookup with Google Places, and nearby schools and transport.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts` and `server/`: keep the school and transport lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools works; the others are placeholders for now.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools and Transport work; the others are placeholders for now.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -75,7 +75,8 @@ Primary, high, combined and special needs schools come from the Department of Ba
 Train stations, bus stops, taxi ranks, routes and motorway junctions come from the public map servers of Cape Town, Johannesburg, Ekurhuleni and Durban, and from OpenStreetMap for the whole country. `PARTS` in `scripts/transportList.ts` has every address. The list updates itself in the same way as the school list, and is saved as `.data/transport.json` and `transport-list.json`.
 
 - Each part is checked and kept by itself. If one fails, its saved copy stays and a later start tries that part again. OpenStreetMap's server is often too busy, so after a failure it is left alone for an hour.
-- The file keeps every stop, including those in both a city list and OpenStreetMap.
+- The file keeps every stop. The app leaves out a stop from OpenStreetMap when a city lists the same one.
+- Where the list has no bus stop within 2 km, the app asks Google Places. Google bills that search, once for each place while the page is open.
 - The file is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), because it includes OpenStreetMap data. Keep the credit in the app and in the file.
 - No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them without asking.
 - Durban's list has people's names and phone numbers, which are never saved.

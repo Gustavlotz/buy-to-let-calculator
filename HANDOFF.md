@@ -32,7 +32,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/style.css` | Colour and font tokens, shared classes |
 | `app/location/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
 | `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/areaLists.ts` runs that by itself in development and before each build, and `server/routes/school-list.json.get.ts` serves it and becomes a file in the static site |
-| `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport, jobs, safety, water and municipal services are placeholders with no data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
+| `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport lists stations, stops, minibus taxi ranks and routes, and motorway junctions from the saved list, and asks Google Places for bus stops only where the list has none. Jobs, safety, water and municipal services are placeholders with no data source yet. Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
 | `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
 ## Still open
@@ -44,9 +44,9 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 ## Transport plan
 
-Agreed 2026-12-22. The saved list is built (`scripts/update-transport.ts`); the module does not show it yet. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
+Agreed 2026-12-22. Part 1 is built; parts 2 and 3 are not. The aim is to show what runs near a property, including MyCiTi and minibus taxis.
 
-1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app must remove duplicates when it looks up a place: city stops win, but never merge a Gautrain station with a Metrorail one. Each result shows its source and survey year. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
+1. **Ranks, stops and stations.** A script like `scripts/update-schools.ts` combines the city lists with OpenStreetMap into one saved file. The app removes duplicates when it looks up a place (`app/location/transportSearch.ts`): city stops win, but a Gautrain station is never merged with a Metrorail one. Each result shows its source and survey year. Where there is no city list, say "may be incomplete". Google Places fills gaps for bus stations and stops only.
 2. **Local knowledge.** A note for each property on what runs there and when.
 3. **Travel times.** Google's Routes API, to a few destinations the owner chooses. Not tested yet: it must be enabled on the key and work from the browser. Results may not be saved, so fetch them again.
 
