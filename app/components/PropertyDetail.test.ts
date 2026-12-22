@@ -61,7 +61,7 @@ describe('PropertyDetail', () => {
     await row?.get('input').setValue('Near the station')
     expect(current().scores.area).toEqual({ score: 4, note: 'Near the station' })
   })
-  it('keeps notes on schools, transport, jobs, safety and water apart, without a location', async () => {
+  it('keeps the notes on each part of the area apart, without a location', async () => {
     const wrapper = mountDetail()
     const noteFor = (text: string) => {
       const label = wrapper.findAll('label').find((item) => item.text().includes(text))
@@ -72,12 +72,14 @@ describe('PropertyDetail', () => {
     await noteFor('know about jobs').setValue('Near the business park')
     await noteFor('know about safety').setValue('Active neighbourhood watch')
     await noteFor('know about water').setValue('Has a borehole')
+    await noteFor('know about services').setValue('Refuse is collected on Mondays')
     expect(current()).toMatchObject({
       schoolNotes: 'In the feeder zone',
       transportNotes: 'Taxis until 20:00',
       jobNotes: 'Near the business park',
       safetyNotes: 'Active neighbourhood watch',
       waterNotes: 'Has a borehole',
+      municipalNotes: 'Refuse is collected on Mondays',
       notes: '',
     })
   })

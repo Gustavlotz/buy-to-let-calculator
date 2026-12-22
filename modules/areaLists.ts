@@ -48,6 +48,12 @@ const LISTS: List[] = [
     file: toPath('../.data/water.json'),
     route: '/water-list.json',
   },
+  {
+    name: 'municipal',
+    script: toPath('../scripts/update-municipal.ts'),
+    file: toPath('../.data/municipal.json'),
+    route: '/municipal-list.json',
+  },
 ]
 
 /** Each script has its own process, because reading a list takes a few seconds. */
