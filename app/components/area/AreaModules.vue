@@ -16,7 +16,11 @@ defineProps<{ place: Place | null }>()
     <div>
       <h2>Area</h2>
       <p class="muted">
-        {{ place ? 'These will use the location chosen above.' : 'Choose a location above first. These will use it.' }}
+        {{
+          place
+            ? 'What is around the location chosen above.'
+            : 'Choose a location above first. These will use it.'
+        }}
       </p>
     </div>
     <SchoolsModule :place="place" />

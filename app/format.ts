@@ -38,11 +38,19 @@ export const formatPercent = (fraction: number): string => `${group(fraction * 1
 export const formatReturn = (value: number | null): string =>
   value === null ? 'None' : formatPercent(value)
 
+/** "850 m" or "1,2 km". */
+export function formatDistance(km: number): string {
+  const metres = Math.round(km * 100) * 10
+  return metres < 1000 ? `${metres}${NBSP}m` : `${group(km, 1)}${NBSP}km`
+}
+
 /** Plain number for a text field: 10.75 becomes "10,75". */
 export function formatInput(value: number | null): string {
   if (value === null) return ''
   const decimals = Number.isInteger(value) ? 0 : 2
-  return group(value, decimals).replace(MINUS, '-').replace(/(,\d)0$/, '$1')
+  return group(value, decimals)
+    .replace(MINUS, '-')
+    .replace(/(,\d)0$/, '$1')
 }
 
 /** Accepts "950 000", "R950,000" and "10,75". Null means blank, NaN means invalid. */

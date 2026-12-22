@@ -1,6 +1,6 @@
 # Rental property calculator
 
-Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional location lookup sends what you type there to Google.
+Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional location lookup sends what you type there to Google. In development, a small server also keeps the official school list.
 
 **This is decision support, not tax or financial advice.** A trust tax specialist must check the trust deed, the funding method and the tax formulas before you rely on the results.
 
@@ -40,9 +40,10 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: the address lookup with Google Places.
+- `app/location/`: the address lookup with Google Places, and nearby schools.
+- `modules/schoolList.ts`, `scripts/update-schools.ts` and `server/routes/`: keep the official school list current and serve it in development.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. All are placeholders for now.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools works; the others are placeholders for now.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -56,7 +57,16 @@ Development stays on port 5173 because localStorage belongs to one address: on a
    NUXT_PUBLIC_GOOGLE_PLACES_KEY=your-key
    ```
 
+Opening a property that has a location also looks up nearby universities. That makes one billed Nearby Search call for each location, and again after the page is reloaded.
+
 A property saves only its Google place ID. Google's terms do not allow saving addresses, so the address is fetched each time the property is opened.
+
+## School list
+
+Primary, high, combined and special needs schools come from the Department of Basic Education's [national list](https://www.education.gov.za/Programmes/EMIS/EMISDownloads.aspx). There is nothing to run: `npm run dev` checks for a new list at startup and then daily, but waits 30 days after a successful check before contacting the department again. The first start downloads about 8 MB in the background.
+
+- The list is saved in `.data/schools.json`. If a check fails or the new list looks wrong, the saved one stays and the next check tries again. Delete the file to download it afresh.
+- Only the development server serves the list. Git and the static build leave it out, because the department's site says "All rights reserved". Get permission, or use an openly licensed list, before publishing the app with it.
 
 ## Updating the rates
 
