@@ -8,7 +8,7 @@ const roundTrip = (value: unknown) => parseDocument(JSON.stringify(value))
 describe('saved document', () => {
   it('survives saving and loading unchanged', () => {
     const doc = emptyDocument()
-    const property = { ...emptyProperty(), name: 'Flat', price: 950_000, rent: 9_500 }
+    const property = { ...emptyProperty(), name: 'Flat', placeId: 'ChIJ1', price: 950_000, rent: 9_500 }
     property.overrides = { depositPct: 20, owner: 'personal' }
     property.scores.area = { score: 4, note: 'Near the station' }
     doc.properties.push(property)
@@ -29,6 +29,10 @@ describe('saved document', () => {
     ['an unknown choice', { ...emptyDocument(), assumptions: { owner: 'company' } }],
   ])('rejects %s', (_, value) => {
     expect(() => parseDocument(typeof value === 'string' ? value : JSON.stringify(value))).toThrow()
+  })
+  it('loads files saved before properties had a location', () => {
+    const { placeId: _, ...old } = emptyProperty()
+    expect(roundTrip({ ...emptyDocument(), properties: [old] }).properties[0]!.placeId).toBe('')
   })
   it('gives repeated ids a new id', () => {
     const property = emptyProperty()

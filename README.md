@@ -1,6 +1,6 @@
 # Rental property calculator
 
-Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Vue 3 and TypeScript, with no backend: data stays in the browser's localStorage, so use Export to back it up.
+Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional location lookup sends what you type there to Google.
 
 **This is decision support, not tax or financial advice.** A trust tax specialist must check the trust deed, the funding method and the tax formulas before you rely on the results.
 
@@ -8,16 +8,32 @@ Models, stress tests and compares South African buy-to-let properties bought by 
 npm install
 npm run dev           # local development
 npm test              # calculation and saved-file tests
-npm run build         # type-check and production build
+npm run build         # type-check, then a static site in .output/public
 npm run update-rates  # refresh the saved Property24 fee tables
 ```
 
 ## Where things are
 
-- `src/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
-- `src/config/`: tariffs and tax tables, each with its source and the date it was checked.
-- `src/model/`: settings and their defaults, the saved document, the store and result labels.
-- `src/views/` and `src/components/`: the interface.
+- `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
+- `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
+- `app/model/`: settings and their defaults, the saved document, the store and result labels.
+- `app/location/`: the address lookup with Google Places.
+- `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. All are placeholders for now.
+
+Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
+
+## Location lookup
+
+1. In Google Cloud, enable **Places API (New)** on a project with billing and create an API key.
+2. Restrict the key to that API and to the website `http://localhost:5173`. The browser can see the key, so also set a daily quota.
+3. Put it in `.env`, which git ignores, and restart `npm run dev`:
+
+   ```sh
+   NUXT_PUBLIC_GOOGLE_PLACES_KEY=your-key
+   ```
+
+A property saves only its Google place ID. Google's terms do not allow saving addresses, so the address is fetched each time the property is opened.
 
 ## Updating the rates
 
@@ -25,4 +41,4 @@ npm run update-rates  # refresh the saved Property24 fee tables
 - **When the repo rate changes:** `PRIME_RATE` and `OFFICIAL_RATE` in `tax.ts`. Saved data keeps the old rate until it is changed under Assumptions.
 - `reference.test.ts` compares year 1 with another calculator's 2026 figures, so it needs new figures when tariffs change.
 
-Defaults marked `placeholder: true` in `src/model/fields.ts` are stand-ins. The app labels them until the owner changes or accepts them.
+Defaults marked `placeholder: true` in `app/model/fields.ts` are stand-ins. The app labels them until the owner changes or accepts them.

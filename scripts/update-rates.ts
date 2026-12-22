@@ -3,9 +3,9 @@
  * A script, because browsers block the app from calling Property24 directly.
  */
 import { writeFile } from 'node:fs/promises'
-import { attorneyFee, flatFee, transferDuty } from '../src/calc/fees.ts'
-import { officialTariffs } from '../src/config/officialTariffs.ts'
-import { toTariffs, type Property24Data } from '../src/config/property24.ts'
+import { attorneyFee, flatFee, transferDuty } from '../app/calc/fees.ts'
+import { officialTariffs } from '../app/config/officialTariffs.ts'
+import { toTariffs, type Property24Data } from '../app/config/property24.ts'
 
 const url = 'https://www.property24.com/Calculators/BondCalcMatrices'
 const response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
@@ -15,7 +15,7 @@ const latest = toTariffs(data)
 
 const snapshot = { fetchedOn: new Date().toISOString().slice(0, 10), url, data }
 await writeFile(
-  new URL('../src/config/property24.json', import.meta.url),
+  new URL('../app/config/property24.json', import.meta.url),
   JSON.stringify(snapshot, null, 2) + '\n',
 )
 console.log(`Saved Property24 tables for ${snapshot.fetchedOn}.\n`)

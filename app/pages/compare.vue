@@ -8,6 +8,9 @@ import { SCORES } from '../model/fields'
 import { METRICS, describeRule, type Metric } from '../model/metrics'
 import { results } from '../model/store'
 
+// Keeps the ticked properties and the sort order while other pages are open.
+definePageMeta({ keepalive: true })
+
 const MAX = 5
 interface Column {
   property: Property

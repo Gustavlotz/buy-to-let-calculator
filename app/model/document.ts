@@ -20,6 +20,8 @@ export interface Property {
   name: string
   url: string
   area: string
+  /** Google place ID, or '' when none is chosen. */
+  placeId: string
   price: number | null
   rent: number | null
   levies: number | null
@@ -54,6 +56,7 @@ export function emptyProperty(): Property {
     name: '',
     url: '',
     area: '',
+    placeId: '',
     price: null,
     rent: null,
     levies: null,
@@ -196,6 +199,7 @@ function readProperty(value: unknown, path: string): Property {
     name: readText(source, 'name'),
     url: readText(source, 'url'),
     area: readText(source, 'area'),
+    placeId: readText(source, 'placeId'),
     price: money('price'),
     rent: money('rent'),
     levies: money('levies'),
