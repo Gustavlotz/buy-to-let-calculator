@@ -54,9 +54,11 @@ async function fetchList(): Promise<SchoolList> {
   const response = await fetch('/school-list.json')
   // Without a server, some hosts answer every address with the app's own page.
   if (!response.ok || !response.headers.get('Content-Type')?.includes('json')) {
-    throw new Error(
-      'The official school list is not available. The first download takes about a minute, so try again shortly.',
-    )
+    // A published site has the list from the start or not at all.
+    const hint = import.meta.dev
+      ? ' The first download takes about a minute, so try again shortly.'
+      : ''
+    throw new Error(`The official school list is not available.${hint}`)
   }
   return (await response.json()) as SchoolList
 }
