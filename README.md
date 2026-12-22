@@ -44,7 +44,7 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts`, `scripts/update-water.ts` and `server/`: keep the school, transport, jobs, crime and water alert lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Water and municipal services are placeholders for now. `docs/later-features.md` lists what may follow.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Municipal services is a placeholder for now. `docs/later-features.md` lists what may follow.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -110,11 +110,14 @@ Safety shows how the crime reported to a police station changed over 5 and 10 ye
 
 ## Water alerts
 
-The app saves how many unplanned water alerts each Cape Town suburb had in 12 months, from the City's [service alerts](https://github.com/cityofcapetown/service-alerts-connector). They need no key. Nothing in the app shows them yet.
+Water shows the City of Cape Town's current water alerts near a property, and how many unplanned ones its suburb had in 12 months. Anywhere else, the app says that there is no outage data.
 
+- Current alerts come live from the City's [service alerts](https://github.com/cityofcapetown/service-alerts-connector), which need no key. The app shows an alert when its map area has the address in it, or when it is for the same suburb. It leaves out closed, resolved and draft alerts; the feed keeps some closed ones for years.
 - The suburb outlines come from the [City's map](https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/Political_Administrative_Boundaries/MapServer/4). They are saved with the counts, because that server is slow and sometimes does not answer.
 - The counts update themselves in the same way as the school list, and are saved as `.data/water.json` and `water-list.json`. The script reads the feed's oldest version, because the newest is 242 MB instead of 19 MB. The City has marked that version as deprecated, so it may stop. If its newest water alert is over 14 days old, the script keeps the last saved list.
 - Alerts that share a request number count once, and sewer alerts are left out. An alert does not mean that the whole suburb had no water, and large suburbs have more of them.
+- No official outage feed was found for Johannesburg, Tshwane or Ekurhuleni (checked 2026-12-22).
+- Planned next: the municipality's score in the national [Blue Drop report](https://ws.dws.gov.za/IRIS/releases/BDN_2023_Report.pdf).
 
 ## Updating the rates
 
