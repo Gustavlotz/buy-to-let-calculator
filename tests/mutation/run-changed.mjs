@@ -17,7 +17,7 @@ const candidates =
 const files = candidates.filter(
   (file) =>
     /^app\/(calc|config|location|model)\/.*\.ts$|^app\/format\.ts$/.test(file) &&
-    !/\.(test|d)\.ts$|\/(testData|types|tariffTypes)\.ts$/.test(file),
+    !/\.(test|d)\.ts$|\/(testData|types|\w+Types)\.ts$/.test(file),
 )
 
 if (files.length === 0) {

@@ -4,7 +4,7 @@
  * A part that fails stays as it was, and the next run tries that part again.
  */
 import { setTimeout as wait } from 'node:timers/promises'
-import type { TransportList } from '../app/location/transport.ts'
+import type { TransportList } from '../app/location/transportTypes.ts'
 import { isCheckDue, readSaved, save } from './savedList.ts'
 import { LIST_VERSION, PARTS, readAnswer, type Download } from './transportList.ts'
 
