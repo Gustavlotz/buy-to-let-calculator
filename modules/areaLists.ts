@@ -42,6 +42,12 @@ const LISTS: List[] = [
     file: toPath('../.data/police-areas.json'),
     route: '/police-areas.json',
   },
+  {
+    name: 'water alert',
+    script: toPath('../scripts/update-water.ts'),
+    file: toPath('../.data/water.json'),
+    route: '/water-list.json',
+  },
 ]
 
 /** Each script has its own process, because reading a list takes a few seconds. */

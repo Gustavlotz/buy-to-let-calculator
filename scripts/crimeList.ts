@@ -4,8 +4,8 @@ import {
   type CrimeList,
   type CrimeStation,
   type PoliceAreas,
-  type Polygon,
 } from '../app/location/safety/crimeTypes.ts'
+import type { Polygon } from '../app/location/shared/polygon.ts'
 
 export const LIST_VERSION = 1
 /** Ten years of change needs eleven years of figures. */

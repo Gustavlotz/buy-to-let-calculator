@@ -1,3 +1,5 @@
+import type { Polygon } from '../shared/polygon'
+
 /** The crimes that matter most to a landlord or tenant, by their name in the source. */
 export const CRIMES = [
   { key: 'burglary-residential', label: 'Home burglary' },
@@ -31,11 +33,6 @@ export interface CrimeList {
   years: number[]
   stations: CrimeStation[]
 }
-
-/** Longitude, then latitude. */
-export type Position = [number, number]
-/** The outline, then any holes. */
-export type Polygon = Position[][]
 
 export interface PoliceAreas {
   version: number

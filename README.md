@@ -41,8 +41,8 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
-- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts` and `server/`: keep the school, transport, jobs and crime lists current, serve them in development and add them to the build.
+- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
+- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts`, `scripts/update-water.ts` and `server/`: keep the school, transport, jobs, crime and water alert lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
 - `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Water and municipal services are placeholders for now. `docs/later-features.md` lists what may follow.
 
@@ -107,6 +107,14 @@ Safety shows how the crime reported to a police station changed over 5 and 10 ye
 - za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. Neither the police nor Statistics South Africa states terms of use. Keep the credits in the app.
 - Neighbourhood watch areas come live from the [Western Cape Government's map](https://gis.westerncape.gov.za/server3/rest/services/DOCS/DOCS_NHW_BoundaryCapture_ProdSystem/MapServer), so the browser sends it the property's coordinates. No other province has such a map. No terms of use were found, and nothing from it is saved.
 - Google Places only finds the police stations. It has no crime figures.
+
+## Water alerts
+
+The app saves how many unplanned water alerts each Cape Town suburb had in 12 months, from the City's [service alerts](https://github.com/cityofcapetown/service-alerts-connector). They need no key. Nothing in the app shows them yet.
+
+- The suburb outlines come from the [City's map](https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/Political_Administrative_Boundaries/MapServer/4). They are saved with the counts, because that server is slow and sometimes does not answer.
+- The counts update themselves in the same way as the school list, and are saved as `.data/water.json` and `water-list.json`. The script reads the feed's oldest version, because the newest is 242 MB instead of 19 MB. The City has marked that version as deprecated, so it may stop. If its newest water alert is over 14 days old, the script keeps the last saved list.
+- Alerts that share a request number count once, and sewer alerts are left out. An alert does not mean that the whole suburb had no water, and large suburbs have more of them.
 
 ## Updating the rates
 

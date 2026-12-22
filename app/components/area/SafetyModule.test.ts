@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Place } from '../../location/shared'
+import type { Place, Polygon } from '../../location/shared'
 import {
   CRIMES,
   findPoliceStations,
@@ -10,7 +10,6 @@ import {
   loadPoliceAreas,
   type CrimeList,
   type CrimeStation,
-  type Polygon,
 } from '../../location/safety'
 import SafetyModule from './SafetyModule.vue'
 
