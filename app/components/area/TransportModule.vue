@@ -5,9 +5,8 @@ import AreaNote from './AreaNote.vue'
 import NearbyGroups from './NearbyGroups.vue'
 import { useAreaSearch } from './areaSearch'
 import { errorText } from '../../format'
-import { describeProblem, type Place } from '../../location/googlePlaces'
-import type { NearbyGroup } from '../../location/nearbyGroup'
-import { findBusStops, findTransport, type TransportResult } from '../../location/transportSearch'
+import { describeProblem, type NearbyGroup, type Place } from '../../location/shared'
+import { findBusStops, findTransport, type TransportResult } from '../../location/transport'
 
 const props = defineProps<{ place: Place | null }>()
 const notes = defineModel<string>('notes', { required: true })

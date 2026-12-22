@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onScopeDispose, ref, watch } from 'vue'
 import PlaceSearch from './PlaceSearch.vue'
-import { describeProblem, getPlace, mapsUrl, type Place } from '../location/googlePlaces'
+import { describeProblem, getPlace, mapsUrl, type Place } from '../location/shared'
 
 /** The Google place ID, or '' when no location is chosen. */
 const placeId = defineModel<string>({ required: true })

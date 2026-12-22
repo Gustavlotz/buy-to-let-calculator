@@ -5,7 +5,7 @@ import { nextTick } from 'vue'
 import { addProperty, doc, updateProperty } from '../model/store'
 import PropertyDetail from './PropertyDetail.vue'
 
-vi.mock(import('../location/googlePlaces'), async (original) => ({
+vi.mock(import('../location/shared'), async (original) => ({
   ...(await original()),
   getPlace: () => Promise.reject(new Error('No lookups in tests')),
 }))

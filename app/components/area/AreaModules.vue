@@ -6,7 +6,7 @@ import SchoolsModule from './SchoolsModule.vue'
 import TransportModule from './TransportModule.vue'
 import TravelModule from './TravelModule.vue'
 import WaterModule from './WaterModule.vue'
-import type { Place } from '../../location/googlePlaces'
+import type { Place } from '../../location/shared'
 import type { Property } from '../../model/document'
 import { updateProperty } from '../../model/store'
 

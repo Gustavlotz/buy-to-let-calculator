@@ -1,5 +1,4 @@
-import { requestGoogle } from './googleApi'
-import type { Place } from './googlePlaces'
+import { type Place, requestGoogle } from '../shared'
 
 /**
  * Google Routes API, called straight from the browser.

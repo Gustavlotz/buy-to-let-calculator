@@ -1,8 +1,10 @@
-import { distanceKm } from './distance'
-import type { Place } from './googlePlaces'
-import { createListLoader } from './listLoader'
-import type { NearbyGroup } from './nearbyGroup'
-import { findNearbyOnce } from './nearbyOnce'
+import {
+  createListLoader,
+  distanceKm,
+  findNearbyOnce,
+  type NearbyGroup,
+  type Place,
+} from '../shared'
 
 export interface ListedSchool {
   /** The department's EMIS number. */

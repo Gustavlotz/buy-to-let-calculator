@@ -14,7 +14,7 @@ import WhatIf from './WhatIf.vue'
 import YearChart from './YearChart.vue'
 import YearTable from './YearTable.vue'
 import { formatRand, isNegative } from '../format'
-import type { Place } from '../location/googlePlaces'
+import type { Place } from '../location/shared'
 import type { Property } from '../model/document'
 import { METRICS, type Metric } from '../model/metrics'
 import {

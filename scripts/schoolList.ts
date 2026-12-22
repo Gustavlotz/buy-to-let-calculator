@@ -1,5 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
-import type { ListedSchool, SchoolList } from '../app/location/schools.ts'
+import type { ListedSchool, SchoolList } from '../app/location/schools/index.ts'
 
 /** Raise this when the saved fields change, so that saved lists are rebuilt. */
 export const LIST_VERSION = 1

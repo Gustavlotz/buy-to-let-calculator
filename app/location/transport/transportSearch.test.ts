@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { findNearby } from './googlePlaces'
+import { findNearby } from '../shared/googlePlaces'
 import type { ListedRoute, ListedStop, TransportList } from './transportTypes'
 
-vi.mock(import('./googlePlaces'), async (original) => ({
+vi.mock(import('../shared/googlePlaces'), async (original) => ({
   ...(await original()),
   findNearby: vi.fn<typeof findNearby>(),
 }))

@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { suggestPlaces } from '../../location/googlePlaces'
-import { findTravelTime } from '../../location/travelTimes'
+import { suggestPlaces } from '../../location/shared'
+import { findTravelTime } from '../../location/travel'
 import { doc } from '../../model/store'
 import TravelModule from './TravelModule.vue'
 
-vi.mock(import('../../location/travelTimes'), async (original) => ({
+vi.mock(import('../../location/travel'), async (original) => ({
   ...(await original()),
   findTravelTime: vi.fn<typeof findTravelTime>(),
 }))
-vi.mock(import('../../location/googlePlaces'), async (original) => ({
+vi.mock(import('../../location/shared'), async (original) => ({
   ...(await original()),
   suggestPlaces: vi.fn<typeof suggestPlaces>(),
 }))

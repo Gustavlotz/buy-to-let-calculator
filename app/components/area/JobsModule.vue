@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AreaModule from './AreaModule.vue'
-import type { Place } from '../../location/googlePlaces'
+import type { Place } from '../../location/shared'
 
 defineProps<{ place: Place | null }>()
 </script>

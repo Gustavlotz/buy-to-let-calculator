@@ -1,5 +1,5 @@
 import { onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
-import type { Place } from '../../location/googlePlaces'
+import type { Place } from '../../location/shared'
 
 export interface AreaSearch<T> {
   result: Ref<T | undefined>
