@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AreaModule from './AreaModule.vue'
+import AreaNote from './AreaNote.vue'
 import NearbyGroups from './NearbyGroups.vue'
 import { useAreaSearch } from './areaSearch'
 import { errorText } from '../../format'
@@ -8,6 +9,7 @@ import type { NearbyGroup } from '../../location/nearbyGroup'
 import { findBusStops, findTransport, type TransportResult } from '../../location/transportSearch'
 
 const props = defineProps<{ place: Place | null }>()
+const notes = defineModel<string>('notes', { required: true })
 
 const apiKey = useRuntimeConfig().public.googlePlacesKey
 
@@ -69,6 +71,11 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Looking for t
         >.
       </p>
     </div>
+    <AreaNote
+      v-model="notes"
+      label="What you know about transport here"
+      placeholder="What runs, how often, first and last trips, fares, how safe it is"
+    />
   </AreaModule>
 </template>
 

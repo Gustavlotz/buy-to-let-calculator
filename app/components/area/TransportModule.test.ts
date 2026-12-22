@@ -23,7 +23,7 @@ const found = (busStops: NearbyItem[], more: Partial<TransportResult> = {}): Tra
   ...more,
 })
 const mountModule = async () => {
-  const wrapper = mount(TransportModule, { props: { place } })
+  const wrapper = mount(TransportModule, { props: { place, notes: '' } })
   await flushPromises()
   return wrapper
 }
