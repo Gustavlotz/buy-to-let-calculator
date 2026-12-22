@@ -41,10 +41,10 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
-- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts`, `scripts/update-water.ts` and `server/`: keep the school, transport, jobs, crime and water alert lists current, serve them in development and add them to the build.
+- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water`, `municipal` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
+- `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts`, `scripts/update-water.ts`, `scripts/update-municipal.ts` and `server/`: keep the school, transport, jobs, crime, water alert and municipal lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Municipal services is a placeholder for now. `docs/later-features.md` lists what may follow.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. `docs/later-features.md` lists what may follow.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -126,6 +126,18 @@ Water also shows how the municipality scored in the national [Blue Drop report](
 - The municipality comes live from a [map of the 2026 boundaries](https://services7.arcgis.com/oeoyTUJC8HEeYsRB/arcgis/rest/services/MDB_L_ocal_Municipalities_2026/FeatureServer/0), so the browser sends it the property's coordinates.
 - For Stellenbosch, Tshwane and Cape Agulhas, the report's provincial tables and its chapter give different scores. The app uses the tables, as for the others, and mentions the other score.
 - The next full report is due in March 2027. Replace the figures then, and the year in `BlueDropScore.vue`.
+
+## Municipal figures
+
+Municipal services shows five years of audit opinions, and two figures about the municipality's money.
+
+- The figures come from the National Treasury's [Municipal Money API](https://municipaldata.treasury.gov.za/docs), which needs no key and includes the Auditor-General's opinions. The list updates itself in the same way as the school list, and is saved as `.data/municipal.json` and `municipal-list.json`. No licence was checked.
+- The municipality comes from the same live map as the Blue Drop score.
+- The year is the newest one with at least 200 finished audits. 2025 means the year to June 2025.
+- Electricity compares what customers were billed with what the municipality spent on buying power. Only purchases booked under electricity count: Johannesburg also has R8.6 billion under "Property Services" in 2025, which would turn its 111% into 77%. Municipalities that buy less than R20 million, or report no bills, have no figure.
+- Unauthorised, irregular, fruitless and wasteful spending is as the municipality reported it. For a few it is more than all their spending of that year.
+- Spending on repairs is left out. Cape Town's audited figure for 2025 is R0.8 billion against a budget of R5.7 billion, so the figures do not look comparable.
+- No source was found for refuse collection, potholes or power cuts by address. The owner's notes cover those.
 
 ## Updating the rates
 
