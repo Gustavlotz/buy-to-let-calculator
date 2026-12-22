@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { onScopeDispose, ref, useId, watch } from 'vue'
-import { errorText } from '../format'
-import { getPlace, mapsUrl, suggestPlaces, type Place, type PlaceSuggestion } from '../location/googlePlaces'
+import {
+  describeProblem,
+  getPlace,
+  mapsUrl,
+  suggestPlaces,
+  type Place,
+  type PlaceSuggestion,
+} from '../location/googlePlaces'
 
 /** The Google place ID, or '' when no location is chosen. */
 const placeId = defineModel<string>({ required: true })
@@ -30,14 +36,10 @@ function restart(): AbortSignal {
 }
 onScopeDispose(restart)
 
-function describe(error: unknown): string {
-  if (error instanceof TypeError) return 'Could not reach Google. Check your connection.'
-  return `Google Places: ${errorText(error)}`
-}
 function report(error: unknown, signal: AbortSignal): void {
   if (signal.aborted) return
   status.value = ''
-  problem.value = describe(error)
+  problem.value = describeProblem(error)
 }
 
 async function suggest(input: string, signal: AbortSignal): Promise<void> {
@@ -93,7 +95,8 @@ watch(
   <section class="card stack">
     <h2>Location</h2>
     <p v-if="!apiKey" class="muted">
-      To look up places, put NUXT_PUBLIC_GOOGLE_PLACES_KEY in .env and restart the app. The README has the steps.
+      To look up places, put NUXT_PUBLIC_GOOGLE_PLACES_KEY in .env and restart the app. The README
+      has the steps.
     </p>
     <template v-else>
       <div v-if="placeId" class="stack">
@@ -132,7 +135,9 @@ watch(
           </li>
         </ul>
       </div>
-      <output class="note" :class="{ error: problem }" aria-label="Location lookup">{{ problem || status }}</output>
+      <output class="note" :class="{ error: problem }" aria-label="Location lookup">{{
+        problem || status
+      }}</output>
       <!-- Google requires this credit, in this form, wherever its results show without a map. -->
       <p v-if="place || suggestions.length" class="credit" translate="no">Google Maps</p>
     </template>
@@ -163,10 +168,5 @@ watch(
 }
 .suggestions .muted {
   display: block;
-}
-.credit {
-  color: #5e5e5e;
-  font: 400 14px Roboto, sans-serif;
-  white-space: nowrap;
 }
 </style>
