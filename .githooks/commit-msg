@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 first_line="$(head -n1 "$1")"
 case "$first_line" in
-  "Merge branch"* | "Merge pull request"* | "Merge remote-tracking branch"* | 'Revert "'*) exit 0 ;;
+  "Merge branch"* | "Merge pull request"* | "Merge remote-tracking branch"* | 'Revert "'* | "fixup! "* | "squash! "*) exit 0 ;;
 esac
 
 if ! [[ "$first_line" =~ $COMMIT_MSG_RE ]]; then

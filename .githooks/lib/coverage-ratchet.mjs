@@ -45,30 +45,43 @@ const records = new Map()
   }
 }
 
-// Added-line numbers for `file` between mergeBase and the index (what's about to be
-// committed), from a no-context unified diff.
-function addedLines(file) {
-  const diff = execFileSync(gitBin, ['diff', '--cached', '--unified=0', mergeBase, '--', file], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  })
-  const added = new Set()
-  let cur = null
+// Added-line numbers per file between mergeBase and the index (what's about to be committed).
+// The diff has no path limit, because a path limit makes git report a rename as a new file.
+const addedLines = new Map()
+{
+  const diff = execFileSync(
+    gitBin,
+    [
+      '-c',
+      'core.quotepath=false',
+      'diff',
+      '--cached',
+      '--find-renames',
+      '--unified=0',
+      '--no-color',
+      '--no-ext-diff',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      mergeBase,
+    ],
+    { cwd: repoRoot, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
+  )
+  let inHeader = false
+  let added = new Set()
   for (const line of diff.split('\n')) {
-    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line)
-    if (hunk) {
-      cur = Number(hunk[1])
-      continue
+    if (line.startsWith('diff --git ')) {
+      inHeader = true
+    } else if (inHeader && line.startsWith('+++ b/')) {
+      added = new Set()
+      addedLines.set(line.slice('+++ b/'.length).replace(/\t$/, ''), added)
     }
-    if (line.startsWith('+++') || line.startsWith('---')) continue
-    if (line.startsWith('+')) {
-      added.add(cur)
-      cur += 1
-    } else if (!line.startsWith('-') && cur !== null) {
-      cur += 1
-    }
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line)
+    if (!hunk) continue
+    inHeader = false
+    const start = Number(hunk[1])
+    const count = Number(hunk[2] ?? 1)
+    for (let ln = start; ln < start + count; ln += 1) added.add(ln)
   }
-  return added
 }
 
 // The gate is one blended ratio across the whole PR, not a per-file minimum.
@@ -79,8 +92,8 @@ let grandBranchesCovered = 0
 const perFile = []
 
 for (const file of files) {
-  const added = addedLines(file)
-  if (added.size === 0) continue // e.g. a pure rename or deletion-only change
+  const added = addedLines.get(file)
+  if (!added?.size) continue // e.g. a pure rename or deletion-only change
 
   const entry = records.get(file)
   if (!entry) {
