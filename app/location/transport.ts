@@ -35,4 +35,6 @@ export interface TransportList {
   parts: Record<string, TransportPart>
   /** Names of the parts that have never been downloaded. */
   missing: string[]
+  /** When OpenStreetMap last failed, so that it is not asked again at once. */
+  osmFailedOn?: string
 }

@@ -74,7 +74,7 @@ Primary, high, combined and special needs schools come from the Department of Ba
 
 Train stations, bus stops, taxi ranks, routes and motorway junctions come from the public map servers of Cape Town, Johannesburg, Ekurhuleni and Durban, and from OpenStreetMap for the whole country. `PARTS` in `scripts/transportList.ts` has every address. The list updates itself in the same way as the school list, and is saved as `.data/transport.json` and `transport-list.json`.
 
-- Each part is checked and kept by itself. If one fails, its saved copy stays and the next start tries that part again. OpenStreetMap's server is often too busy.
+- Each part is checked and kept by itself. If one fails, its saved copy stays and a later start tries that part again. OpenStreetMap's server is often too busy, so after a failure it is left alone for an hour.
 - The file keeps every stop, including those in both a city list and OpenStreetMap.
 - The file is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), because it includes OpenStreetMap data. Keep the credit in the app and in the file.
 - No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them without asking.
