@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { analyse, type Analysis } from '../calc/analyse'
 import type { Assumptions } from '../calc/types'
+import { errorText } from '../format'
 import {
   copyProperty,
   emptyDocument,
@@ -10,11 +11,9 @@ import {
   type CalculatorDocument,
   type Property,
 } from './document'
-import { SETTINGS, type AssumptionKey } from './fields'
+import { SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
 
 const STORAGE_KEY = 'rental-property-calculator'
-
-const reason = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
 /** Problem to show the user, if any. */
 export const notice = ref<string | null>(null)
@@ -28,7 +27,7 @@ function load(): CalculatorDocument {
     stored = localStorage.getItem(STORAGE_KEY)
   } catch (error) {
     canSave = false
-    notice.value = `This browser blocks storage, so nothing is saved. Export your data to keep it. (${reason(error)})`
+    notice.value = `This browser blocks storage, so nothing is saved. Export your data to keep it. (${errorText(error)})`
     return emptyDocument()
   }
   if (stored === null) return emptyDocument()
@@ -38,10 +37,10 @@ function load(): CalculatorDocument {
     const backupKey = `${STORAGE_KEY}-backup-${Date.now()}`
     try {
       localStorage.setItem(backupKey, stored)
-      notice.value = `Your saved data could not be read, so this is a fresh start. ${reason(error)}. The old data is kept in this browser's storage as "${backupKey}".`
+      notice.value = `Your saved data could not be read, so this is a fresh start. ${errorText(error)}. The old data is kept in this browser's storage as "${backupKey}".`
     } catch {
       canSave = false
-      notice.value = `Your saved data could not be read or backed up. ${reason(error)}. Changes are not being saved, to keep the old data intact.`
+      notice.value = `Your saved data could not be read or backed up. ${errorText(error)}. Changes are not being saved, to keep the old data intact.`
     }
     return emptyDocument()
   }
@@ -56,7 +55,7 @@ watch(
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
     } catch (error) {
-      notice.value = `Your latest change could not be saved. Export your data to keep it. (${reason(error)})`
+      notice.value = `Your latest change could not be saved. Export your data to keep it. (${errorText(error)})`
     }
   },
   { deep: true },
@@ -68,7 +67,7 @@ window.addEventListener('storage', (event) => {
   try {
     doc.value = parseDocument(event.newValue)
   } catch (error) {
-    notice.value = `Another tab saved data that could not be read. ${reason(error)}`
+    notice.value = `Another tab saved data that could not be read. ${errorText(error)}`
   }
 })
 
@@ -80,7 +79,9 @@ export function exportDocument(): void {
   link.href = url
   link.download = `rental-properties-${new Date().toISOString().slice(0, 10)}.json`
   link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1_000)
+  setTimeout(() => {
+    URL.revokeObjectURL(url)
+  }, 1_000)
 }
 
 export async function importDocument(file: File): Promise<boolean> {
@@ -88,7 +89,7 @@ export async function importDocument(file: File): Promise<boolean> {
   try {
     imported = parseDocument(await file.text())
   } catch (error) {
-    notice.value = `"${file.name}" was not imported. ${reason(error)}.`
+    notice.value = `"${file.name}" was not imported. ${errorText(error)}.`
     return false
   }
   const count = imported.properties.length
@@ -127,8 +128,25 @@ export function setAssumption(key: AssumptionKey, value: unknown): void {
 }
 /** An undefined value goes back to the shared assumption. */
 export function setOverride(property: Property, key: AssumptionKey, value: unknown): void {
-  if (value === undefined) delete property.overrides[key]
-  else Object.assign(property.overrides, { [key]: value })
+  if (value !== undefined) {
+    Object.assign(property.overrides, { [key]: value })
+    return
+  }
+  const { [key]: _removed, ...others } = property.overrides
+  property.overrides = others
+}
+export function updateProperty(
+  property: Property,
+  changes: Partial<Omit<Property, 'id' | 'overrides' | 'scores'>>,
+): void {
+  Object.assign(property, changes)
+}
+export function updateScore(
+  property: Property,
+  key: ScoreKey,
+  changes: Partial<Property['scores'][ScoreKey]>,
+): void {
+  Object.assign(property.scores[key], changes)
 }
 
 /** Placeholder defaults still in use, for one property or for the shared set. */

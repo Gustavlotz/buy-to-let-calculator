@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { addProperty, doc, updateProperty } from '../model/store'
+import PropertyDetail from './PropertyDetail.vue'
+
+vi.mock(import('../location/googlePlaces'), async (original) => ({
+  ...(await original()),
+  getPlace: () => Promise.reject(new Error('No lookups in tests')),
+}))
+vi.stubGlobal('useRuntimeConfig', () => ({ public: { googlePlacesKey: 'key' } }))
+
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = vi.fn<() => void>()
+    disconnect = vi.fn<() => void>()
+  },
+)
+
+const current = () => doc.value.properties[0]!
+const mountDetail = () => mount(PropertyDetail, { props: { property: current() } })
+
+describe('PropertyDetail', () => {
+  beforeEach(() => {
+    doc.value.properties = []
+    addProperty()
+    updateProperty(current(), { price: 1_000_000, rent: 10_000 })
+  })
+
+  it('writes the form fields to the store', async () => {
+    const wrapper = mountDetail()
+    const text = { name: 'Flat', area: 'Claremont', 'rent-source': 'Agent', url: 'https://a.test' }
+    for (const [id, value] of Object.entries(text)) void wrapper.get(`#${id}`).setValue(value)
+    void wrapper.get('#date').setValue('2026-12-01')
+    void wrapper.get('#notes').setValue('North facing')
+    void wrapper.get('.check input').setValue(true)
+    await nextTick()
+    expect(current()).toMatchObject({
+      name: 'Flat',
+      area: 'Claremont',
+      rentSource: 'Agent',
+      url: 'https://a.test',
+      date: '2026-12-01',
+      notes: 'North facing',
+      isNewBuild: true,
+    })
+    expect(wrapper.get('h1').text()).toBe('Flat')
+  })
+  it('writes a money field as a number', async () => {
+    const wrapper = mountDetail()
+    const label = wrapper.findAll('label').find((l) => l.text() === 'Asking price')
+    await wrapper.get(`#${label?.attributes('for') ?? ''}`).setValue('950 000')
+    expect(current().price).toBe(950_000)
+  })
+  it('writes location scores', async () => {
+    const wrapper = mountDetail()
+    await wrapper.get('#score-area').setValue(4)
+    const row = wrapper.findAll('.score').find((item) => item.find('#score-area').exists())
+    await row?.get('input').setValue('Near the station')
+    expect(current().scores.area).toEqual({ score: 4, note: 'Near the station' })
+  })
+  it('clears the saved place when changing location', async () => {
+    updateProperty(current(), { placeId: 'ChIJ1' })
+    const wrapper = mountDetail()
+    const change = wrapper.findAll('button').find((item) => item.text() === 'Change location')
+    await change?.trigger('click')
+    expect(current().placeId).toBe('')
+  })
+  it('keeps what-if changes only when asked', async () => {
+    const wrapper = mountDetail()
+    const rent = wrapper.get('#what-if-rent')
+    await rent.setValue(12_000)
+    expect(current().rent).toBe(10_000)
+    expect(wrapper.text()).toContain('Nothing is saved until you choose "Keep these".')
+
+    await rent.setValue(10_000)
+    expect(wrapper.text()).toContain('Move a slider to test a change')
+
+    await rent.setValue(12_000)
+    await wrapper.get('.button.primary').trigger('click')
+    expect(current().rent).toBe(12_000)
+  })
+})

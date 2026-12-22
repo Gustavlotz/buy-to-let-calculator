@@ -3,7 +3,11 @@ const MINUS = '\u2212'
 
 function group(value: number, decimals: number): string {
   const [whole = '', fraction] = Math.abs(value).toFixed(decimals).split('.')
-  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, NBSP)
+  const thousands: string[] = []
+  for (let end = whole.length; end > 0; end -= 3) {
+    thousands.unshift(whole.slice(Math.max(0, end - 3), end))
+  }
+  const grouped = thousands.join(NBSP)
   const text = fraction ? `${grouped},${fraction}` : grouped
   return value < 0 && Number(value.toFixed(decimals)) !== 0 ? MINUS + text : text
 }
@@ -43,9 +47,14 @@ export function formatInput(value: number | null): string {
 
 /** Accepts "950 000", "R950,000" and "10,75". Null means blank, NaN means invalid. */
 export function parseNumber(text: string): number | null {
-  let clean = text.replace(/[\s\u00a0R%]/gi, '').replace(MINUS, '-')
+  let clean = text.replaceAll(/[\s\u00a0R%]/gi, '').replace(MINUS, '-')
   if (clean === '') return null
   if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) clean = clean.replaceAll(',', '')
   else clean = clean.replace(',', '.')
-  return /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN
+  return /^-?(\d+(\.\d*)?|\.\d+)$/.test(clean) ? Number(clean) : Number.NaN
+}
+
+export function errorText(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return typeof error === 'string' ? error : 'Unknown problem'
 }

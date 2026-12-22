@@ -1,0 +1,33 @@
+#!/bin/bash
+set -e
+cd "$(git rev-parse --show-toplevel)"
+# shellcheck source=lib/git-standards.sh
+. .githooks/lib/git-standards.sh
+
+first_line="$(head -n1 "$1")"
+case "$first_line" in
+  "Merge branch"* | "Merge pull request"* | "Merge remote-tracking branch"* | 'Revert "'* | "fixup! "* | "squash! "*) exit 0 ;;
+esac
+
+if ! [[ "$first_line" =~ $COMMIT_MSG_RE ]]; then
+  echo "✗ Commit message does not match the required format."
+  echo "  Required: <type>[(scope)][!]: <description>"
+  echo "  Types:    ${COMMIT_TYPES_RE//|/, }"
+  echo "  Example:  fix(calc): count empty months in the first year"
+  echo "  Got:      $first_line"
+  exit 1
+fi
+
+description="${first_line#*: }"
+description="${description#"${description%%[![:space:]]*}"}"
+description="${description%"${description##*[![:space:]]}"}"
+if [ "${#description}" -lt "$MIN_COMMIT_DESCRIPTION_LEN" ]; then
+  echo "✗ Commit description is too short (${#description} characters, needs ${MIN_COMMIT_DESCRIPTION_LEN})."
+  echo "  Say what changed, not just \"fix\" or \"wip\"."
+  exit 1
+fi
+
+if grep -qiE '^Co-Authored-By: Claude|Generated with \[?Claude Code' "$1"; then
+  echo "✗ Remove the Claude attribution line from the commit message."
+  exit 1
+fi
