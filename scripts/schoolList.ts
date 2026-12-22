@@ -4,7 +4,6 @@ import type { ListedSchool, SchoolList } from '../app/location/schools.ts'
 /** Raise this when the saved fields change, so that saved lists are rebuilt. */
 export const LIST_VERSION = 1
 
-const CHECK_EVERY_DAYS = 30
 /** The 2025 list has about 25 500. Far fewer means a broken download or a changed layout. */
 const FEWEST_SCHOOLS = 20_000
 
@@ -26,15 +25,6 @@ const COLUMNS = [
   'NoFeeSchool',
 ] as const
 type Row = Record<(typeof COLUMNS)[number], string>
-
-export function isCheckDue(
-  saved: Pick<SchoolList, 'version' | 'checkedOn'> | null,
-  now: Date,
-): boolean {
-  if (saved?.version !== LIST_VERSION) return true
-  const days = (now.getTime() - Date.parse(saved.checkedOn)) / (24 * 60 * 60 * 1000)
-  return Number.isNaN(days) || days >= CHECK_EVERY_DAYS
-}
 
 /** The page lists a file for each province and one named "National". Its address may change. */
 export function findDownload(html: string, pageUrl: string): string {
@@ -125,7 +115,7 @@ function describe(row: Row): string {
   return 'Public'
 }
 
-function toTitleCase(text: string): string {
+export function toTitleCase(text: string): string {
   if (text !== text.toUpperCase()) return text
   return text
     .toLowerCase()

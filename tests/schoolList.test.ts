@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { findDownload, isCheckDue, LIST_VERSION, readSchoolList } from '../scripts/schoolList.ts'
+import { findDownload, readSchoolList } from '../scripts/schoolList.ts'
 
 const school = {
   NatEmis: '1',
@@ -119,20 +119,5 @@ describe('findDownload', () => {
   })
   it('says when there is no link', () => {
     expect(() => findDownload('<a href="/x">National</a>', page)).toThrow('no link')
-  })
-})
-
-describe('isCheckDue', () => {
-  const now = new Date('2026-12-22T10:00:00Z')
-  const saved = (checkedOn: string, version = LIST_VERSION) => ({ version, checkedOn })
-
-  it.each([
-    ['nothing is saved', null, true],
-    ['the last check was 29 days ago', saved('2026-11-23T10:00:00Z'), false],
-    ['the last check was 30 days ago', saved('2026-11-22T10:00:00Z'), true],
-    ['the saved list has an old layout', saved('2026-12-22T09:00:00Z', 0), true],
-    ['the date is unreadable', saved(''), true],
-  ])('when %s', (_case, list, due) => {
-    expect(isCheckDue(list, now)).toBe(due)
   })
 })
