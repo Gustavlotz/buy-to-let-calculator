@@ -45,10 +45,10 @@ Features for later are in `docs/later-features.md`.
 
 ## To do: an API for the area lists
 
-The published site is only files, so its school, transport and jobs lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
+The published site is only files, so its school, transport, jobs and crime lists stay as they were at the last build. The owner wants an API so that they stay current without a rebuild (2026-12-22). It is not built yet.
 
 - **What it does:** a small server refreshes the lists in the background and serves the saved copy. A visitor never waits for a download: the transport lists can take minutes, and Overpass is often overloaded.
-- **What to reuse:** `scripts/update-schools.ts`, `scripts/update-transport.ts` and `scripts/update-jobs.ts` download the lists and keep the last good copy when a source fails. The routes in `server/routes/` already serve them at `/school-list.json`, `/transport-list.json` and `/jobs-list.json`, so the app can keep its addresses.
+- **What to reuse:** `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts` and `scripts/update-crime.ts` download the lists and keep the last good copy when a source fails. The routes in `server/routes/` already serve them at `/school-list.json`, `/transport-list.json`, `/jobs-list.json`, `/crime-list.json` and `/police-areas.json`, so the app can keep its addresses.
 - **What to change:** `modules/areaLists.ts` only refreshes in development and before a build. The server needs its own schedule, and storage that survives a restart.
 - **Decide first:** where to host it. It replaces "no backend" in the spec for these lists only; properties stay in the browser.
 - **Until then:** rebuild and publish about once a month. Lists are downloaded again 30 days after the last check.

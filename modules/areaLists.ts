@@ -5,7 +5,14 @@ import { defineNuxtModule } from 'nuxt/kit'
 
 const DAY = 24 * 60 * 60 * 1000
 const toPath = (path: string) => fileURLToPath(new URL(path, import.meta.url))
-const LISTS = [
+interface List {
+  name: string
+  /** Absent when another list's script saves this one too. */
+  script?: string
+  file: string
+  route: string
+}
+const LISTS: List[] = [
   {
     name: 'school',
     script: toPath('../scripts/update-schools.ts'),
@@ -24,6 +31,17 @@ const LISTS = [
     file: toPath('../.data/jobs.json'),
     route: '/jobs-list.json',
   },
+  {
+    name: 'crime',
+    script: toPath('../scripts/update-crime.ts'),
+    file: toPath('../.data/crime.json'),
+    route: '/crime-list.json',
+  },
+  {
+    name: 'police area',
+    file: toPath('../.data/police-areas.json'),
+    route: '/police-areas.json',
+  },
 ]
 
 /** Each script has its own process, because reading a list takes a few seconds. */
@@ -41,11 +59,11 @@ function run(script: string): Promise<void> {
 }
 
 async function update(): Promise<void> {
-  await Promise.all(LISTS.map(({ script }) => run(script)))
+  await Promise.all(LISTS.flatMap(({ script }) => (script ? [run(script)] : [])))
 }
 
 /**
- * Keeps the school, transport and jobs lists current: daily while the app runs in development, and
+ * Keeps the lists above current: daily while the app runs in development, and
  * before each build, which saves them in the static site. The scripts decide what is due.
  */
 export default defineNuxtModule({
