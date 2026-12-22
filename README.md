@@ -117,7 +117,15 @@ Water shows the City of Cape Town's current water alerts near a property, and ho
 - The counts update themselves in the same way as the school list, and are saved as `.data/water.json` and `water-list.json`. The script reads the feed's oldest version, because the newest is 242 MB instead of 19 MB. The City has marked that version as deprecated, so it may stop. If its newest water alert is over 14 days old, the script keeps the last saved list.
 - Alerts that share a request number count once, and sewer alerts are left out. An alert does not mean that the whole suburb had no water, and large suburbs have more of them.
 - No official outage feed was found for Johannesburg, Tshwane or Ekurhuleni (checked 2026-12-22).
-- Planned next: the municipality's score in the national [Blue Drop report](https://ws.dws.gov.za/IRIS/releases/BDN_2023_Report.pdf).
+
+## Blue Drop scores
+
+Water also shows how the municipality scored in the national [Blue Drop report](https://ws.dws.gov.za/IRIS/releases/BDN_2023_Report.pdf) of 2023, which audits how drinking water is managed.
+
+- `app/location/water/blueDropScores.ts` has the scores and risk ratings of all 144 authorities. In many areas the district runs the water, so the app falls back to the district's score.
+- The municipality comes live from a [map of the 2026 boundaries](https://services7.arcgis.com/oeoyTUJC8HEeYsRB/arcgis/rest/services/MDB_L_ocal_Municipalities_2026/FeatureServer/0), so the browser sends it the property's coordinates.
+- For Stellenbosch, Tshwane and Cape Agulhas, the report's provincial tables and its chapter give different scores. The app uses the tables, as for the others, and mentions the other score.
+- The next full report is due in March 2027. Replace the figures then, and the year in `BlueDropScore.vue`.
 
 ## Updating the rates
 
