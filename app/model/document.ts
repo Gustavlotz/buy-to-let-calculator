@@ -43,6 +43,16 @@ export interface Rules {
   stress: Record<'best' | 'bad', Scenario>
 }
 
+/** Each destination costs two searches for every property that is opened. */
+export const MAX_DESTINATIONS = 5
+
+/** Somewhere a tenant would travel to. Google's terms allow saving the ID, not Google's name. */
+export interface Destination {
+  placeId: string
+  /** The owner's own name for it. */
+  name: string
+}
+
 export interface CalculatorDocument {
   schemaVersion: typeof SCHEMA_VERSION
   assumptions: Assumptions
@@ -50,6 +60,8 @@ export interface CalculatorDocument {
   confirmed: AssumptionKey[]
   rules: Rules
   properties: Property[]
+  /** Shared by all properties. */
+  destinations: Destination[]
 }
 
 const newId = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
@@ -102,6 +114,7 @@ export const emptyDocument = (): CalculatorDocument => ({
     },
   },
   properties: [],
+  destinations: [],
 })
 
 /** Null until the price and rent are filled in. */
@@ -220,6 +233,18 @@ function readProperty(value: unknown, path: string): Property {
   }
 }
 
+/** Files saved before there were destinations have none. */
+function readDestinations(value: unknown = []): Destination[] {
+  if (!Array.isArray(value)) throw new Error('"destinations" must be a list')
+  const byPlace = new Map<string, Destination>()
+  value.forEach((item: unknown, index) => {
+    const source = asObject(item, `destinations[${index}]`)
+    const placeId = readText(source, 'placeId')
+    if (placeId) byPlace.set(placeId, { placeId, name: readText(source, 'name') || 'Unnamed' })
+  })
+  return [...byPlace.values()].slice(0, MAX_DESTINATIONS)
+}
+
 /** Checks saved or imported data. Throws an Error that says what is wrong. */
 export function parseDocument(text: string): CalculatorDocument {
   let json: unknown
@@ -270,5 +295,6 @@ export function parseDocument(text: string): CalculatorDocument {
       },
     },
     properties,
+    destinations: readDestinations(source.destinations),
   }
 }

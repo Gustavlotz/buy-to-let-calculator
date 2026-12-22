@@ -2,7 +2,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { parseDocument } from './document'
-import { addProperty, doc, setOverride, updateProperty, updateScore } from './store'
+import {
+  addDestination,
+  addProperty,
+  doc,
+  removeDestination,
+  setOverride,
+  updateProperty,
+  updateScore,
+} from './store'
 
 const STORAGE_KEY = 'rental-property-calculator'
 const saved = () => parseDocument(localStorage.getItem(STORAGE_KEY) ?? '').properties[0]!
@@ -23,6 +31,15 @@ describe('store', () => {
     updateScore(doc.value.properties[0]!, 'area', { note: 'Near the station' })
     await nextTick()
     expect(saved().scores.area).toEqual({ score: 4, note: 'Near the station' })
+  })
+  it('adds, renames and removes destinations', async () => {
+    addDestination({ placeId: 'a', name: 'Work' })
+    addDestination({ placeId: 'b', name: 'Campus' })
+    addDestination({ placeId: 'a', name: 'Office' })
+    removeDestination('b')
+    await nextTick()
+    const { destinations } = parseDocument(localStorage.getItem(STORAGE_KEY) ?? '')
+    expect(destinations).toEqual([{ placeId: 'a', name: 'Office' }])
   })
   it('sets an override, then returns to the shared assumption', async () => {
     const property = doc.value.properties[0]!

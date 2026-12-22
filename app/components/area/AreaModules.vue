@@ -4,6 +4,7 @@ import MunicipalServicesModule from './MunicipalServicesModule.vue'
 import SafetyModule from './SafetyModule.vue'
 import SchoolsModule from './SchoolsModule.vue'
 import TransportModule from './TransportModule.vue'
+import TravelModule from './TravelModule.vue'
 import WaterModule from './WaterModule.vue'
 import type { Place } from '../../location/googlePlaces'
 import type { Property } from '../../model/document'
@@ -38,6 +39,7 @@ defineProps<{
       :notes="property.transportNotes"
       @update:notes="updateProperty(property, { transportNotes: $event })"
     />
+    <TravelModule :place="place" />
     <JobsModule :place="place" />
     <SafetyModule :place="place" />
     <WaterModule :place="place" />

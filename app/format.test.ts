@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { formatDistance, formatInput, formatPercent, formatRand, parseNumber } from './format'
+import {
+  formatDistance,
+  formatInput,
+  formatMinutes,
+  formatPercent,
+  formatRand,
+  parseNumber,
+} from './format'
 
 describe('format', () => {
   it.each([
@@ -31,5 +38,12 @@ describe('format', () => {
     [12.34, '12,3\u00a0km'],
   ])('shows %d km as a distance', (km, text) => {
     expect(formatDistance(km)).toBe(text)
+  })
+  it.each([
+    [59, '59\u00a0min'],
+    [60, '1\u00a0h'],
+    [125, '2\u00a0h 5\u00a0min'],
+  ])('shows %d minutes as a time', (minutes, text) => {
+    expect(formatMinutes(minutes)).toBe(text)
   })
 })

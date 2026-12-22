@@ -9,12 +9,14 @@ export interface AreaSearch<T> {
 
 /**
  * Searches again for each place and drops late answers for the one before. `search` reports
- * failures in its result, so that one source can fail and leave the others' results.
+ * failures in its result, so that one source can fail and leave the others' results. A change in
+ * `getOther` also searches again, but only once when the place changes with it.
  */
 export function useAreaSearch<T>(
   getPlace: () => Place | null,
   busyText: string,
   search: (place: Place, signal: AbortSignal) => Promise<T>,
+  getOther: () => unknown = () => undefined,
 ): AreaSearch<T> {
   const result = shallowRef<T>()
   const status = ref('')
@@ -35,7 +37,7 @@ export function useAreaSearch<T>(
     result.value = found
   }
 
-  watch(getPlace, load, { immediate: true })
+  watch([getPlace, getOther], load, { immediate: true })
   onScopeDispose(() => running?.abort())
   return { result, status, load }
 }
