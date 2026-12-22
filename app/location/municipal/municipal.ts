@@ -1,7 +1,7 @@
 import { createListLoader, findMunicipality, type Coordinates } from '../shared'
 import type { MunicipalFigures, MunicipalList } from './municipalTypes'
 
-export interface MunicipalServices extends Pick<MunicipalList, 'year' | 'typical'> {
+export interface MunicipalServices extends Pick<MunicipalList, 'year' | 'typical' | 'updatedOn'> {
   /** Null outside South Africa, or where the Treasury has no audits. */
   figures: MunicipalFigures | null
 }
@@ -15,9 +15,10 @@ export async function findMunicipalServices(
   place: Coordinates,
   signal?: AbortSignal,
 ): Promise<MunicipalServices> {
-  const [municipality, { year, typical, municipalities }] = await Promise.all([
+  const [municipality, { municipalities, year, typical, updatedOn }] = await Promise.all([
     findMunicipality(place, signal),
     loadList(),
   ])
-  return { year, typical, figures: (municipality && municipalities[municipality.code]) ?? null }
+  const figures = (municipality && municipalities[municipality.code]) ?? null
+  return { year, typical, updatedOn, figures }
 }

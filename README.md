@@ -131,7 +131,8 @@ Water also shows how the municipality scored in the national [Blue Drop report](
 
 Municipal services shows five years of audit opinions, and two figures about the municipality's money.
 
-- The figures come from the National Treasury's [Municipal Money API](https://municipaldata.treasury.gov.za/docs), which needs no key and includes the Auditor-General's opinions. The list updates itself in the same way as the school list, and is saved as `.data/municipal.json` and `municipal-list.json`. No licence was checked.
+- The figures come from the National Treasury's [Municipal Money API](https://municipaldata.treasury.gov.za/docs), which needs no key and includes the Auditor-General's opinions. The list updates itself in the same way as the school list, and is saved as `.data/municipal.json` and `municipal-list.json`.
+- The [terms of use](https://municipalmoney.gov.za/terms) allow free reuse, also commercially (read on 2026-12-22). The app must name National Treasury and the date of publication, must not mislead or suggest that the Treasury endorses it, and may not use its logos. The date shown is the newest "last updated" date of the three datasets.
 - The municipality comes from the same live map as the Blue Drop score.
 - The year is the newest one with at least 200 finished audits. 2025 means the year to June 2025.
 - Electricity compares what customers were billed with what the municipality spent on buying power. Only purchases booked under electricity count: Johannesburg also has R8.6 billion under "Property Services" in 2025, which would turn its 111% into 77%. Municipalities that buy less than R20 million, or report no bills, have no figure.

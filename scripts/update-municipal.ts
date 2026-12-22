@@ -7,6 +7,7 @@ import type { MunicipalList } from '../app/location/municipal/municipalTypes.ts'
 import {
   AUDIT_YEARS,
   checkComplete,
+  findUpdateDay,
   findYear,
   ITEMS,
   LIST_VERSION,
@@ -35,6 +36,11 @@ async function downloadAmounts(cube: string, cut: string, drilldown: string): Pr
   return checkComplete(answer.cells, answer.total_cell_count)
 }
 
+async function downloadUpdateTime(cube: string): Promise<string | undefined> {
+  const { model } = (await download(`${cube}/model`, {})) as { model: { last_updated?: string } }
+  return model.last_updated
+}
+
 async function update(): Promise<string> {
   const answer = (await download('audit_opinions/facts', { pagesize: '10000' })) as {
     data: Audit[]
@@ -54,9 +60,13 @@ async function update(): Promise<string> {
     ),
     downloadAmounts('uifwexp', `financial_year_end.year:${year}`, 'demarcation.code|item.code'),
   ])
+  const times = await Promise.all(
+    ['audit_opinions', 'incexp_v2', 'uifwexp'].map((cube) => downloadUpdateTime(cube)),
+  )
   const list: MunicipalList = {
     version: LIST_VERSION,
     checkedOn: new Date().toISOString(),
+    updatedOn: findUpdateDay(times),
     ...readMunicipalities(year, audits, statement, badSpending),
   }
   await save(FILE, list)

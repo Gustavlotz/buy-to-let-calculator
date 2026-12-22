@@ -13,6 +13,7 @@ vi.mock(import('../../location/municipal'), async (original) => ({
 const place: Place = { placeId: 'home', address: '1 Main Rd', latitude: -26.2, longitude: 28 }
 const services: MunicipalServices = {
   year: 2025,
+  updatedOn: '2026-12-08',
   typical: { electricityPct: 102, badSpendingPct: 15 },
   figures: {
     name: 'City of Johannesburg',
@@ -54,6 +55,11 @@ describe('MunicipalServicesModule', () => {
     expect(text).toMatch(
       /2024\/25:\s+R4\u00a0787,6 million, equal to 6% of its spending\. Typical is\s+15%/,
     )
+  })
+  it('names the source and the day it was updated', async () => {
+    const source = (await mountModule()).get('.warning').text()
+    expect(source).toMatch(/National Treasury in a new tab\s*, updated 0?8 December 2026\./)
+    expect(source).toMatch(/this app's own calculations/)
   })
   it('leaves out figures that are missing', async () => {
     const figures = { name: 'Mafube', audits: [] }

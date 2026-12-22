@@ -4,6 +4,7 @@ const place = { latitude: -33.93, longitude: 18.86 }
 const stellenbosch = { name: 'Stellenbosch', audits: [{ year: 2025, opinion: 'unqualified' }] }
 const list = {
   year: 2025,
+  updatedOn: '2026-12-08',
   typical: { electricityPct: 102, badSpendingPct: 15 },
   municipalities: { WC024: stellenbosch },
 }
@@ -29,6 +30,7 @@ describe('findMunicipalServices', () => {
   it("finds the figures of the place's municipality", async () => {
     expect(await find('WC024')).toEqual({
       year: 2025,
+      updatedOn: '2026-12-08',
       typical: list.typical,
       figures: stellenbosch,
     })

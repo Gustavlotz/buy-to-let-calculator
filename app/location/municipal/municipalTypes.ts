@@ -31,6 +31,8 @@ export interface MunicipalFigures {
 export interface MunicipalList {
   version: number
   checkedOn: string
+  /** The day the Treasury last updated the data. Its terms of use ask for this date. */
+  updatedOn: string
   /** The financial year of the money figures. */
   year: number
   /** The middle figure of all municipalities that have one. */
