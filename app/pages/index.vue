@@ -1,38 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import VerdictBadge from '../components/VerdictBadge.vue'
 import { formatRand, isNegative } from '../format'
 import { METRICS } from '../model/metrics'
 import { addProperty, deleteProperty, duplicateProperty, results } from '../model/store'
-import PropertyDetail from './PropertyDetail.vue'
 
-const emit = defineEmits<{ assumptions: [] }>()
-
-const openId = ref<string | null>(null)
-const openProperty = computed(
-  () => results.value.find(({ property }) => property.id === openId.value)?.property,
-)
 const metrics = [METRICS.upfront, METRICS.cashAfterTax, METRICS.propertyIrr]
 
-function open(id: string | null): void {
-  openId.value = id
-  window.scrollTo(0, 0)
-}
+const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
 </script>
 
 <template>
-  <PropertyDetail
-    v-if="openProperty"
-    :key="openProperty.id"
-    :property="openProperty"
-    @close="open(null)"
-    @open="open"
-    @assumptions="emit('assumptions')"
-  />
-  <div v-else class="stack">
+  <div class="stack">
     <div class="head">
       <h1>Properties</h1>
-      <button type="button" class="button primary" @click="open(addProperty())">Add property</button>
+      <button type="button" class="button primary" @click="navigateTo(pageOf(addProperty()))">Add property</button>
     </div>
     <p v-if="results.length === 0" class="card">
       Nothing here yet. Add a property with its asking price and rent to see what it earns and costs.
@@ -42,9 +23,9 @@ function open(id: string | null): void {
         <div class="head">
           <div>
             <h2>
-              <button type="button" class="link" @click="open(property.id)">
+              <NuxtLink class="link" :to="pageOf(property.id)">
                 {{ property.name || 'Unnamed property' }}
-              </button>
+              </NuxtLink>
             </h2>
             <p class="muted">
               {{
@@ -64,7 +45,7 @@ function open(id: string | null): void {
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="button" @click="open(property.id)">Edit</button>
+          <button type="button" class="button" @click="navigateTo(pageOf(property.id))">Edit</button>
           <button type="button" class="button" @click="duplicateProperty(property)">Duplicate</button>
           <button type="button" class="button danger" @click="deleteProperty(property)">Delete</button>
         </div>

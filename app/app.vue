@@ -1,25 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { exportDocument, importDocument, notice } from './model/store'
-import AssumptionsView from './views/AssumptionsView.vue'
-import CompareView from './views/CompareView.vue'
-import PropertiesView from './views/PropertiesView.vue'
-import RulesView from './views/RulesView.vue'
 
-const TABS = {
-  properties: { label: 'Properties', view: PropertiesView },
-  compare: { label: 'Compare', view: CompareView },
-  assumptions: { label: 'Assumptions', view: AssumptionsView },
-  rules: { label: 'Rules and stress', view: RulesView },
-}
-type Tab = keyof typeof TABS
-const tab = ref<Tab>('properties')
+const TABS = [
+  { to: '/', label: 'Properties' },
+  { to: '/compare', label: 'Compare' },
+  { to: '/assumptions', label: 'Assumptions' },
+  { to: '/rules', label: 'Rules and stress' },
+]
+const route = useRoute()
+const isCurrent = (to: string): boolean =>
+  route.path === to || (to === '/' && route.path.startsWith('/properties/'))
 const filePicker = ref<HTMLInputElement>()
 
-function show(next: Tab): void {
-  tab.value = next
-  window.scrollTo(0, 0)
-}
 async function onFile(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -40,15 +32,14 @@ async function onFile(event: Event): Promise<void> {
       </div>
     </div>
     <nav aria-label="Sections">
-      <button
-        v-for="(item, key) in TABS"
-        :key="key"
-        type="button"
-        :aria-current="tab === key ? 'page' : undefined"
-        @click="show(key)"
+      <NuxtLink
+        v-for="tab in TABS"
+        :key="tab.to"
+        :to="tab.to"
+        :aria-current="isCurrent(tab.to) ? 'page' : undefined"
       >
-        {{ item.label }}
-      </button>
+        {{ tab.label }}
+      </NuxtLink>
     </nav>
   </header>
 
@@ -57,9 +48,7 @@ async function onFile(event: Event): Promise<void> {
       <span>{{ notice }}</span>
       <button type="button" class="link" @click="notice = null">Dismiss</button>
     </div>
-    <KeepAlive>
-      <component :is="TABS[tab].view" @assumptions="show('assumptions')" />
-    </KeepAlive>
+    <NuxtPage />
   </main>
 
   <footer class="muted">
@@ -97,19 +86,17 @@ nav {
   overflow-x: auto;
   border-bottom: 1px solid #ddd6c6;
 }
-nav button {
+nav a {
   flex: none;
   padding: 10px 0;
-  border: 0;
   border-bottom: 3px solid transparent;
-  background: none;
   color: var(--soft);
-  cursor: pointer;
+  text-decoration: none;
 }
-nav button:focus-visible {
+nav a:focus-visible {
   outline-offset: -2px;
 }
-nav button[aria-current] {
+nav a[aria-current] {
   border-bottom-color: var(--gold-deep);
   color: var(--ink);
   font-weight: 500;

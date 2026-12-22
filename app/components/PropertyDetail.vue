@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import LoanTable from '../components/LoanTable.vue'
-import LocationScores from '../components/LocationScores.vue'
-import PropertyForm from '../components/PropertyForm.vue'
-import PropertyOverrides from '../components/PropertyOverrides.vue'
-import RingFenceWarning from '../components/RingFenceWarning.vue'
-import RuleList from '../components/RuleList.vue'
-import StressTable from '../components/StressTable.vue'
-import VerdictBadge from '../components/VerdictBadge.vue'
-import WhatIf, { type WhatIfValues } from '../components/WhatIf.vue'
-import YearChart from '../components/YearChart.vue'
-import YearTable from '../components/YearTable.vue'
+import LoanTable from './LoanTable.vue'
+import LocationPicker from './LocationPicker.vue'
+import LocationScores from './LocationScores.vue'
+import PropertyForm from './PropertyForm.vue'
+import PropertyOverrides from './PropertyOverrides.vue'
+import RingFenceWarning from './RingFenceWarning.vue'
+import RuleList from './RuleList.vue'
+import StressTable from './StressTable.vue'
+import VerdictBadge from './VerdictBadge.vue'
+import WhatIf, { type WhatIfValues } from './WhatIf.vue'
+import YearChart from './YearChart.vue'
+import YearTable from './YearTable.vue'
 import { formatRand, isNegative } from '../format'
 import type { Property } from '../model/document'
 import { METRICS, type Metric } from '../model/metrics'
@@ -131,6 +132,7 @@ function remove(): void {
     <div class="columns">
       <div class="stack">
         <PropertyForm :property="property" />
+        <LocationPicker v-model="property.placeId" />
         <PropertyOverrides :property="property" />
         <LocationScores :property="property" />
       </div>

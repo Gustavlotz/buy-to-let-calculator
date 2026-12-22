@@ -6,8 +6,8 @@ Written 2026-12-22.
 
 Updated 2026-12-22. **The app runs and the build is complete.** Interface, charts, reference comparison, browser check and README are done.
 
-- Year 1 cash flow and upfront cash match the reference calculator to within R1 on ten deals (`src/calc/reference.test.ts`). The difference is rounding: the site adds up rounded rows.
-- `src/model/store.ts` and `src/model/metrics.ts` have no unit tests; they were checked in Chrome only.
+- Year 1 cash flow and upfront cash match the reference calculator to within R1 on ten deals (`app/calc/reference.test.ts`). The difference is rounding: the site adds up rounded rows.
+- `app/model/store.ts` and `app/model/metrics.ts` have no unit tests; they were checked in Chrome only.
 
 ### How it got here
 
@@ -19,16 +19,17 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 | Path | What it does |
 |---|---|
-| `src/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax, sale, trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
-| `src/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
-| `src/config/property24.json` | Saved Property24 response, refreshed by `npm run update-rates` |
-| `src/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
-| `src/model/document.ts` | The saved document, plus checks for loaded and imported files |
-| `src/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
-| `src/model/metrics.ts` | Result labels and text, rule descriptions, verdict labels |
-| `src/format.ts` | Rand, percentage and number input formatting |
-| `src/style.css` | Colour and font tokens, shared classes |
-| `src/App.vue`, `src/views/`, `src/components/` | The interface: four tabs, no router |
+| `app/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax, sale, trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
+| `app/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
+| `app/config/property24.json` | Saved Property24 response, refreshed by `npm run update-rates` |
+| `app/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
+| `app/model/document.ts` | The saved document, plus checks for loaded and imported files |
+| `app/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
+| `app/model/metrics.ts` | Result labels and text, rule descriptions, verdict labels |
+| `app/format.ts` | Rand, percentage and number input formatting |
+| `app/style.css` | Colour and font tokens, shared classes |
+| `app/location/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
+| `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
 ## Still open
 
@@ -42,12 +43,15 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 - Rent comes off first; only the shortfall is split between the trust and the individual.
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
+- Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
+- Location module: start small and extend later. The Google key may sit in the browser while the app is local.
+
 ## Spec, condensed
 
 The full text is in the original Claude Code chat. This is a summary of it.
 
 - **Goal:** model, stress test and compare South African buy-to-let properties bought by a trust, with one individual funding the shortfall. Decision support, not tax or financial advice.
-- **Stack:** Vue 3, TypeScript, Vite, Vitest. "No backend, login or scraping." Core in `src/calc/` with no Vue imports; rates in `src/config/` with `source` and `checkedOn`.
+- **Stack:** Vue 3, TypeScript, Vite, Vitest. "No backend, login or scraping." Core in `app/calc/` with no Vue imports; rates in `app/config/` with `source` and `checkedOn`.
 - **Storage:** one JSON document `{ schemaVersion, assumptions, rules, properties[] }`, autosaved to localStorage in try/catch, with import and export. Store inputs and overrides only; recalculate results. (`confirmed` was added to track accepted placeholders.)
 - **Outputs:** gross and net yield, monthly cash flow in year 1 before and after tax, break-even rent, total cash invested, equity by year, after-tax IRR, profit on exit, maximum offer price at the hurdle return. A property view (all cash) and a funder view (the individual's cash only). Loan money counts as received only when repaid.
 - **Stress tests:** base, best and bad side by side, editable. Bad defaults: bond rate +3 points, 3 empty months in year 1, a special levy, no price growth.
@@ -59,7 +63,7 @@ The full text is in the original Claude Code chat. This is a summary of it.
 
 ## Figures: what is solid and what is not
 
-All checked 2026-12-22; URLs are in `src/config/`.
+All checked 2026-12-22; URLs are in `app/config/`.
 
 - **From official sources:** transfer duty, attorney fee guideline (LSSA, from 1 July 2026), tax tables, donations tax, official interest rate 8.25%.
 - **Prime, 10.75%:** from the spec; the reference calculator uses it too.
@@ -81,4 +85,4 @@ All checked 2026-12-22; URLs are in `src/config/`.
 - Maximum offer assumes the property is still worth the asking price, so a lower offer does not lower the sale price.
 - "Survives the bad case": the individual covers each month up to the monthly limit; anything above it comes from cash left after buying, which must not run out.
 
-Defaults for growth, deposit, occupancy, commission, running costs, marginal rate, distribution, trust costs, selling costs and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `src/model/fields.ts`.
+Defaults for growth, deposit, occupancy, commission, running costs, marginal rate, distribution, trust costs, selling costs and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `app/model/fields.ts`.
