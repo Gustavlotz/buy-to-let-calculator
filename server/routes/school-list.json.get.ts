@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-/** Development only: the static build has no server, so it never contains the department's data. */
+/** Answers in development. A build saves the answer as a file in the static site. */
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Content-Type', 'application/json')
   try {
