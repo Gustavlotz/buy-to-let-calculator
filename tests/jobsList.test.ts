@@ -28,7 +28,9 @@ describe('readAreas', () => {
     expect(areas.every(({ jobs }) => jobs === 0)).toBe(true)
   })
   it('leaves out rows without a hexagon', () => {
-    expect(readAreas([...rows(), { hex7: 'Unknown', display: 5 }, null])).toHaveLength(127)
+    expect(
+      readAreas([...rows(), { hex7: 'Unknown Sub-Municipal Location', display: 5 }, null]),
+    ).toHaveLength(127)
   })
   it('rejects counts that it cannot read', () => {
     expect(() => readAreas(rows('many'))).toThrow('not a number')

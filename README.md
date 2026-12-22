@@ -91,7 +91,7 @@ Jobs shows how many formal jobs there are within 10 km of a property.
 - The counts come from the [Spatial Tax Panel](https://spatialtaxdata.org.za) of the National Treasury and the HSRC, which is based on SARS payroll records. The list updates itself in the same way as the school list, and is saved as `.data/jobs.json` and `jobs-list.json`.
 - The app uses the year before the latest one, because the latest still misses employers who file late.
 - Only Cape Town, Johannesburg, Tshwane, Ekurhuleni, eThekwini, Nelson Mandela Bay and Buffalo City have figures for small areas. Anywhere else, the app says that there are no figures.
-- Informal work is not counted, and neither are jobs across a metro's border. Jobs are spread over postal code areas, so the figures are estimates.
+- The count is likely too low. It leaves out informal work, jobs across a metro's border and jobs that the source could not place in an area (7% to 17% extra, depending on the metro). Jobs are spread over postal code areas, so the figures are estimates.
 - The address behind it is the one the source's public map uses. It is not documented, so it may change.
 - The source asks to be acknowledged, so keep the credit in the app.
 

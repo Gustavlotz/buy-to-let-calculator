@@ -35,6 +35,15 @@ describe('JobsModule', () => {
     expect(wrapper.get('.finding').text()).toMatch(/326\u00a0600 formal jobs within\s+10 km/)
     expect(wrapper.get('.warning').text()).toMatch(/2024 tax year.*Spatial Tax Panel/s)
   })
+  it.each([
+    [0, 'Fewer than 100'],
+    [99, 'Fewer than 100'],
+    [100, 'About 100'],
+  ])('describes %i jobs as "%s"', async (jobs, text) => {
+    vi.mocked(findJobs).mockResolvedValue({ year: 2024, jobs })
+    const wrapper = await mountModule()
+    expect(wrapper.get('.finding').text()).toContain(`${text} formal jobs`)
+  })
   it('says when there are no figures', async () => {
     vi.mocked(findJobs).mockResolvedValue({ year: 2024, jobs: null })
     const wrapper = await mountModule()

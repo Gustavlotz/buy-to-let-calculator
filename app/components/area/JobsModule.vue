@@ -9,6 +9,9 @@ import { findJobs, JOBS_RADIUS_KM, type NearbyJobs } from '../../location/jobs'
 const props = defineProps<{ place: Place | null }>()
 const notes = defineModel<string>('notes', { required: true })
 
+const describeCount = (jobs: number): string =>
+  jobs < 100 ? 'Fewer than 100' : `About ${formatCount(jobs)}`
+
 const search = (place: Place): Promise<{ nearby?: NearbyJobs; problem?: string }> =>
   findJobs(place).then(
     (nearby) => ({ nearby }),
@@ -28,7 +31,7 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Counting jobs
     </div>
     <template v-if="result?.nearby">
       <p v-if="result.nearby.jobs !== null" class="finding">
-        About {{ formatCount(result.nearby.jobs) }} formal jobs within {{ JOBS_RADIUS_KM }} km.
+        {{ describeCount(result.nearby.jobs) }} formal jobs within {{ JOBS_RADIUS_KM }} km.
       </p>
       <p v-else class="finding">There are no job figures for this location.</p>
       <p class="warning">
@@ -36,9 +39,9 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Counting jobs
         <a href="https://spatialtaxdata.org.za" target="_blank" rel="noopener noreferrer"
           >Spatial Tax Panel<span class="sr-only"> in a new tab</span></a
         >
-        of the National Treasury and the HSRC. They cover seven metros and are estimates. Informal
-        work is not counted, and neither are jobs across the metro's border, so the count is too low
-        near the edge.
+        of the National Treasury and the HSRC. They cover seven metros and are estimates. The count
+        leaves out informal work, jobs whose location is not known and jobs across the metro's
+        border, so it is likely too low.
       </p>
     </template>
     <AreaNote
