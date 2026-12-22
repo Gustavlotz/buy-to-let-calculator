@@ -5,9 +5,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 const GIT = '/usr/bin/git'
 const STRYKER_BIN = 'node_modules/@stryker-mutator/core/bin/stryker.js'
 const git = (...args) => execFileSync(GIT, args, { encoding: 'utf8' }).trim()
-// Delete this line with PRE_HOOKS_COMMIT in .githooks/lib/git-standards.sh, once PR #1 is merged.
-const preHooksBase = git('branch', '--show-current') === 'chore/local-checks' && '7736894'
-const base = process.env.MUTATION_BASE ?? (preHooksBase || 'origin/main')
+const base = process.env.MUTATION_BASE ?? 'origin/main'
 
 const requested = process.argv.slice(2)
 const candidates =
@@ -16,8 +14,9 @@ const candidates =
     : git('diff', '--name-only', '--diff-filter=ACMR', git('merge-base', base, 'HEAD')).split('\n')
 const files = candidates.filter(
   (file) =>
-    /^app\/(calc|config|location|model)\/.*\.ts$|^app\/format\.ts$/.test(file) &&
-    !/\.(test|d)\.ts$|\/(testData|types|\w+Types)\.ts$/.test(file),
+    /^app\/(calc|config|location|model)\/.*\.ts$|^app\/format\.ts$|^(modules|scripts|server)\/.*\.ts$/.test(
+      file,
+    ) && !/\.(test|d)\.ts$|\/(testData|types|\w+Types)\.ts$|^scripts\/update-/.test(file),
 )
 
 if (files.length === 0) {

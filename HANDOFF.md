@@ -9,7 +9,6 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 - Year 1 cash flow and upfront cash match the reference calculator to within R1 on ten deals (`app/calc/reference.test.ts`). The difference is rounding: the site adds up rounded rows.
 - Checks run in git hooks, with no CI (see "Checks" in the README). They follow Travelstart's white-label, without Jira, Sonar, reviewer and deploy steps.
 - `app/model/store.ts` has tests for saving, scores and overrides only. Import, export and unreadable saved data were checked in Chrome only.
-- After PR #1 is merged, delete the exceptions for `chore/local-checks`: `PRE_HOOKS_BRANCH` and `PRE_HOOKS_COMMIT` in `.githooks/lib/git-standards.sh`, and `preHooksBase` in `tests/mutation/run-changed.mjs`.
 
 ### How it got here
 

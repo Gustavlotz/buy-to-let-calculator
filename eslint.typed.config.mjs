@@ -61,12 +61,22 @@ export default configs.clone().append(
   ...projectConfigs,
   {
     name: 'project/type-checked',
-    files: ['app/**/*.ts', 'scripts/**/*.ts', 'nuxt.config.ts'],
+    files: [
+      'app/**/*.ts',
+      'modules/**/*.ts',
+      'scripts/**/*.ts',
+      'server/**/*.ts',
+      'nuxt.config.ts',
+    ],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
         projectService: false,
-        project: ['./.nuxt/tsconfig.app.json', './.nuxt/tsconfig.node.json'],
+        project: [
+          './.nuxt/tsconfig.app.json',
+          './.nuxt/tsconfig.node.json',
+          './.nuxt/tsconfig.server.json',
+        ],
         extraFileExtensions: ['.vue'],
         tsconfigRootDir: import.meta.dirname,
       },
