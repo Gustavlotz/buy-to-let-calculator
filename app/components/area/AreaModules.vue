@@ -45,7 +45,13 @@ defineProps<{
       :notes="property.jobNotes"
       @update:notes="updateProperty(property, { jobNotes: $event })"
     />
-    <SafetyModule :place="place" />
+    <SafetyModule
+      :place="place"
+      :notes="property.safetyNotes"
+      :station="property.policeStation"
+      @update:notes="updateProperty(property, { safetyNotes: $event })"
+      @update:station="updateProperty(property, { policeStation: $event })"
+    />
     <WaterModule :place="place" />
     <MunicipalServicesModule :place="place" />
   </section>

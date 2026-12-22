@@ -44,7 +44,7 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts` and `server/`: keep the school, transport, jobs and crime lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Schools, Transport and Jobs work; the others are placeholders for now.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. Water and municipal services are placeholders for now. `docs/later-features.md` lists what may follow.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -58,7 +58,7 @@ Development stays on port 5173 because localStorage belongs to one address: on a
    NUXT_PUBLIC_GOOGLE_PLACES_KEY=your-key
    ```
 
-Opening a property that has a location also looks up nearby universities. That makes one billed Nearby Search call for each location, and again after the page is reloaded.
+Opening a property that has a location also looks up nearby universities and police stations. That makes two billed Nearby Search calls for each location, and again after the page is reloaded.
 
 Travel times go to at most five places that the owner names. Google bills each place twice for every location: a drive in traffic (Compute Routes Pro) and public transport (which appears to be Compute Routes Essentials). The answers are kept until the page is reloaded. Searching for a place to add is billed too, for each suggestion request.
 
@@ -97,14 +97,16 @@ Jobs shows how many formal jobs there are within 10 km of a property.
 
 ## Crime figures
 
-The crime reported to each police station, and a map of the police areas, for the Safety section.
+Safety shows how the crime reported to a police station changed over 5 and 10 years, and the cases for every 1 000 residents. The app suggests the station whose area has the address in it, and the owner picks one.
 
 - The figures are from the police (SAPS). [za-stats](https://github.com/gab-wyk/za-stats) reads them from the police's workbooks and checks for new ones weekly. The list updates itself in the same way as the school list, and is saved as `.data/crime.json` and `crime-list.json`.
-- The police areas and their 2022 residents are from Statistics South Africa, cleaned by [Adrian Frith](https://github.com/afrith/crime-stats). They are saved as `.data/police-areas.json`. Outlines are simplified.
-- A new station takes over part of its neighbours' areas, so their figures can fall for that reason alone.
+- The police areas and their 2022 residents are from Statistics South Africa, cleaned by [Adrian Frith](https://github.com/afrith/crime-stats). They are saved as `.data/police-areas.json`. Outlines are simplified, so the suggestion can be wrong near a border.
+- A new station takes over part of its neighbours' areas, so their figures can fall for that reason alone. The app names new stations within 10 km.
 - Until the police publish a yearly figure, the script adds up twelve months. For 2021/22 to 2024/25 the two differed by at most 3% for the whole country.
 - On 2026-12-22 the monthly figures were compared with Adrian Frith's own copy: 236 513 of 236 520 were the same. The rest are from Port St Johns, where he adds in a new station.
 - za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. Neither the police nor Statistics South Africa states terms of use. Keep the credits in the app.
+- Neighbourhood watch areas come live from the [Western Cape Government's map](https://gis.westerncape.gov.za/server3/rest/services/DOCS/DOCS_NHW_BoundaryCapture_ProdSystem/MapServer), so the browser sends it the property's coordinates. No other province has such a map. No terms of use were found, and nothing from it is saved.
+- Google Places only finds the police stations. It has no crime figures.
 
 ## Updating the rates
 

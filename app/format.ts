@@ -21,6 +21,9 @@ export function formatRand(value: number): string {
 /** "326 600", rounded to hundreds because the counts are estimates. */
 export const formatCount = (value: number): string => group(Math.round(value / 100) * 100, 0)
 
+/** "11,7". */
+export const formatRate = (value: number): string => group(value, 1)
+
 /** Whether formatted text reads as negative, so a rounded zero does not. */
 export const isNegative = (text: string): boolean => text.startsWith(MINUS)
 

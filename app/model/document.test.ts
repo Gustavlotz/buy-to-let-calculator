@@ -15,6 +15,8 @@ describe('saved document', () => {
       schoolNotes: 'In the feeder zone',
       transportNotes: 'Taxis until 20:00',
       jobNotes: 'Near the business park',
+      safetyNotes: 'Active neighbourhood watch',
+      policeStation: 'Claremont',
       price: 950_000,
       rent: 9_500,
     }
@@ -49,11 +51,20 @@ describe('saved document', () => {
       schoolNotes: _s,
       transportNotes: _t,
       jobNotes: _j,
+      safetyNotes: _n,
+      policeStation: _p,
       ...old
     } = emptyProperty()
     const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
     expect(properties).toMatchObject([
-      { placeId: '', schoolNotes: '', transportNotes: '', jobNotes: '' },
+      {
+        placeId: '',
+        schoolNotes: '',
+        transportNotes: '',
+        jobNotes: '',
+        safetyNotes: '',
+        policeStation: '',
+      },
     ])
   })
   it('loads files saved before there were destinations', () => {
