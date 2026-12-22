@@ -24,7 +24,7 @@ defineProps<{
         {{
           place
             ? 'What is around the location chosen above.'
-            : 'Choose a location above first. These will use it.'
+            : 'Choose a location above to see what is around it. Notes can be kept without one.'
         }}
       </p>
     </div>
