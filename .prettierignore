@@ -6,7 +6,6 @@ coverage
 reports
 node_modules
 package-lock.json
-app/config/property24.json
 
 # Keep manual formatting
 *.md

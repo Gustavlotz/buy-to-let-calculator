@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { TARIFFS } from '../config/tariffs'
+import { officialTariffs as official } from '../config/officialTariffs'
 import { monthlyRepayment } from './bond'
 import { attorneyFee, flatFee, transferDuty } from './fees'
-
-const { official, property24 } = TARIFFS
 
 describe('transfer duty', () => {
   it.each([
@@ -15,9 +13,8 @@ describe('transfer duty', () => {
     [2_329_300, 53_544],
     [2_994_800, 106_784],
     [13_310_000, 1_241_456],
-  ])('on R%i is R%i in both tariff tables', (price, duty) => {
+  ])('on R%i is R%i', (price, duty) => {
     expect(transferDuty(official, price)).toBeCloseTo(duty, 0)
-    expect(transferDuty(property24, price)).toBeCloseTo(duty, 0)
   })
 })
 
@@ -36,7 +33,6 @@ describe('attorney and Deeds Office fees', () => {
   it('uses the right Deeds Office band', () => {
     expect(flatFee(official.deedsTransfer, 1_000_000)).toBe(1_546)
     expect(flatFee(official.deedsTransfer, 1_000_001)).toBe(1_738)
-    expect(flatFee(property24.deedsTransfer, 1_000_000)).toBe(1_464)
   })
 })
 

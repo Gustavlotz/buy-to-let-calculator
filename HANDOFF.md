@@ -14,7 +14,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 1. A Vue copy of the calculator at https://riskestate.com/buy-to-let-calculator was finished. Its amounts matched the live site on ten deals.
 2. The owner then sent a larger build spec (condensed below). That first version's `src/lib/`, components and `App.vue` were deleted to restructure for it.
-3. The owner asked to use Property24's `BondCalcMatrices` endpoint for up-to-date figures.
+3. The owner asked to use Property24's `BondCalcMatrices` endpoint for up-to-date figures. It was removed on 2026-12-23 (see "Decisions from the owner").
 
 ## What exists
 
@@ -22,7 +22,6 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 |---|---|
 | `app/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax and sale), `cashBook.ts` (trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
 | `app/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
-| `app/config/property24.json` | Saved Property24 response, refreshed by `npm run update-rates` |
 | `app/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
 | `app/model/document.ts` | The saved document, plus checks for loaded and imported files |
 | `app/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
@@ -99,6 +98,7 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
 - Scraping is fine, unless the site does not allow it (2026-12-23). Before adding a source, read its terms and `robots.txt`, and note in the README what they say and the date.
+- Use only the official tariffs (2026-12-23). The Property24 fee tables and `npm run update-rates` were removed, because Property24's terms forbid automatic copying. Files saved with that option still open and use the official tariffs.
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
 - The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).
 - Publish all the area data, including transport, in the built site without asking the sources for permission (2026-12-22).
@@ -128,9 +128,6 @@ All checked 2026-12-22; URLs are in `app/config/`.
 - **Prime, 10.75%:** from the spec; the reference calculator uses it too.
 - **Deeds Office fees:** from a secondary website, not the gazette.
 - **Attorney sundries, R2 200 each:** inferred from the reference calculator's totals. Not published anywhere I found.
-- **Property24:** transfer duty matches SARS. Its attorney and Deeds Office fees are lower than the 2026 tariffs (at R2 million: R2 390 and R92 lower) and look like last year's, which is an inference. It has no prime rate or tax tables. So official tariffs are the default and Property24 is a per-setting choice (`tariffSource`).
-- **Why a script:** Property24 sent no CORS header, so browser code cannot read it. `npm run update-rates` fetches it, saves it and prints the differences.
-- **Undecided:** Property24's terms forbid automatic devices that copy any part of the site and showing its content without permission (read on 2026-12-23). `npm run update-rates` and the saved tables were added before that was checked. The owner has to decide whether to ask for permission or drop them.
 
 ## Modelling choices to show the tax specialist
 

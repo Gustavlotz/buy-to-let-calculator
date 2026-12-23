@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import RingFenceWarning from '../components/RingFenceWarning.vue'
 import SettingField from '../components/SettingField.vue'
-import { TARIFF_SOURCES } from '../config/tariffs'
+import { officialTariffSources } from '../config/officialTariffs'
 import { TAX_SOURCES } from '../config/tax'
 import { SETTING_GROUPS, type Setting } from '../model/fields'
 import { confirmSetting, doc, setAssumption, unconfirmedSettings } from '../model/store'
@@ -17,7 +17,7 @@ const groups = computed(() =>
 function accept(settings: Setting[]): void {
   for (const { key } of settings) confirmSetting(key)
 }
-const sources = [...TARIFF_SOURCES, ...TAX_SOURCES]
+const sources = [...officialTariffSources, ...TAX_SOURCES]
 </script>
 
 <template>

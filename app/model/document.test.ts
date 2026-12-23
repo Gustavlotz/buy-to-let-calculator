@@ -95,6 +95,19 @@ describe('saved document', () => {
       },
     ])
   })
+  it('loads files saved when the fees could come from Property24', () => {
+    const old = { tariffSource: 'property24' }
+    const doc = {
+      ...emptyDocument(),
+      assumptions: { ...DEFAULT_ASSUMPTIONS, ...old },
+      confirmed: ['tariffSource'],
+      properties: [{ ...emptyProperty(), overrides: { ...old, depositPct: 20 } }],
+    }
+    const { assumptions, confirmed, properties } = roundTrip(doc)
+    expect(assumptions).toEqual(DEFAULT_ASSUMPTIONS)
+    expect(confirmed).toEqual([])
+    expect(properties[0]?.overrides).toEqual({ depositPct: 20 })
+  })
   it('loads files saved before there were destinations', () => {
     expect(roundTrip({ ...emptyDocument(), destinations: undefined }).destinations).toEqual([])
   })

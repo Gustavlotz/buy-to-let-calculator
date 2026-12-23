@@ -9,7 +9,6 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "test": "vitest run",
-    "update-rates": "node scripts/update-rates.ts",
     "test:coverage": "vitest run --coverage",
     "test:mutation": "node tests/mutation/run-changed.mjs",
     "test:e2e": "npm run generate && playwright test",

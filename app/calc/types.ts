@@ -1,5 +1,3 @@
-import type { TariffSource } from '../config/tariffs'
-
 /** What is being bought. Money is rand; levies, rates and rent are per month. */
 export interface Deal {
   price: number
@@ -16,7 +14,6 @@ export interface Assumptions {
   depositPct: number
   bondRatePct: number
   termYears: number
-  tariffSource: TariffSource
 
   occupancyPct: number
   commissionPct: number

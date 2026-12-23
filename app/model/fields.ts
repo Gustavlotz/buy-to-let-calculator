@@ -55,15 +55,6 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
         key: 'termYears',
         label: 'Bond term',
       },
-      {
-        kind: 'choice',
-        key: 'tariffSource',
-        label: 'Legal and Deeds Office fees',
-        options: [
-          { value: 'official', label: 'Official 2026 tariffs' },
-          { value: 'property24', label: 'Property24 tables' },
-        ],
-      },
     ],
   },
   {
@@ -256,7 +247,6 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   depositPct: 10,
   bondRatePct: PRIME_RATE,
   termYears: 20,
-  tariffSource: 'official',
   occupancyPct: 92,
   commissionPct: 10,
   placementFee: 0,
