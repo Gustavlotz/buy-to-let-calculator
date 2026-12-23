@@ -31,7 +31,9 @@ const flats: Development = {
   detail: 'NEW FLATS',
   homes: 1200,
   flats: 1200,
+  stage: 'approved',
   date: '2026-06-09',
+  expected: { from: '2027-02-09', to: '2028-06-09' },
 }
 const developments: Developments = {
   area: 'MOWBRAY and 2 suburbs within 1 km',
@@ -39,7 +41,7 @@ const developments: Developments = {
   building: [],
   updatedOn: '2026-09-01',
   caveat: 'Some may be finished.',
-  source: { name: 'The City', url: 'https://city.test' },
+  sources: [{ name: 'The City', url: 'https://city.test' }],
 }
 const agents = {
   title: 'Letting agents',
@@ -213,7 +215,9 @@ describe('SupplyModule', () => {
   it('lists the developments', async () => {
     const text = (await mountModule()).text().replaceAll(/\s+/g, ' ')
     expect(text).toContain('1 200 homes on 1 site, at least 1 200 of them in blocks of flats.')
-    expect(text).toContain('ERF 1 MOWBRAY, 1 200 homes, NEW FLATS, approved 09 Jun 2026')
+    expect(text).toContain(
+      'ERF 1 MOWBRAY, 1 200 homes, NEW FLATS, approved 09 Jun 2026, estimated completion Feb 2027 to Jun 2028',
+    )
     expect(text).toContain('None found.')
     expect(text).toContain('The data last changed on 01 Sept 2026.')
   })
@@ -222,25 +226,38 @@ describe('SupplyModule', () => {
     vi.mocked(findDevelopments).mockResolvedValue({ ...developments, planned })
     expect((await mountModule()).text().replaceAll(/\s+/g, ' ')).toContain('1 home on 1 site.')
   })
-  it('shows at most five, and copes with missing figures', async () => {
+  it('shows five and folds away the rest, and copes with missing figures', async () => {
     const planned = [1, 2, 3, 4, 5, 6].map((id) => ({
       ...flats,
       id: String(id),
       homes: null,
       date: null,
+      expected: null,
     }))
     vi.mocked(findDevelopments).mockResolvedValue({ ...developments, planned, building: null })
     const wrapper = await mountModule()
     const items = wrapper.findAll('li').filter((item) => item.text().startsWith('ERF'))
     expect(items.map((item) => item.text())).toEqual(
-      Array.from({ length: 5 }, () => 'ERF 1 MOWBRAY, NEW FLATS'),
+      Array.from({ length: 6 }, () => 'ERF 1 MOWBRAY, NEW FLATS, approved'),
     )
+    expect(wrapper.get('details summary').text()).toBe('Show 1 more')
+    expect(wrapper.findAll('details li')).toHaveLength(1)
     expect(wrapper.text()).toContain('6 sites.')
     expect(wrapper.text()).toContain('does not publish what is being built')
   })
+  it('says when the estimated completion is near or past', async () => {
+    const planned = [
+      { ...flats, id: 'near', expected: { from: '2026-11-01', to: '2027-11-01' } },
+      { ...flats, id: 'past', expected: { from: '2025-01-01', to: '2026-01-01' } },
+    ]
+    vi.mocked(findDevelopments).mockResolvedValue({ ...developments, planned })
+    const text = plainText(await mountModule())
+    expect(text).toContain('estimated completion by Nov 2027')
+    expect(text).toContain('past the usual time to finish')
+  })
   it('says when there is no data', async () => {
     vi.mocked(findDevelopments).mockResolvedValue(null)
-    expect((await mountModule()).text()).toContain('There is no public data on new developments')
+    expect((await mountModule()).text()).toContain('The app has no public data on new developments')
   })
   it('explains a failure and tries again', async () => {
     vi.mocked(findDevelopments).mockRejectedValueOnce(new Error('Not available'))

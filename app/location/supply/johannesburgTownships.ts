@@ -37,12 +37,14 @@ export const findJohannesburgTownships: DevelopmentSource = async (place, signal
       detail: `zoned ${township.TOWNSHIP_TYPE.toLowerCase()}`,
       homes: null,
       flats: 0,
+      stage: 'proposed township',
       date: null,
+      expected: null,
     })),
     building: null,
     updatedOn: null,
     caveat:
       'These are areas proposed for development. The City gives no dates and no number of homes, and "special" zoning may have no homes at all. Building plans on existing stands are not included.',
-    source: { name: 'City of Johannesburg proposed townships', url: TOWNSHIPS },
+    sources: [{ name: 'City of Johannesburg proposed townships', url: TOWNSHIPS }],
   }
 }

@@ -9,8 +9,12 @@ export interface Development {
   homes: number | null
   /** How many of the homes are in blocks of flats. */
   flats: number
-  /** When it was approved, or started if it is being built. Null when the source has no dates. */
+  /** How far it is, such as "approved". Is followed by the date if there is one. */
+  stage: string
+  /** Null when the source has no dates. */
   date: string | null
+  /** An estimate of when it is finished. Null when there is nothing to base it on. */
+  expected: { from: string; to: string } | null
 }
 
 export interface Developments {
@@ -22,7 +26,7 @@ export interface Developments {
   /** When the source last changed, if it says. */
   updatedOn: string | null
   caveat: string
-  source: { name: string; url: string }
+  sources: { name: string; url: string }[]
 }
 
 /** One city's data. To add a city, write one of these and list it in `developments.ts`. */

@@ -141,6 +141,21 @@ describe('findDevelopments', () => {
         { name: "only wrong, D'URBAN", homes: null, flats: 0 },
       ])
     })
+    it('estimates the completion of two or more homes', async () => {
+      answer(
+        plan({ Case_Title: 'planned' }),
+        plan({ Case_Title: 'building', Commencement_Date: '05/29/2026' }),
+        plan({ Case_Title: 'one house', Number_of_Units: 1 }),
+      )
+      const found = await findDevelopments(place)
+      expect(found?.planned).toMatchObject([
+        { stage: 'approved', expected: { from: '2027-02-09', to: '2028-06-09' } },
+        { stage: 'approved', expected: null },
+      ])
+      expect(found?.building).toMatchObject([
+        { stage: 'started', expected: { from: '2026-11-29', to: '2027-11-29' } },
+      ])
+    })
     it('leaves out subsidised housing', async () => {
       answer(plan({ RDP___LCH_Indicator: 'Yes' }), plan({ RDP___LCH_Indicator: 'No' }))
       expect((await findDevelopments(place))?.planned).toMatchObject([{ homes: 12 }])

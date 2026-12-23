@@ -61,6 +61,14 @@ export function formatMinutes(minutes: number): string {
 export const formatDay = (day: string): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-ZA', { timeZone: 'UTC', dateStyle: 'medium' })
 
+/** "2026-12-23" becomes "Dec 2026". */
+export const formatMonth = (day: string): string =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-ZA', {
+    timeZone: 'UTC',
+    month: 'short',
+    year: 'numeric',
+  })
+
 /** Plain number for a text field: 10.75 becomes "10,75". */
 export function formatInput(value: number | null): string {
   if (value === null) return ''
