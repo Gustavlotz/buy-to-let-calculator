@@ -103,7 +103,7 @@ Safety shows how the crime reported to a police station changed over 5 and 10 ye
 - A new station takes over part of its neighbours' areas, so their figures can fall for that reason alone. The app names new stations within 10 km.
 - Until the police publish a yearly figure, the script adds up twelve months. For 2021/22 to 2024/25 the two differed by at most 3% for the whole country.
 - On 2026-12-22 the monthly figures were compared with Adrian Frith's own copy: 236 513 of 236 520 were the same. The rest are from Port St Johns, where he adds in a new station.
-- za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. Neither the police nor Statistics South Africa states terms of use. Keep the credits in the app.
+- za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. The police [say](https://www.saps.gov.za/copyright.php) that "All material on this site is subject to copyright", and no permission to reuse the figures was found (checked on 2026-12-23). The terms of Statistics South Africa could not be read. Keep the credits in the app.
 - Neighbourhood watch areas come live from the [Western Cape Government's map](https://gis.westerncape.gov.za/server3/rest/services/DOCS/DOCS_NHW_BoundaryCapture_ProdSystem/MapServer), so the browser sends it the property's coordinates. No other province has such a map. No terms of use were found, and nothing from it is saved.
 - Google Places only finds the police stations. It has no crime figures.
 
