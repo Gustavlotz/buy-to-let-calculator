@@ -4,6 +4,7 @@ import type { Place } from '../../../location/shared'
 import { findDevelopments, type Developments } from '../../../location/supply'
 import AreaModule from '../AreaModule.vue'
 import { useAreaSearch } from '../areaSearch'
+import BuildingSites from './BuildingSites.vue'
 import DevelopmentList from './DevelopmentList.vue'
 
 /** Two parts of the supply module, which share one search. */
@@ -63,9 +64,10 @@ const { result, status, load } = useAreaSearch(
         The city does not publish what is being built. Look around the area for building sites.
       </p>
     </template>
+    <BuildingSites :place="place" />
   </AreaModule>
   <p v-if="result?.developments" class="warning">
-    {{ result.developments.caveat }}
+    About the city's data on new homes: {{ result.developments.caveat }}
     <template v-if="result.developments.updatedOn">
       The data last changed on {{ formatDay(result.developments.updatedOn) }}.
     </template>
