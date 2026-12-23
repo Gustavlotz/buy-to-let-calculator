@@ -42,6 +42,12 @@ describe('findJobs', () => {
     expect(await find()).toEqual({ year: 2024, jobs: null })
     expect((await find(area(200_000, 2.9))).jobs).toBe(200_000)
   })
+  it('rejects an old list without metros', async () => {
+    fetchList.mockResolvedValue(Response.json({ year: 2024, areas: [area(10)] }))
+    vi.resetModules()
+    const { findJobs } = await import('./jobs')
+    await expect(findJobs(place)).rejects.toThrow('list of jobs is not available')
+  })
   it('counts jobs across metros, with the unplaced share of the nearest one', async () => {
     expect(await findIn(metro(0.2, area(10, 5)), metro(0.1, area(20, 2)))).toEqual({
       year: 2024,

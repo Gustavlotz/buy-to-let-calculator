@@ -29,7 +29,12 @@ export const JOBS_RADIUS_KM = 10
 /** Neighbouring areas are 2 to 3 km apart, so a place further from all of them is not covered. */
 const COVERED_KM = 3
 
-const loadList = createListLoader<JobsList>('/jobs-list.json', 'list of jobs')
+const loadList = createListLoader<JobsList>(
+  '/jobs-list.json',
+  'list of jobs',
+  // A list from an older version has one flat list of areas.
+  (list) => 'metros' in list,
+)
 
 export async function findJobs(place: Coordinates): Promise<NearbyJobs> {
   const { year, metros } = await loadList()
