@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReviewSummary from '../components/ReviewSummary.vue'
 import VerdictBadge from '../components/VerdictBadge.vue'
 import { formatRand, isNegative } from '../format'
 import { METRICS } from '../model/metrics'
@@ -22,7 +23,7 @@ const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
       costs.
     </p>
     <ul v-else>
-      <li v-for="{ property, analysis } in results" :key="property.id" class="card">
+      <li v-for="{ property, analysis, review } in results" :key="property.id" class="card">
         <div class="head">
           <div>
             <h2>
@@ -44,6 +45,7 @@ const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
           <VerdictBadge v-if="analysis" :verdict="analysis.verdict" />
           <span v-else class="badge">Needs price and rent</span>
         </div>
+        <ReviewSummary :review="review" />
         <dl v-if="analysis">
           <div v-for="metric in metrics" :key="metric.label">
             <dt class="muted">{{ metric.label }}</dt>

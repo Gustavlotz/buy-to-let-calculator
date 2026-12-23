@@ -57,6 +57,12 @@ export function formatMinutes(minutes: number): string {
   return rest === 0 ? `${hours}${NBSP}h` : `${hours}${NBSP}h ${rest}${NBSP}min`
 }
 
+/** Today where the user is, such as "2026-12-23". */
+export function localToday(): string {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+}
+
 /** "2026-12-23" becomes "23 Dec 2026". */
 export const formatDay = (day: string): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-ZA', { timeZone: 'UTC', dateStyle: 'medium' })

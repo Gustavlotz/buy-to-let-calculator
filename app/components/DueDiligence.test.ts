@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { localToday } from '../format'
+import { addProperty, doc, updateCheck } from '../model/store'
+import DueDiligence from './DueDiligence.vue'
+
+const current = () => doc.value.properties[0]!
+const mountChecklist = () => mount(DueDiligence, { props: { property: current() } })
+
+describe('due diligence checklist', () => {
+  beforeEach(() => {
+    doc.value.properties = []
+    addProperty()
+  })
+
+  it('saves every part of a check', async () => {
+    const wrapper = mountChecklist()
+    await wrapper.get('#check-inspection').setValue('concern')
+    expect(current().checklist.inspection.checkedOn).toBe(localToday())
+
+    await wrapper.get('#check-inspection-note').setValue('Damp in the bathroom')
+    await wrapper.get('#check-inspection-source').setValue('Home inspector')
+    await wrapper.get('#check-inspection-date').setValue('2026-12-20')
+    const item = wrapper.findAll('.item').find((row) => row.find('#check-inspection').exists())
+    await item?.get('input[inputmode="decimal"]').setValue('3 500')
+    expect(current().checklist.inspection).toEqual({
+      status: 'concern',
+      note: 'Damp in the bathroom',
+      source: 'Home inspector',
+      checkedOn: '2026-12-20',
+      cost: 3_500,
+    })
+    expect(wrapper.text()).toContain('21 not checked, 1 concern')
+  })
+  it('clears the date but keeps the note when a check is reopened', async () => {
+    updateCheck(current(), 'safety', { status: 'ok', note: 'Quiet', checkedOn: '2026-12-20' })
+    await mountChecklist().get('#check-safety').setValue('unchecked')
+    expect(current().checklist.safety).toMatchObject({ note: 'Quiet', checkedOn: '' })
+  })
+  it('asks for a note when a check does not apply', async () => {
+    const wrapper = mountChecklist()
+    await wrapper.get('#check-agmMinutes').setValue('notApplicable')
+    expect(wrapper.get('#check-agmMinutes-problem').text()).toContain('Say why')
+    expect(wrapper.text()).toContain('22 not checked')
+
+    await wrapper.get('#check-agmMinutes-note').setValue('Freehold house')
+    expect(wrapper.get('#check-agmMinutes-problem').text()).toBe('')
+    expect(wrapper.text()).toContain('21 not checked')
+  })
+  it('shows the verdict', async () => {
+    const wrapper = mountChecklist()
+    expect(wrapper.get('.badge').text()).toContain('Incomplete')
+    await wrapper.get('#check-titleDeed').setValue('dealBreaker')
+    expect(wrapper.get('.badge').text()).toContain('Fails')
+  })
+})

@@ -24,6 +24,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
 | `app/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
 | `app/model/document.ts` | The saved document, plus checks for loaded and imported files |
+| `app/model/checklist.ts` | The due diligence checks, their statuses and the overall verdict |
 | `app/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
 | `app/model/metrics.ts` | Result labels and text, rule descriptions, verdict labels |
 | `app/format.ts` | Rand, percentage and number input formatting |

@@ -1,6 +1,14 @@
 import type { RuleLimits } from '../calc/rules'
 import type { Assumptions, Deal, Scenario } from '../calc/types'
 import {
+  CHECK_COST_LIMITS,
+  CHECK_KEYS,
+  CHECK_STATUSES,
+  emptyChecklist,
+  type Checklist,
+  type CheckStatus,
+} from './checklist'
+import {
   DEFAULT_ASSUMPTIONS,
   PROPERTY_LIMITS,
   RULE_LIMITS,
@@ -58,6 +66,7 @@ export interface Property {
   isNewBuild: boolean
   overrides: Partial<Assumptions>
   scores: Record<ScoreKey, { score: number | null; note: string }>
+  checklist: Checklist
 }
 
 export interface Rules {
@@ -120,6 +129,7 @@ export function emptyProperty(): Property {
     scores: Object.fromEntries(
       SCORES.map(({ key }) => [key, { score: null, note: '' }]),
     ) as Property['scores'],
+    checklist: emptyChecklist(),
   }
 }
 
@@ -244,6 +254,31 @@ function readSupplyChecks(value: unknown, path: string): Property['supplyChecks'
   return { toLet: read('toLet'), daysToLet: read('daysToLet'), forSale: read('forSale') }
 }
 
+function readStatus(source: Json, path: string): CheckStatus {
+  const value = source.status ?? 'unchecked'
+  const status = (Object.keys(CHECK_STATUSES) as CheckStatus[]).find((key) => key === value)
+  if (!status) throw new Error(`"${path}.status" is not valid`)
+  return status
+}
+
+/** Checks that the file does not have start as not checked. */
+function readChecklist(value: unknown, path: string): Checklist {
+  const source = asObject(value ?? {}, path)
+  const checklist = emptyChecklist()
+  for (const key of CHECK_KEYS) {
+    const checkPath = `${path}.${key}`
+    const check = asObject(source[key] ?? {}, checkPath)
+    checklist[key] = {
+      status: readStatus(check, checkPath),
+      note: readText(check, 'note'),
+      source: readText(check, 'source'),
+      checkedOn: readDay(check, 'checkedOn'),
+      cost: readNumber<null>(check, 'cost', CHECK_COST_LIMITS, null, checkPath),
+    }
+  }
+  return checklist
+}
+
 function readProperty(value: unknown, path: string): Property {
   const source = asObject(value, path)
   const property = emptyProperty()
@@ -286,6 +321,7 @@ function readProperty(value: unknown, path: string): Property {
     municipalNotes: readText(source, 'municipalNotes'),
     supplyNotes: readText(source, 'supplyNotes'),
     supplyChecks: readSupplyChecks(source.supplyChecks, `${path}.supplyChecks`),
+    checklist: readChecklist(source.checklist, `${path}.checklist`),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
     overrides: readSettings(
       asObject(source.overrides ?? {}, `${path}.overrides`),

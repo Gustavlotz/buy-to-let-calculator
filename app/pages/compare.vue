@@ -3,17 +3,16 @@ import { computed, ref } from 'vue'
 import type { Analysis } from '../calc/analyse'
 import VerdictBadge from '../components/VerdictBadge.vue'
 import { formatRand, isNegative } from '../format'
-import type { Property } from '../model/document'
+import { describeReview, describeUnchecked } from '../model/checklist'
 import { SCORES } from '../model/fields'
 import { METRICS, describeRule, type Metric } from '../model/metrics'
-import { results } from '../model/store'
+import { results, type PropertyResult } from '../model/store'
 
 // Keeps the ticked properties and the sort order while other pages are open.
 definePageMeta({ keepalive: true })
 
 const MAX = 5
-interface Column {
-  property: Property
+interface Column extends PropertyResult {
   analysis: Analysis
 }
 
@@ -96,6 +95,24 @@ const ruleOf = (column: Column, key: string) =>
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <th scope="row">Overall verdict</th>
+                <td v-for="{ property, review } in columns" :key="property.id">
+                  <VerdictBadge :verdict="review.verdict" :label="describeReview(review)" />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Checks not done</th>
+                <td v-for="{ property, review } in columns" :key="property.id">
+                  {{ describeUnchecked(review) }}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Concerns</th>
+                <td v-for="{ property, review } in columns" :key="property.id">
+                  {{ review.concerns }}
+                </td>
+              </tr>
               <tr>
                 <th scope="row">Asking price</th>
                 <td v-for="{ property } in columns" :key="property.id">

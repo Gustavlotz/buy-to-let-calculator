@@ -68,6 +68,12 @@ In order of how much each could mislead someone:
 - Base, best and bad case side by side, a year-by-year table and chart, and the funder's loan account.
 - A verdict: passes the rules, fails a rule, rules need limits, or no rules set.
 
+### Due diligence checklist
+
+- 22 checks for each property, 15 of them essential. Each has a status, note, source, date and optional cost. They are entered by hand and **do not affect the returns**.
+- "Not applicable" without a note counts as not checked.
+- **Overall verdict:** "Fails" with any deal-breaker or failed rule, "Incomplete" while an essential check is not done, otherwise "Passes" with the number of concerns. Rules that are off or need limits do not stop it from passing; the rules have their own verdict beside it.
+
 ### Other features
 
 - **What-if sliders** for bond rate, rent and occupancy. Nothing is saved until "Keep these" is chosen.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import { formatDay } from '../../../format'
+import { formatDay, localToday } from '../../../format'
 import type { ListingLink } from '../../../location/supply'
 import type { HandCheck } from '../../../model/document'
 import type { NumberLimits } from '../../../model/fields'
@@ -22,18 +22,13 @@ defineProps<{
 const STALE_DAYS = 30
 const DAY = 24 * 60 * 60 * 1000
 
-/** The owner's own date, not the one in UTC. */
-function today(): string {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
 const isStale = computed(
   () =>
     !check.value.checkedOn ||
-    Date.parse(today()) - Date.parse(check.value.checkedOn) > STALE_DAYS * DAY,
+    Date.parse(localToday()) - Date.parse(check.value.checkedOn) > STALE_DAYS * DAY,
 )
 function save(value: number | null): void {
-  check.value = { value, checkedOn: value === null ? '' : today() }
+  check.value = { value, checkedOn: value === null ? '' : localToday() }
 }
 const dateLine = useTemplateRef<HTMLElement>('dateLine')
 /** The button disappears, so the focus moves to the new date. */

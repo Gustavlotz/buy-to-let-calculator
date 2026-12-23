@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatCount, formatInput, formatRand, formatShortRand, parseNumber } from '../format'
+import { CHECK_KEYS, emptyChecklist } from './checklist'
 import { copyProperty, emptyDocument, emptyProperty, parseDocument, toDeal } from './document'
 import { DEFAULT_ASSUMPTIONS, SETTINGS } from './fields'
 
@@ -30,6 +31,13 @@ describe('saved document', () => {
     }
     property.overrides = { depositPct: 20, owner: 'personal' }
     property.scores.area = { score: 4, note: 'Near the station' }
+    property.checklist.inspection = {
+      status: 'concern',
+      note: 'Damp in the bathroom',
+      source: 'Home inspector',
+      checkedOn: '2026-12-20',
+      cost: 3_500,
+    }
     doc.properties.push(property)
     doc.confirmed = ['depositPct']
     doc.destinations = [{ placeId: 'ChIJ2', name: 'Work' }]
@@ -51,6 +59,14 @@ describe('saved document', () => {
     [
       'a supply count that is not whole',
       { ...emptyDocument(), properties: [{ supplyChecks: { toLet: { value: 1.5 } } }] },
+    ],
+    [
+      'an unknown check status',
+      { ...emptyDocument(), properties: [{ checklist: { safety: { status: 'maybe' } } }] },
+    ],
+    [
+      'a negative check cost',
+      { ...emptyDocument(), properties: [{ checklist: { safety: { cost: -1 } } }] },
     ],
     ['destinations that are not a list', { ...emptyDocument(), destinations: 'Work' }],
     ['an unknown choice', { ...emptyDocument(), assumptions: { owner: 'company' } }],
@@ -94,6 +110,22 @@ describe('saved document', () => {
         supplyChecks: emptyProperty().supplyChecks,
       },
     ])
+  })
+  it('starts every check as not checked in files saved before there was a checklist', () => {
+    const { checklist: _, ...old } = { ...emptyProperty(), name: 'Flat', price: 950_000 }
+    const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
+    expect(properties[0]).toMatchObject({ name: 'Flat', price: 950_000 })
+    expect(Object.values(properties[0]!.checklist).map(({ status }) => status)).toEqual(
+      CHECK_KEYS.map(() => 'unchecked'),
+    )
+  })
+  it('fills in checks that a file does not have', () => {
+    const property = { checklist: { safety: { status: 'ok' } } }
+    const { properties } = roundTrip({ ...emptyDocument(), properties: [property] })
+    expect(properties[0]?.checklist).toEqual({
+      ...emptyChecklist(),
+      safety: { status: 'ok', note: '', source: '', checkedOn: '', cost: null },
+    })
   })
   it('loads files saved when the fees could come from Property24', () => {
     const old = { tariffSource: 'property24' }

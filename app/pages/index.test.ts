@@ -2,7 +2,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { addProperty, doc, updateProperty } from '../model/store'
+import { addProperty, doc, updateCheck, updateProperty } from '../model/store'
 import PropertiesPage from './index.vue'
 
 const navigateTo = vi.fn<(to: string) => void>()
@@ -41,6 +41,13 @@ describe('properties page', () => {
     await nextTick()
     expect(wrapper.get('li p').text()).toMatch(/^Claremont, R/)
     expect(wrapper.findAll('dd')).toHaveLength(3)
+  })
+  it('shows the overall verdict and what is left to check', () => {
+    addProperty()
+    updateCheck(doc.value.properties[0]!, 'inspection', { status: 'concern' })
+    const text = mountPage().get('li').text()
+    expect(text).toContain('Incomplete')
+    expect(text).toContain('21 not checked, 1 concern')
   })
   it('edits, duplicates and deletes a property', async () => {
     const id = addProperty()

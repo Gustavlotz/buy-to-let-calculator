@@ -1,19 +1,33 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
+import { emptyChecklist } from './checklist'
 import { parseDocument } from './document'
 import {
   addDestination,
   addProperty,
   doc,
+  exportDocument,
+  importDocument,
   removeDestination,
   setOverride,
+  updateCheck,
   updateProperty,
   updateScore,
 } from './store'
 
 const STORAGE_KEY = 'rental-property-calculator'
 const saved = () => parseDocument(localStorage.getItem(STORAGE_KEY) ?? '').properties[0]!
+
+/** jsdom's files have no text(). */
+const readText = (file: Blob) =>
+  new Promise<string>((resolve) => {
+    const reader = new FileReader()
+    reader.addEventListener('load', () => {
+      resolve(reader.result as string)
+    })
+    reader.readAsText(file)
+  })
 
 describe('store', () => {
   beforeEach(() => {
@@ -31,6 +45,32 @@ describe('store', () => {
     updateScore(doc.value.properties[0]!, 'area', { note: 'Near the station' })
     await nextTick()
     expect(saved().scores.area).toEqual({ score: 4, note: 'Near the station' })
+  })
+  it('exports the checklist and imports it again', async () => {
+    updateCheck(doc.value.properties[0]!, 'levyStatement', { status: 'concern', cost: 150 })
+    updateCheck(doc.value.properties[0]!, 'levyStatement', { note: 'Two months behind' })
+    const createObjectURL = vi.fn<(file: Blob) => string>(() => 'blob:export')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn<() => void>() })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    exportDocument()
+
+    doc.value.properties = []
+    const exported = createObjectURL.mock.calls[0]![0]
+    const file = Object.assign(new File([exported], 'export.json'), {
+      text: () => readText(exported),
+    })
+    await expect(importDocument(file)).resolves.toBe(true)
+    expect(doc.value.properties[0]?.checklist).toEqual({
+      ...emptyChecklist(),
+      levyStatement: {
+        status: 'concern',
+        note: 'Two months behind',
+        source: '',
+        checkedOn: '',
+        cost: 150,
+      },
+    })
   })
   it('adds, renames and removes destinations', async () => {
     addDestination({ placeId: 'a', name: 'Work' })

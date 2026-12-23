@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AreaModules from './area/AreaModules.vue'
+import DueDiligence from './DueDiligence.vue'
 import LoanTable from './LoanTable.vue'
 import LocationPicker from './LocationPicker.vue'
 import LocationScores from './LocationScores.vue'
@@ -140,6 +141,7 @@ function remove(): void {
       <button type="button" class="link" @click="emit('assumptions')">Review assumptions</button>
     </p>
     <RingFenceWarning :assumptions="assumptions" />
+    <DueDiligence :property="property" />
 
     <div class="columns">
       <div class="stack">
