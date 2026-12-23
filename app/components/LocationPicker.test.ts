@@ -14,7 +14,7 @@ vi.stubGlobal('useRuntimeConfig', () => ({ public: { googlePlacesKey: 'key' } })
 const status = async () => {
   const wrapper = mount(LocationPicker, { props: { modelValue: 'ChIJ1', place: null } })
   await flushPromises()
-  return wrapper.get('output')
+  return wrapper.get('output[aria-label="Location lookup"]')
 }
 
 const search = async (text: string) => {
@@ -53,6 +53,75 @@ describe('LocationPicker', () => {
     const wrapper = await search('main road')
     await wrapper.get('.suggestions button').trigger('click')
     expect(wrapper.emitted('update:modelValue')).toEqual([['ChIJ2']])
+  })
+  it('keeps the chosen address in the field, ready for another search', async () => {
+    const place = { placeId: 'ChIJ1', address: '1 Main Road', latitude: -33.9, longitude: 18.4 }
+    vi.mocked(getPlace).mockResolvedValue(place)
+    vi.mocked(suggestPlaces).mockResolvedValue([
+      { placeId: 'ChIJ2', title: 'Long Street', detail: 'Cape Town' },
+    ])
+    const wrapper = mount(LocationPicker, { props: { modelValue: 'ChIJ1', place: null } })
+    await flushPromises()
+    await wrapper.setProps({ place })
+    const input = wrapper.get('input')
+    expect(input.element.value).toBe('1 Main Road')
+
+    await input.setValue('long street')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.get('.suggestions button').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['ChIJ2']])
+  })
+  it('selects a new address while the field has the focus, so that typing replaces it', async () => {
+    const place = { placeId: 'ChIJ1', address: '1 Main Road', latitude: -33.9, longitude: 18.4 }
+    vi.mocked(getPlace).mockResolvedValue(place)
+    const wrapper = mount(LocationPicker, {
+      props: { modelValue: 'ChIJ1', place: null },
+      attachTo: document.body,
+    })
+    const input = wrapper.get('input').element
+    input.focus()
+    await wrapper.setProps({ place })
+    await flushPromises()
+    expect(input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0)).toBe(
+      '1 Main Road',
+    )
+    wrapper.unmount()
+  })
+  it('does not replace what is being typed when the address arrives', async () => {
+    const place = { placeId: 'ChIJ1', address: '1 Main Road', latitude: -33.9, longitude: 18.4 }
+    vi.mocked(getPlace).mockResolvedValue(place)
+    const wrapper = mount(LocationPicker, { props: { modelValue: 'ChIJ1', place: null } })
+    await wrapper.get('input').setValue('lo')
+    await wrapper.setProps({ place })
+    expect(wrapper.get('input').element.value).toBe('lo')
+  })
+  it('drops a half-typed search when the field is left or the location removed', async () => {
+    const place = { placeId: 'ChIJ1', address: '1 Main Road', latitude: -33.9, longitude: 18.4 }
+    vi.mocked(getPlace).mockResolvedValue(place)
+    const wrapper = mount(LocationPicker, { props: { modelValue: 'ChIJ1', place } })
+    await flushPromises()
+    await wrapper.setProps({ place })
+    const input = wrapper.get('input')
+    await input.setValue('12 lo')
+    await input.trigger('focusout')
+    expect(input.element.value).toBe('1 Main Road')
+
+    await input.setValue('12 lo')
+    const buttons = wrapper.findAll('button')
+    await buttons.find((item) => item.text() === 'Remove location')?.trigger('click')
+    await wrapper.setProps({ modelValue: '', place: null })
+    await flushPromises()
+    expect(input.element.value).toBe('')
+  })
+  it('looks up the same place again when that failed before', async () => {
+    vi.mocked(getPlace).mockRejectedValue(new Error('Over quota'))
+    vi.mocked(suggestPlaces).mockResolvedValue([{ placeId: 'ChIJ1', title: 'Main', detail: '' }])
+    const wrapper = mount(LocationPicker, { props: { modelValue: 'ChIJ1', place: null } })
+    await flushPromises()
+    await wrapper.get('input').setValue('main road')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.get('.suggestions button').trigger('click')
+    expect(getPlace).toHaveBeenCalledTimes(2)
   })
   it('says when nothing was found', async () => {
     vi.mocked(suggestPlaces).mockResolvedValue([])

@@ -85,10 +85,10 @@ describe('PropertyDetail', () => {
       notes: '',
     })
   })
-  it('clears the saved place when changing location', async () => {
+  it('clears the saved place when removing the location', async () => {
     updateProperty(current(), { placeId: 'ChIJ1' })
     const wrapper = mountDetail()
-    const change = wrapper.findAll('button').find((item) => item.text() === 'Change location')
+    const change = wrapper.findAll('button').find((item) => item.text() === 'Remove location')
     await change?.trigger('click')
     expect(current().placeId).toBe('')
   })

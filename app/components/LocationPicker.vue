@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onScopeDispose, ref, watch } from 'vue'
+import { nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import PlaceSearch from './PlaceSearch.vue'
 import { describeProblem, getPlace, mapsUrl, type Place } from '../location/shared'
 
@@ -9,6 +9,7 @@ const placeId = defineModel<string>({ required: true })
 const place = defineModel<Place | null>('place', { required: true })
 
 const apiKey = useRuntimeConfig().public.googlePlacesKey
+const searchField = useTemplateRef<{ focus: () => void; reset: () => void }>('searchField')
 const status = ref('')
 const problem = ref('')
 
@@ -37,8 +38,19 @@ async function load(token?: string): Promise<void> {
   }
 }
 function pick(picked: string, sessionToken: string): void {
+  if (picked === placeId.value) {
+    // The ID stays the same, so nothing else would try a failed lookup again.
+    if (!place.value) void load(sessionToken)
+    return
+  }
   pickedWith = sessionToken
   placeId.value = picked
+}
+async function remove(): Promise<void> {
+  placeId.value = ''
+  await nextTick()
+  searchField.value?.reset()
+  searchField.value?.focus()
 }
 
 watch(
@@ -59,6 +71,12 @@ watch(
       has the steps.
     </p>
     <template v-else>
+      <PlaceSearch
+        ref="searchField"
+        label="Search for the address"
+        :text="place?.address"
+        @pick="pick"
+      />
       <div v-if="placeId" class="stack">
         <div v-if="place">
           <p>{{ place.address }}</p>
@@ -71,10 +89,9 @@ watch(
         </div>
         <div class="actions">
           <button v-if="problem" type="button" class="button" @click="load()">Try again</button>
-          <button type="button" class="button" @click="placeId = ''">Change location</button>
+          <button type="button" class="button" @click="remove">Remove location</button>
         </div>
       </div>
-      <PlaceSearch v-else label="Find the address" @pick="pick" />
       <output class="note" :class="{ error: problem }" aria-label="Location lookup">{{
         problem || status
       }}</output>
