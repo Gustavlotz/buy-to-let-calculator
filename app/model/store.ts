@@ -3,6 +3,13 @@ import { analyse, type Analysis } from '../calc/analyse'
 import type { Assumptions } from '../calc/types'
 import { errorText } from '../format'
 import {
+  checklistInUse,
+  reviewChecklist,
+  type Check,
+  type CheckKey,
+  type Review,
+} from './checklist'
+import {
   copyProperty,
   emptyDocument,
   emptyProperty,
@@ -13,6 +20,7 @@ import {
   type Property,
 } from './document'
 import { SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
+import { missingFigures, missingLimits } from './missing'
 
 const STORAGE_KEY = 'rental-property-calculator'
 
@@ -149,7 +157,7 @@ export function setOverride(property: Property, key: AssumptionKey, value: unkno
 }
 export function updateProperty(
   property: Property,
-  changes: Partial<Omit<Property, 'id' | 'overrides' | 'scores'>>,
+  changes: Partial<Omit<Property, 'id' | 'overrides' | 'scores' | 'checklist'>>,
 ): void {
   Object.assign(property, changes)
 }
@@ -159,6 +167,10 @@ export function updateScore(
   changes: Partial<Property['scores'][ScoreKey]>,
 ): void {
   Object.assign(property.scores[key], changes)
+}
+
+export function updateCheck(property: Property, key: CheckKey, changes: Partial<Check>): void {
+  Object.assign(property.checklist[key], changes)
 }
 
 /** Placeholder defaults still in use, for one property or for the shared set. */
@@ -193,10 +205,22 @@ export function analyseProperty(
   )
 }
 
+/** The overall verdict, from the checklist, the figures and the calculator rules. */
+export const reviewProperty = (property: Property, analysis = analyseProperty(property)): Review =>
+  reviewChecklist(
+    checklistInUse(property),
+    [...missingFigures(property), ...missingLimits(doc.value.rules.limits)],
+    analysis?.verdict,
+  )
+
 export interface PropertyResult {
   property: Property
   analysis: Analysis | null
+  review: Review
 }
 export const results = computed<PropertyResult[]>(() =>
-  doc.value.properties.map((property) => ({ property, analysis: analyseProperty(property) })),
+  doc.value.properties.map((property) => {
+    const analysis = analyseProperty(property)
+    return { property, analysis, review: reviewProperty(property, analysis) }
+  }),
 )

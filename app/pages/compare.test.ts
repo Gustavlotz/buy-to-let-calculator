@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { addProperty, doc, updateProperty } from '../model/store'
+import { addProperty, doc, updateCheck, updateProperty } from '../model/store'
 import ComparePage from './compare.vue'
 
 vi.stubGlobal('definePageMeta', vi.fn<() => void>())
@@ -32,6 +32,18 @@ describe('compare page', () => {
     expect(columnsOf(wrapper)).toEqual(['High', 'Middle', 'Low'])
     await wrapper.get('#sort').setValue('list')
     expect(columnsOf(wrapper)).toEqual(['Low', 'High', 'Middle'])
+  })
+  it('shows the overall verdict, open checks and concerns', () => {
+    addDeals({ Flat: 14_000 })
+    updateCheck(doc.value.properties[0]!, 'inspection', { status: 'concern' })
+    const cells = mountPage()
+      .findAll('tbody tr')
+      .slice(0, 3)
+      .map((row) => row.get('td').text())
+    expect(cells[0]).toMatch(
+      /^\? Incomplete\s*Missing: levies, rates and taxes,.*14 essential checks$/,
+    )
+    expect(cells.slice(1)).toEqual(['21 (14 essential)', '1'])
   })
   it('shows at most five, and another only after one is unticked', async () => {
     addDeals({ A: 9_000, B: 9_000, C: 9_000, D: 9_000, E: 9_000, F: 9_000 })

@@ -35,7 +35,8 @@ describe('PropertyDetail', () => {
     for (const [id, value] of Object.entries(text)) void wrapper.get(`#${id}`).setValue(value)
     void wrapper.get('#date').setValue('2026-12-01')
     void wrapper.get('#notes').setValue('North facing')
-    void wrapper.get('.check input').setValue(true)
+    const newBuild = wrapper.findAll('.check').find((row) => row.text().includes('VAT-registered'))
+    void newBuild?.get('input').setValue(true)
     await nextTick()
     expect(current()).toMatchObject({
       name: 'Flat',

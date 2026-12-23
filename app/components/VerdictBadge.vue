@@ -2,11 +2,16 @@
 import type { Verdict } from '../calc/rules'
 import { VERDICTS } from '../model/metrics'
 
-defineProps<{ verdict: Verdict }>()
+defineProps<{
+  verdict: Verdict
+  /** Replaces the text about the calculator rules. */
+  label?: string
+}>()
 </script>
 
 <template>
   <span class="badge" :class="verdict">
-    <span aria-hidden="true">{{ VERDICTS[verdict].icon }}</span> {{ VERDICTS[verdict].label }}
+    <span aria-hidden="true">{{ VERDICTS[verdict].icon }}</span>
+    {{ label ?? VERDICTS[verdict].label }}
   </span>
 </template>

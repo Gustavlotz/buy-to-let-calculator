@@ -8,7 +8,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 - Year 1 cash flow and upfront cash match the reference calculator to within R1 on ten deals (`app/calc/reference.test.ts`). The difference is rounding: the site adds up rounded rows.
 - Checks run in git hooks, with no CI (see "Checks" in the README). They follow Travelstart's white-label, without Jira, Sonar, reviewer and deploy steps.
-- `app/model/store.ts` has tests for saving, scores and overrides only. Import, export and unreadable saved data were checked in Chrome only.
+- `app/model/store.ts` has tests for saving, scores, overrides, the overall verdict, and exporting and importing a checklist. Unreadable saved data was checked in Chrome only.
 
 ### How it got here
 
@@ -24,6 +24,8 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
 | `app/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
 | `app/model/document.ts` | The saved document, plus checks for loaded and imported files |
+| `app/model/checklist.ts` | The due diligence checks, their statuses and the overall verdict |
+| `app/model/missing.ts` | The figures and rule limits a property still needs before it can pass |
 | `app/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
 | `app/model/metrics.ts` | Result labels and text, rule descriptions, verdict labels |
 | `app/format.ts` | Rand, percentage and number input formatting |
