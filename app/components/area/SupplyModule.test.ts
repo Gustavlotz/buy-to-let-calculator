@@ -178,7 +178,7 @@ describe('SupplyModule', () => {
     expect(text).toContain('Listings in Mowbray now: 63, typically advertised for 36 days so far.')
     expect(text).toContain('Updated on 23 Dec 2026')
     expect(text).not.toContain('whole town')
-    expect(wrapper.get('h5').text()).toBe('Letting agents')
+    expect(wrapper.get('h4').text()).toBe('Letting agents')
     expect(text).toContain('Google lists all estate agents together')
     expect(wrapper.find('a[href="https://findhomes.test/mowbray"]').exists()).toBe(true)
     expect(wrapper.find('a[href*="creativecommons.org/licenses/by/4.0"]').exists()).toBe(true)

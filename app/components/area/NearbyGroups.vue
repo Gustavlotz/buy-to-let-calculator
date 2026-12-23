@@ -11,7 +11,7 @@ const { groups, status, problems, label, isInPart } = defineProps<{
   problems: string[]
   /** Names the search for screen readers. */
   label: string
-  /** Inside a part of a module, whose own heading is an h4. */
+  /** Inside a part of a module, whose own heading is an h3. */
   isInPart?: boolean
 }>()
 const emit = defineEmits<{ retry: [] }>()
@@ -48,7 +48,7 @@ watch(
   />
   <div v-if="groups.length" class="groups">
     <div v-for="group in groups" :key="group.title">
-      <component :is="isInPart ? 'h5' : 'h4'" class="title">{{ group.title }}</component>
+      <component :is="isInPart ? 'h4' : 'h3'" class="title">{{ group.title }}</component>
       <ul v-if="group.items.length">
         <li v-for="item in visible(group)" :key="item.placeId">
           <div>

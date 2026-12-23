@@ -63,4 +63,12 @@ const rows = SCORES.map(({ key, label }) =>
 .note-field {
   grid-column: 1 / -1;
 }
+@media (min-width: 700px) {
+  .score {
+    grid-template-columns: 200px 76px 1fr;
+  }
+  .note-field {
+    grid-column: auto;
+  }
+}
 </style>

@@ -57,7 +57,7 @@ Development stays on port 5173 because localStorage belongs to one address: on a
    NUXT_PUBLIC_GOOGLE_PLACES_KEY=your-key
    ```
 
-Opening a property that has a location also looks up nearby universities, police stations and estate agents. That makes three billed Nearby Search calls for each location, and again after the page is reloaded.
+The Schools, Safety and Supply tabs of a property look up nearby universities, police stations and estate agents. Each makes one billed Nearby Search call the first time it is opened for a location, and again after the page is reloaded. A tab that is already open or was opened before searches again when the location changes.
 
 Travel times go to at most five places that the owner names. Google bills each place twice for every location: a drive in traffic (Compute Routes Pro) and public transport (which appears to be Compute Routes Essentials). The answers are kept until the page is reloaded. Searching for a place to add is billed too, for each suggestion request.
 

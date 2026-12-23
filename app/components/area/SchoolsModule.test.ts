@@ -44,7 +44,7 @@ describe('SchoolsModule', () => {
   it('does not search without a location', async () => {
     const wrapper = await mountModule(null)
     expect(findSchools).not.toHaveBeenCalled()
-    expect(wrapper.findAll('h4')).toHaveLength(0)
+    expect(wrapper.findAll('h3')).toHaveLength(0)
   })
   it('lists schools with distances and says what to check', async () => {
     vi.mocked(findSchools).mockResolvedValue(found(school('Grove')))

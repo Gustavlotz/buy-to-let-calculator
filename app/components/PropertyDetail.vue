@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import AreaModules from './area/AreaModules.vue'
 import ComparableSales from './ComparableSales.vue'
 import DueDiligence from './DueDiligence.vue'
@@ -11,10 +11,13 @@ import PropertyOverrides from './PropertyOverrides.vue'
 import RingFenceWarning from './RingFenceWarning.vue'
 import RuleList from './RuleList.vue'
 import StressTable from './StressTable.vue'
+import TabBar from './TabBar.vue'
+import TabPanel from './TabPanel.vue'
 import VerdictBadge from './VerdictBadge.vue'
 import WhatIf from './WhatIf.vue'
 import YearChart from './YearChart.vue'
 import YearTable from './YearTable.vue'
+import { PROPERTY_TABS, type PropertyTab } from './propertyTabs'
 import { officialTariffs } from '../config/officialTariffs'
 import { formatRand, isNegative } from '../format'
 import type { Place } from '../location/shared'
@@ -36,6 +39,8 @@ import type { WhatIfValues } from '../model/whatIf'
 const { property } = defineProps<{ property: Property }>()
 const emit = defineEmits<{ close: []; open: [id: string]; assumptions: [] }>()
 
+const tab = defineModel<PropertyTab>('tab', { default: 'property' })
+
 const place = ref<Place | null>(null)
 const whatIf = ref<WhatIfValues>({})
 const assumptions = computed(() => assumptionsFor(property))
@@ -45,6 +50,33 @@ const analysis = computed(() => {
 })
 const base = computed(() => analysis.value?.scenarios.base)
 const isTrust = computed(() => assumptions.value.owner === 'trust')
+const tabs = computed(() => PROPERTY_TABS.filter(({ key }) => key !== 'loan' || isTrust.value))
+/** The loan tab goes away when the property is not bought by a trust. */
+const openTab = computed({
+  get: () => (tabs.value.some(({ key }) => key === tab.value) ? tab.value : 'property'),
+  set: (key) => {
+    tab.value = key
+  },
+})
+const RESULT_TABS: Set<PropertyTab> = new Set(['results', 'years', 'stress', 'loan'])
+const AREA_TABS: Set<PropertyTab> = new Set([
+  'schools',
+  'transport',
+  'travel',
+  'jobs',
+  'safety',
+  'water',
+  'municipal',
+  'supply',
+])
+const showsResults = computed(() => RESULT_TABS.has(openTab.value))
+const needsPlace = computed(() => AREA_TABS.has(openTab.value) && !place.value)
+const tabBar = useTemplateRef<{ focus: (key: PropertyTab) => void }>('tabBar')
+/** The button that was pressed goes away, so the keyboard position moves to the tab it opens. */
+function goToLocation(): void {
+  openTab.value = 'property'
+  tabBar.value?.focus('property')
+}
 const hasPlaceholders = computed(
   () => unconfirmedSettings(property).length + acceptedWithoutSource(property).length > 0,
 )
@@ -134,37 +166,37 @@ function remove(): void {
       </button>
     </p>
     <RingFenceWarning :assumptions="assumptions" />
-    <DueDiligence :property="property" />
-    <ComparableSales :property="property" />
+    <TabBar ref="tabBar" v-model="openTab" :tabs="tabs" label="Parts of this property" />
+    <p v-if="needsPlace" class="warning">
+      {{
+        property.placeId
+          ? 'The location is not loaded. The Property tab shows why.'
+          : 'Choose a location to see what is around it. Notes can be kept without one.'
+      }}
+      <button type="button" class="link" @click="goToLocation">Go to the location</button>
+    </p>
 
-    <div class="columns">
-      <div class="stack">
-        <PropertyForm :property="property" />
-        <LocationPicker
-          v-model:place="place"
-          :model-value="property.placeId"
-          @update:model-value="updateProperty(property, { placeId: $event })"
-        />
-        <AreaModules :place="place" :property="property" />
-        <PropertyOverrides :property="property" />
-        <LocationScores :property="property" />
-      </div>
-
-      <div v-if="!analysis || !base" class="card">
-        <h2>Results</h2>
-        <p class="muted">Fill in the asking price and rent to see the results.</p>
-      </div>
-      <div v-else class="stack">
-        <WhatIf
-          v-model="whatIf"
-          :saved="{
-            rent: property.rent ?? 0,
-            bondRatePct: assumptions.bondRatePct,
-            vacancyPct: assumptions.vacancyPct,
-          }"
-          @keep="keep"
-        />
-
+    <!-- Eager, because the location picker looks up the place that the area tabs need. -->
+    <TabPanel name="property" :active="openTab" eager>
+      <PropertyForm :property="property" />
+      <LocationPicker
+        v-model:place="place"
+        :model-value="property.placeId"
+        @update:model-value="updateProperty(property, { placeId: $event })"
+      />
+    </TabPanel>
+    <template v-if="analysis && base">
+      <WhatIf
+        v-if="showsResults"
+        v-model="whatIf"
+        :saved="{
+          rent: property.rent ?? 0,
+          bondRatePct: assumptions.bondRatePct,
+          vacancyPct: assumptions.vacancyPct,
+        }"
+        @keep="keep"
+      />
+      <TabPanel name="results" :active="openTab">
         <section class="card stack">
           <div class="head">
             <h2>Results</h2>
@@ -231,7 +263,8 @@ function remove(): void {
             </p>
           </section>
         </div>
-
+      </TabPanel>
+      <TabPanel name="years" :active="openTab">
         <section class="card stack">
           <h2>Year by year</h2>
           <div class="pair">
@@ -250,13 +283,15 @@ function remove(): void {
           </div>
           <YearTable :years="base.years" :is-trust="isTrust" />
         </section>
-
+      </TabPanel>
+      <TabPanel name="stress" :active="openTab">
         <section class="card stack">
           <h2>Stress test</h2>
           <StressTable :analysis="analysis" />
         </section>
-
-        <section v-if="isTrust" class="card stack">
+      </TabPanel>
+      <TabPanel v-if="isTrust" name="loan" :active="openTab">
+        <section class="card stack">
           <div>
             <h2>Loan from the individual</h2>
             <p class="muted">
@@ -266,23 +301,35 @@ function remove(): void {
           </div>
           <LoanTable :projection="base" />
         </section>
-      </div>
+      </TabPanel>
+    </template>
+    <div
+      v-else-if="showsResults"
+      :id="`panel-${openTab}`"
+      class="card"
+      role="tabpanel"
+      :aria-labelledby="`tab-${openTab}`"
+    >
+      <h2>Results</h2>
+      <p class="muted">Fill in the asking price and rent on the Property tab to see the results.</p>
     </div>
+    <TabPanel name="checks" :active="openTab">
+      <DueDiligence :property="property" />
+    </TabPanel>
+    <TabPanel name="sales" :active="openTab">
+      <ComparableSales :property="property" />
+    </TabPanel>
+    <AreaModules :place="place" :property="property" :tab="openTab" />
+    <TabPanel name="scores" :active="openTab">
+      <LocationScores :property="property" />
+    </TabPanel>
+    <TabPanel name="overrides" :active="openTab">
+      <PropertyOverrides :property="property" />
+    </TabPanel>
   </div>
 </template>
 
 <style scoped>
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-@media (min-width: 1000px) {
-  .columns {
-    grid-template-columns: 340px minmax(0, 1fr);
-  }
-}
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
