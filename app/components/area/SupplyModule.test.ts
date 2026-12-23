@@ -2,14 +2,24 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../../location/shared'
-import { findDevelopments, type Development, type Developments } from '../../location/supply'
+import {
+  findDevelopments,
+  findLettingAgents,
+  findLettingSpeed,
+  type Development,
+  type Developments,
+  type LettingSpeed,
+} from '../../location/supply'
 import { emptyProperty } from '../../model/document'
 import SupplyModule from './SupplyModule.vue'
 
 vi.mock(import('../../location/supply'), async (original) => ({
   ...(await original()),
   findDevelopments: vi.fn<typeof findDevelopments>(),
+  findLettingAgents: vi.fn<typeof findLettingAgents>(),
+  findLettingSpeed: vi.fn<typeof findLettingSpeed>(),
 }))
+vi.stubGlobal('useRuntimeConfig', () => ({ public: { googlePlacesKey: 'key' } }))
 
 const place: Place = { placeId: 'home', address: '1 Main Rd', latitude: -34, longitude: 18.4 }
 const flats: Development = {
@@ -28,6 +38,22 @@ const developments: Developments = {
   caveat: 'Some may be finished.',
   source: { name: 'The City', url: 'https://city.test' },
 }
+const agents = {
+  title: 'Letting agents',
+  radiusKm: 5,
+  items: [{ placeId: 'a', name: 'Mowbray Lettings', url: 'https://maps.test', distanceKm: 0.4 }],
+  isFromGoogle: true,
+}
+const speed: LettingSpeed = {
+  area: 'Mowbray',
+  isTown: false,
+  daysToLet: 18,
+  daysAdvertised: 36,
+  listings: 63,
+  updatedOn: '2026-12-23',
+  url: 'https://findhomes.test/mowbray',
+}
+const plainText = (wrapper: { text: () => string }) => wrapper.text().replaceAll(/\s+/g, ' ')
 const checks = emptyProperty().supplyChecks
 const mountModule = async (changes: object = {}) => {
   const wrapper = mount(SupplyModule, {
@@ -41,6 +67,8 @@ describe('SupplyModule', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-23T10:00:00Z'), toFake: ['Date'] })
     vi.mocked(findDevelopments).mockReset().mockResolvedValue(developments)
+    vi.mocked(findLettingSpeed).mockReset().mockResolvedValue(speed)
+    vi.mocked(findLettingAgents).mockReset().mockResolvedValue(agents)
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -49,6 +77,8 @@ describe('SupplyModule', () => {
   it('keeps notes and counts without a location', async () => {
     const wrapper = await mountModule({ place: null, area: '' })
     expect(findDevelopments).not.toHaveBeenCalled()
+    expect(findLettingSpeed).not.toHaveBeenCalled()
+    expect(findLettingAgents).not.toHaveBeenCalled()
     expect(wrapper.findAll('a')).toHaveLength(0)
     expect(wrapper.findAll('.badge')).toHaveLength(0)
     await wrapper.get('textarea').setValue('Two new blocks next door')
@@ -87,6 +117,52 @@ describe('SupplyModule', () => {
     expect(wrapper.html()).not.toContain('google.com')
     expect(wrapper.text()).toContain("Fill in the property's area")
   })
+  it('shows how fast homes let, with the credit and the agents', async () => {
+    const wrapper = await mountModule()
+    const text = plainText(wrapper)
+    expect(text).toContain('Homes in Mowbray take about 18 days to let.')
+    expect(text).toContain('Listings in Mowbray now: 63, typically advertised for 36 days so far.')
+    expect(text).toContain('Updated on 23 Dec 2026')
+    expect(text).not.toContain('whole town')
+    expect(wrapper.get('h5').text()).toBe('Letting agents')
+    expect(text).toContain('Google lists all estate agents together')
+    expect(wrapper.find('a[href="https://findhomes.test/mowbray"]').exists()).toBe(true)
+    expect(wrapper.find('a[href*="creativecommons.org/licenses/by/4.0"]').exists()).toBe(true)
+  })
+  it('says when the figures are for the town, and leaves out a missing one', async () => {
+    vi.mocked(findLettingSpeed).mockResolvedValue({
+      ...speed,
+      isTown: true,
+      daysToLet: null,
+      daysAdvertised: 1,
+    })
+    const text = plainText(await mountModule())
+    expect(text).toContain('these are for the whole town')
+    expect(text).toContain('advertised for 1 day so far')
+    expect(text).not.toContain('take about')
+  })
+  it('says when there are no letting figures, and still lists the agents', async () => {
+    vi.mocked(findLettingSpeed).mockResolvedValue(null)
+    const text = plainText(await mountModule())
+    expect(text).toContain('FindHomes has no figures for this location')
+    expect(text).toContain('Mowbray Lettings')
+  })
+  it('keeps the letting figures when the agents fail, and the other way round', async () => {
+    vi.mocked(findLettingAgents).mockRejectedValueOnce(new Error('Quota used up'))
+    vi.mocked(findLettingSpeed)
+      .mockResolvedValueOnce(speed)
+      .mockRejectedValueOnce(new Error('Down'))
+    const wrapper = await mountModule()
+    const search = wrapper.get('output[aria-label="Letting search"]')
+    expect(search.text()).toBe('Google Places: Quota used up')
+    expect(plainText(wrapper)).toContain('take about 18 days to let')
+    await wrapper.get('.actions button').trigger('click')
+    await flushPromises()
+    expect(search.text()).toBe('Down')
+    const text = plainText(wrapper)
+    expect(text).toContain('Mowbray Lettings')
+    expect(text).not.toContain('no public figures')
+  })
   it('lists the developments', async () => {
     const text = (await mountModule()).text().replaceAll(/\s+/g, ' ')
     expect(text).toContain('1 200 homes on 1 site, at least 1 200 of them in blocks of flats.')
@@ -108,7 +184,8 @@ describe('SupplyModule', () => {
     }))
     vi.mocked(findDevelopments).mockResolvedValue({ ...developments, planned, building: null })
     const wrapper = await mountModule()
-    expect(wrapper.findAll('li').map((item) => item.text())).toEqual(
+    const items = wrapper.findAll('li').filter((item) => item.text().startsWith('ERF'))
+    expect(items.map((item) => item.text())).toEqual(
       Array.from({ length: 5 }, () => 'ERF 1 MOWBRAY, NEW FLATS'),
     )
     expect(wrapper.text()).toContain('6 sites.')
@@ -116,15 +193,16 @@ describe('SupplyModule', () => {
   })
   it('says when there is no data', async () => {
     vi.mocked(findDevelopments).mockResolvedValue(null)
-    expect((await mountModule()).get('.finding').text()).toContain('no public data')
+    expect((await mountModule()).text()).toContain('There is no public data on new developments')
   })
   it('explains a failure and tries again', async () => {
     vi.mocked(findDevelopments).mockRejectedValueOnce(new Error('Not available'))
     const wrapper = await mountModule()
-    expect(wrapper.get('output').text()).toBe('Not available')
+    const search = wrapper.get('output[aria-label="Development search"]')
+    expect(search.text()).toBe('Not available')
     await wrapper.get('.actions button').trigger('click')
     await flushPromises()
-    expect(wrapper.get('output').text()).toBe('')
+    expect(search.text()).toBe('')
     expect(wrapper.text()).toContain('ERF 1 MOWBRAY')
   })
 })

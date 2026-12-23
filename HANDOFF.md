@@ -78,14 +78,14 @@ Agreed 2026-12-22. All three parts are built, but not yet tried with a real Goog
 
 ## Supply plan
 
-All five parts are built (2026-12-23). How they work is under "Supply" in the README. Two get their data live; the other three are counted by hand until there is a source.
+All five parts are built (2026-12-23). How they work is under "Supply" in the README. Three get data live, of which one also keeps the owner's own figure; the other two are counted by hand until there is a source.
 
 | Part | Now | What could replace or extend it |
 |---|---|---|
 | Planned developments | Live for Cape Town and Johannesburg | No source found for Tshwane, Ekurhuleni, Durban or smaller towns, after a short search |
 | Construction on the ground | Live for Cape Town | OpenStreetMap, `building=construction` and `landuse=construction`. Not tested: Overpass was too busy. Would have to join the saved transport download |
 | Rental competition, units for sale | Counted by hand | Property24 and Private Property have no public API, only scrapers, and the spec rules out scraping. Ask them for a data licence |
-| How fast they let | Entered by hand | TPN's vacancy survey and FindHomes Rentals are reports and a website. No API found |
+| How fast they let | Live for the Western Cape from FindHomes, with estate agents from Google. The owner's own figure is entered by hand | FindHomes plans to cover other provinces; then extend the check in `lettingSpeed.ts`. Its MCP server needs a paid account. TPN, PayProp and Lightstone: no public API found |
 
 - **To make a hand count live:** add a source to `app/location/supply/` that returns the number, and show it in place of `HandCount.vue`. The saved counts are in `supplyChecks`, each with its date.
 - **Read first:** the City's [open data terms](https://www.capetown.gov.za/General/Terms-of-use-open-data) apply to the building plans. They have not been read in full; do so before publishing.
