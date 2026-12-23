@@ -14,14 +14,17 @@ import VerdictBadge from './VerdictBadge.vue'
 import WhatIf from './WhatIf.vue'
 import YearChart from './YearChart.vue'
 import YearTable from './YearTable.vue'
+import { officialTariffs } from '../config/officialTariffs'
 import { formatRand, isNegative } from '../format'
 import type { Place } from '../location/shared'
 import type { Property } from '../model/document'
 import { METRICS, type Metric } from '../model/metrics'
 import {
+  acceptedWithoutSource,
   analyseProperty,
   assumptionsFor,
   deleteProperty,
+  describeUnsourced,
   duplicateProperty,
   setOverride,
   unconfirmedSettings,
@@ -41,7 +44,10 @@ const analysis = computed(() => {
 })
 const base = computed(() => analysis.value?.scenarios.base)
 const isTrust = computed(() => assumptions.value.owner === 'trust')
-const placeholders = computed(() => unconfirmedSettings(property).length)
+const hasPlaceholders = computed(
+  () => unconfirmedSettings(property).length + acceptedWithoutSource(property).length > 0,
+)
+const unsourced = computed(() => describeUnsourced(property))
 const listingUrl = computed(() =>
   /^https?:\/\//i.test(property.url.trim()) ? property.url.trim() : null,
 )
@@ -85,6 +91,10 @@ const upfrontLines = computed(() => {
   ]
   if (isTrust.value) lines.push({ label: 'Trust setup', amount: upfront.trustSetup })
   return lines
+})
+const sundries = computed(() => {
+  const { transferSundries, bondSundries } = officialTariffs
+  return transferSundries + (base.value?.upfront.bondCosts ? bondSundries : 0)
 })
 const saleLines = computed(() => {
   const exit = base.value?.exit
@@ -131,14 +141,11 @@ function remove(): void {
       </div>
     </div>
 
-    <p v-if="placeholders" class="warning">
-      {{
-        placeholders === 1
-          ? '1 assumption behind these results is'
-          : `${placeholders} assumptions behind these results are`
-      }}
-      still a placeholder, not your figure.
-      <button type="button" class="link" @click="emit('assumptions')">Review assumptions</button>
+    <p class="warning">
+      {{ unsourced }}
+      <button v-if="hasPlaceholders" type="button" class="link" @click="emit('assumptions')">
+        Review assumptions
+      </button>
     </p>
     <RingFenceWarning :assumptions="assumptions" />
     <DueDiligence :property="property" />
@@ -176,6 +183,7 @@ function remove(): void {
             <h2>Results</h2>
             <VerdictBadge :verdict="analysis.verdict" />
           </div>
+          <p class="muted unsourced">{{ unsourced }}</p>
           <dl class="headline">
             <div v-for="metric in headline" :key="metric.label">
               <dt>{{ metric.label }}</dt>
@@ -229,6 +237,10 @@ function remove(): void {
               <dt class="total">Total</dt>
               <dd class="total">{{ formatRand(base.upfront.total) }}</dd>
             </dl>
+            <p class="muted sundries">
+              The attorney costs include {{ formatRand(sundries) }} for sundries, which is an
+              estimate.
+            </p>
           </section>
         </div>
 

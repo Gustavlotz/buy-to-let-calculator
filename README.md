@@ -90,7 +90,7 @@ Jobs shows how many formal jobs there are within 10 km of a property.
 - The counts come from the [Spatial Tax Panel](https://spatialtaxdata.org.za) of the National Treasury and the HSRC, which is based on SARS payroll records. The list updates itself in the same way as the school list, and is saved as `.data/jobs.json` and `jobs-list.json`.
 - The app uses the year before the latest one, because the latest still misses employers who file late.
 - Only Cape Town, Johannesburg, Tshwane, Ekurhuleni, eThekwini, Nelson Mandela Bay and Buffalo City have figures for small areas. Anywhere else, the app says that there are no figures.
-- The count is likely too low. It leaves out informal work, jobs across a metro's border and jobs that the source could not place in an area (7% to 17% extra, depending on the metro). Jobs are spread over postal code areas, so the figures are estimates.
+- The count is likely too low. It leaves out informal work, jobs across a metro's border and jobs that the source could not place in an area (7% to 17% of a metro's jobs in 2024, a share that the app shows). Jobs are spread over postal code areas, so the figures are estimates.
 - The address behind it is the one the source's public map uses. It is not documented, so it may change.
 - The source asks to be acknowledged, so keep the credit in the app.
 
@@ -103,7 +103,7 @@ Safety shows how the crime reported to a police station changed over 5 and 10 ye
 - A new station takes over part of its neighbours' areas, so their figures can fall for that reason alone. The app names new stations within 10 km.
 - Until the police publish a yearly figure, the script adds up twelve months. For 2021/22 to 2024/25 the two differed by at most 3% for the whole country.
 - On 2026-12-22 the monthly figures were compared with Adrian Frith's own copy: 236 513 of 236 520 were the same. The rest are from Port St Johns, where he adds in a new station.
-- za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. Neither the police nor Statistics South Africa states terms of use. Keep the credits in the app.
+- za-stats' code is under the MIT licence, and Adrian Frith's cleaning is in the public domain. The police [say](https://www.saps.gov.za/copyright.php) that "All material on this site is subject to copyright", and no permission to reuse the figures was found (checked on 2026-12-23). The terms of Statistics South Africa could not be read. Keep the credits in the app.
 - Neighbourhood watch areas come live from the [Western Cape Government's map](https://gis.westerncape.gov.za/server3/rest/services/DOCS/DOCS_NHW_BoundaryCapture_ProdSystem/MapServer), so the browser sends it the property's coordinates. No other province has such a map. No terms of use were found, and nothing from it is saved.
 - Google Places only finds the police stations. It has no crime figures.
 
@@ -189,4 +189,4 @@ Supply shows what is being built near a property, how fast homes let there, what
 - **When the repo rate changes:** `PRIME_RATE` and `OFFICIAL_RATE` in `tax.ts`. Saved data keeps the old rate until it is changed under Assumptions.
 - `reference.test.ts` compares year 1 with another calculator's 2026 figures, so it needs new figures when tariffs change.
 
-Defaults marked `placeholder: true` in `app/model/fields.ts` are stand-ins. The app labels them until the owner changes or accepts them.
+Defaults marked `placeholder: true` in `app/model/fields.ts` are stand-ins. The app labels them until the owner changes them. Accepted ones are labelled "accepted, no source" until the owner adds a source.

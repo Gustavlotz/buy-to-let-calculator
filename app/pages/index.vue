@@ -3,7 +3,13 @@ import ReviewSummary from '../components/ReviewSummary.vue'
 import VerdictBadge from '../components/VerdictBadge.vue'
 import { formatRand, isNegative } from '../format'
 import { METRICS } from '../model/metrics'
-import { addProperty, deleteProperty, duplicateProperty, results } from '../model/store'
+import {
+  addProperty,
+  deleteProperty,
+  describeUnsourced,
+  duplicateProperty,
+  results,
+} from '../model/store'
 
 const metrics = [METRICS.upfront, METRICS.cashAfterTax, METRICS.propertyIrr]
 
@@ -46,6 +52,7 @@ const pageOf = (id: string): string => `/properties/${encodeURIComponent(id)}`
           <span v-else class="badge">Needs price and rent</span>
         </div>
         <ReviewSummary :review="review" />
+        <p class="muted unsourced">{{ describeUnsourced(property) }}</p>
         <dl v-if="analysis">
           <div v-for="metric in metrics" :key="metric.label">
             <dt class="muted">{{ metric.label }}</dt>

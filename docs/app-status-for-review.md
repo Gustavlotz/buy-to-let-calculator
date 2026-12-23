@@ -39,11 +39,11 @@ The app models, stress tests and compares South African buy-to-let properties bo
 
 In order of how much each could mislead someone:
 
-1. **Placeholder assumptions drive every result.** Growth, costs, occupancy, tax rate and funding split are stand-ins until the owner changes or accepts them.
+1. **Placeholder assumptions drive every result.** Growth, costs, occupancy, tax rate and funding split are stand-ins until the owner changes them.
 2. **The tax treatment is unreviewed.** This covers the trust deed, the funding method, section 7C, trust distributions and capital gains tax.
-3. **Placeholder warnings do not appear everywhere.** The property page and the Assumptions page show them. The property list and the Compare page show returns and verdicts without them.
-4. **Blank levies and rates count as R0, with no warning.** Only price and rent are required, so a property with missing costs looks better than it is.
-5. **Stress test defaults are not marked as placeholders,** although they are defaults rather than the owner's figures.
+3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. An accepted placeholder is labelled "accepted, no source" until its value changes or the owner adds a source.
+4. **Blank levies and rates count as R0 in the figures.** The verdict then shows "Incomplete", unless a rule already fails, but the returns still look better than they are.
+5. **Stress test defaults are not marked on the Rules page,** although they are defaults rather than the owner's figures. The label next to each verdict names the bad case while any of its defaults is in use.
 6. **Saved data keeps old rates.** When prime or the SARS rate is updated in the code, existing saved data keeps the old one until it is changed by hand.
 7. **Area data can be missing without meaning "nothing there".** Many sources are partial, old or limited to certain cities.
 8. **Terms of use are unsettled** for several sources, which matters before publishing.
@@ -66,7 +66,7 @@ In order of how much each could mislead someone:
 - Gross and net yield, break-even rent and maximum offer.
 - Property return (IRR on all cash) and funder return (IRR on the individual's own cash).
 - Base, best and bad case side by side, a year-by-year table and chart, and the funder's loan account.
-- A verdict: passes the rules, fails a rule, rules need limits, or no rules set.
+- A verdict: passes the rules, fails a rule, incomplete, or no rules set.
 
 ### Due diligence checklist
 
@@ -91,7 +91,7 @@ In order of how much each could mislead someone:
 
 ## 4. Placeholder data and defaults
 
-A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. Accepting one only removes the flag; it does not check the value. With a trust as owner, 22 apply. With an individual, 16 apply.
+A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 22 apply. With an individual, 16 apply.
 
 ### Placeholders
 
@@ -136,7 +136,7 @@ The two 30% funding shares are explicitly undecided by the owner.
 | SARS official interest rate | 8.25% | |
 | Donations tax exemption left | R150 000 | Lower if other donations are made |
 
-### Stress and rule defaults, also not flagged
+### Stress and rule defaults
 
 | | Best case | Bad case |
 |---|---|---|
@@ -145,7 +145,7 @@ The two 30% funding shares are explicitly undecided by the owner.
 | Special levy in month 1 | R0 | R20 000 |
 | Property value growth per year | 7% | 0% |
 
-All rule limits start blank. "Must survive the bad case" starts switched on, so a new property shows "Rules need limits" until available cash and the monthly limit are entered.
+All rule limits start blank. "Must survive the bad case" starts switched on, so a new property shows "Incomplete" until its levies, its rates, the available cash and the monthly limit are entered.
 
 ## 5. Rates and tariffs
 
@@ -294,7 +294,9 @@ The owner chose to publish the area lists without asking the sources for permiss
 | OpenStreetMap's Overpass server | One reply asked automated users to run their own copy. The app makes about one building site request a month and also uses it for transport |
 | Google | Addresses and travel times may not be saved, so the app saves only place IDs and the owner's own names |
 | Municipal Money | Free reuse, with credit and the publication date |
-| Police, Statistics South Africa and the Western Cape neighbourhood watch map | No terms of use found |
+| Police | The site says "All material on this site is subject to copyright". No permission to reuse the figures was found |
+| Statistics South Africa | The terms could not be read |
+| Western Cape neighbourhood watch map | No terms of use found |
 
 **Privacy:** the address search sends what is typed, and then the chosen location, to Google. FindHomes receives the address of the suburb's or town's page, and Cape Town's building plan search receives suburb names. The area modules send the property's coordinates to several municipal, provincial, mapping and Microsoft servers. Financial figures are not sent anywhere.
 
@@ -381,9 +383,9 @@ Please treat these as settled unless you see a serious problem:
 
 ### Suggested fixes in the app
 
-- [ ] Show the placeholder warning on the property list and Compare pages.
-- [ ] Warn when levies or rates are blank.
-- [ ] Flag the stress test defaults as placeholders.
+- [x] Show the placeholder warning on the property list and Compare pages.
+- [x] Warn when levies or rates are blank.
+- [ ] Flag the stress test defaults on the Rules page.
 - [ ] Tell the user when saved prime or SARS rates differ from the current ones.
 - [ ] Add lines or hints for the bank service fee, bond cancellation and compliance certificates.
 - [ ] Say when more than one IRR is possible.

@@ -88,6 +88,7 @@ describe('findUniversities', () => {
     const { findUniversities } = await load()
     const group = await findUniversities('key', place)
     expect(group.items.map(({ name }) => name)).toEqual(['UP'])
+    expect(group.title).toBe('Well-known universities (may be incomplete)')
     expect(await findUniversities('key', place)).toEqual(group)
     expect(findNearby).toHaveBeenCalledTimes(1)
   })

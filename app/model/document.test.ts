@@ -154,6 +154,13 @@ describe('saved document', () => {
     expect(confirmed).toEqual([])
     expect(properties[0]?.overrides).toEqual({ depositPct: 20 })
   })
+  it('keeps the sources of known settings, and loads files saved before there were any', () => {
+    const defaultSources = { depositPct: 'Bank quote', occupancyPct: 5, other: 'Unknown' }
+    expect(roundTrip({ ...emptyDocument(), defaultSources }).defaultSources).toEqual({
+      depositPct: 'Bank quote',
+    })
+    expect(roundTrip({ ...emptyDocument(), defaultSources: undefined }).defaultSources).toEqual({})
+  })
   it('loads files saved before there were destinations', () => {
     expect(roundTrip({ ...emptyDocument(), destinations: undefined }).destinations).toEqual([])
   })

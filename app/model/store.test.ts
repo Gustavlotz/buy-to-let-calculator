@@ -4,14 +4,21 @@ import { nextTick } from 'vue'
 import { ESSENTIAL_KEYS, emptyChecklist } from './checklist'
 import { emptyDocument, parseDocument } from './document'
 import {
+  acceptedWithoutSource,
   addDestination,
   addProperty,
+  analyseProperty,
+  confirmSetting,
+  describeUnsourced,
   doc,
   exportDocument,
   importDocument,
   removeDestination,
   reviewProperty,
+  setAssumption,
+  setDefaultSource,
   setOverride,
+  unconfirmedSettings,
   updateCheck,
   updateProperty,
   updateScore,
@@ -92,6 +99,62 @@ describe('store', () => {
   })
 })
 
+describe('figures without a source', () => {
+  beforeEach(() => {
+    doc.value = emptyDocument()
+    addProperty()
+  })
+
+  const describeFirst = () => describeUnsourced(doc.value.properties[0]!)
+
+  const SUNDRIES = 'Attorney sundries are an estimate.'
+  const acceptAll = () => {
+    for (const key of unconfirmedSettings()) confirmSetting(key)
+  }
+
+  it('counts accepted defaults apart from the ones still waiting', () => {
+    doc.value.rules.limits.mustSurviveBad = false
+    const [first, ...others] = unconfirmedSettings()
+    const total = others.length + 1
+    expect(describeFirst()).toBe(`${total} default assumptions: unsourced placeholder. ${SUNDRIES}`)
+    confirmSetting(first!)
+    expect(describeFirst()).toBe(
+      `${total - 1} default assumptions: unsourced placeholder. 1 default assumption: accepted, no source. ${SUNDRIES}`,
+    )
+    acceptAll()
+    expect(describeFirst()).toBe(`${total} default assumptions: accepted, no source. ${SUNDRIES}`)
+  })
+  it('keeps the label until the value changes or has a source', () => {
+    acceptAll()
+    const property = doc.value.properties[0]!
+    const isLabelled = () => acceptedWithoutSource(property).includes('depositPct')
+    const { depositPct } = doc.value.assumptions
+    setAssumption('depositPct', depositPct)
+    expect(isLabelled()).toBe(true)
+    setAssumption('depositPct', depositPct + 5)
+    expect(isLabelled()).toBe(false)
+    setOverride(property, 'depositPct', depositPct)
+    expect(isLabelled()).toBe(true)
+    setOverride(property, 'depositPct', depositPct + 1)
+    expect(isLabelled()).toBe(false)
+    setOverride(property, 'depositPct', undefined)
+    setAssumption('depositPct', depositPct)
+    setDefaultSource('depositPct', ' ')
+    expect(isLabelled()).toBe(true)
+    setDefaultSource('depositPct', 'Bank quote')
+    expect(isLabelled()).toBe(false)
+  })
+  it('names the bad case until all its figures are changed', () => {
+    const text = 'The bad case uses unsourced default figures.'
+    const { bad } = doc.value.rules.stress
+    expect(describeFirst()).toContain(text)
+    Object.assign(bad, { rateChangePct: 4, emptyMonths: 2, specialLevy: 30_000 })
+    expect(describeFirst()).toContain(text)
+    bad.valueGrowthPct = 1
+    expect(describeFirst()).not.toContain(text)
+  })
+})
+
 describe('overall verdict', () => {
   const property = () => doc.value.properties[0]!
   const { limits } = emptyDocument().rules
@@ -117,9 +180,20 @@ describe('overall verdict', () => {
     updateProperty(property(), { [key]: null })
     expect(review()).toMatchObject({ verdict: 'incomplete', missing: [name] })
   })
+  it('gives the calculator no pass while levies or rates are blank', () => {
+    const calculator = () => analyseProperty(property())?.verdict
+    expect(calculator()).toBe('pass')
+    updateProperty(property(), { levies: null })
+    expect(calculator()).toBe('incomplete')
+    updateProperty(property(), { levies: 0, rates: null })
+    expect(calculator()).toBe('incomplete')
+    doc.value.rules.limits.maxUpfront = 0
+    expect(calculator()).toBe('fail')
+  })
   it('passes without levies when there is no body corporate', () => {
     updateProperty(property(), { levies: null, noBodyCorporate: true })
     expect(review().verdict).toBe('pass')
+    expect(analyseProperty(property())?.verdict).toBe('pass')
   })
   it('is incomplete with no rules, or with a rule that needs a limit', () => {
     doc.value.rules.limits = { ...limits, mustSurviveBad: false }

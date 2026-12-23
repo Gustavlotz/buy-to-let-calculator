@@ -78,7 +78,7 @@ export const METRICS = {
 export const VERDICTS: Record<Verdict, { icon: string; label: string }> = {
   pass: { icon: '✓', label: 'Passes your rules' },
   fail: { icon: '✕', label: 'Fails a rule' },
-  incomplete: { icon: '?', label: 'Rules need limits' },
+  incomplete: { icon: '?', label: 'Incomplete' },
   none: { icon: '–', label: 'No rules set' },
 }
 

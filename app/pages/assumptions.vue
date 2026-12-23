@@ -5,9 +5,19 @@ import SettingField from '../components/SettingField.vue'
 import { officialTariffSources } from '../config/officialTariffs'
 import { TAX_SOURCES } from '../config/tax'
 import { SETTING_GROUPS, type Setting } from '../model/fields'
-import { confirmSetting, doc, setAssumption, unconfirmedSettings } from '../model/store'
+import {
+  acceptedDefaults,
+  acceptedWithoutSource,
+  confirmSetting,
+  doc,
+  setAssumption,
+  setDefaultSource,
+  unconfirmedSettings,
+} from '../model/store'
 
 const waiting = computed(() => unconfirmedSettings())
+const accepted = computed(() => acceptedDefaults())
+const unsourced = computed(() => acceptedWithoutSource().length)
 const groups = computed(() =>
   SETTING_GROUPS.map(({ title, settings }) => {
     const shown = settings.filter((s) => !s.owner || s.owner === doc.value.assumptions.owner)
@@ -32,6 +42,10 @@ const sources = [...officialTariffSources, ...TAX_SOURCES]
         placeholder. Change each one to your own figure, or accept it.
       </template>
       <template v-else>You have changed or accepted every placeholder.</template>
+      <template v-if="unsourced">
+        {{ unsourced }} {{ unsourced === 1 ? 'setting is' : 'settings are' }} accepted, no source.
+        Change the value or add a source to remove that label.
+      </template>
     </output>
     <RingFenceWarning :assumptions="doc.assumptions" />
 
@@ -54,8 +68,12 @@ const sources = [...officialTariffSources, ...TAX_SOURCES]
           :setting="setting"
           :value="doc.assumptions[setting.key]"
           :is-placeholder="waiting.includes(setting.key)"
+          :source="
+            accepted.includes(setting.key) ? (doc.defaultSources[setting.key] ?? '') : undefined
+          "
           @change="setAssumption(setting.key, $event)"
           @accept="confirmSetting(setting.key)"
+          @source="setDefaultSource(setting.key, $event)"
         />
       </div>
     </section>

@@ -14,8 +14,14 @@ const props = defineProps<{
   /** The shared value. Giving it makes this an override that may be blank. */
   shared?: Value
   isPlaceholder?: boolean
+  /** Where the default comes from, or '' without a source. Given only for an accepted default. */
+  source?: string
 }>()
-const emit = defineEmits<{ change: [value: Value | undefined]; accept: [] }>()
+const emit = defineEmits<{
+  change: [value: Value | undefined]
+  accept: []
+  source: [text: string]
+}>()
 
 const id = useId()
 const isOverride = computed(() => props.shared !== undefined)
@@ -59,5 +65,21 @@ function onSelect(event: Event): void {
         Accept<span class="sr-only"> {{ setting.label }}</span>
       </button>
     </p>
+    <template v-if="source !== undefined">
+      <p v-if="!source.trim()" class="placeholder-tag"><span>Accepted, no source</span></p>
+      <div class="field source">
+        <label :for="`${id}-source`">
+          Source<span class="sr-only"> for {{ setting.label }}</span>
+        </label>
+        <div class="control">
+          <input
+            :id="`${id}-source`"
+            :value="source"
+            autocomplete="off"
+            @input="emit('source', ($event.target as HTMLInputElement).value)"
+          />
+        </div>
+      </div>
+    </template>
   </div>
 </template>

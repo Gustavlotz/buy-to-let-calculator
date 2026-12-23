@@ -3,7 +3,7 @@ import SearchStatus from '../SearchStatus.vue'
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import { useAreaSearch } from './areaSearch'
-import { errorText, formatCount } from '../../format'
+import { errorText, formatCount, formatPercent } from '../../format'
 import type { Place } from '../../location/shared'
 import { findJobs, JOBS_RADIUS_KM, type NearbyJobs } from '../../location/jobs'
 
@@ -30,14 +30,17 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Counting jobs
         {{ describeCount(result.nearby.jobs) }} formal jobs within {{ JOBS_RADIUS_KM }} km.
       </p>
       <p v-else class="finding">There are no job figures for this location.</p>
+      <p v-if="result.nearby.unplacedShare !== undefined" class="note">
+        Not counted: {{ formatPercent(result.nearby.unplacedShare) }} of the formal jobs in this
+        metro have no known location.
+      </p>
       <p class="warning">
         Figures are for the {{ result.nearby.year }} tax year, from the
         <a href="https://spatialtaxdata.org.za" target="_blank" rel="noopener noreferrer"
           >Spatial Tax Panel<span class="sr-only"> in a new tab</span></a
         >
         of the National Treasury and the HSRC. They cover seven metros and are estimates. The count
-        leaves out informal work, jobs whose location is not known and jobs across the metro's
-        border, so it is likely too low.
+        also leaves out informal work and jobs across the metro's border, so it is likely too low.
       </p>
     </template>
     <AreaNote

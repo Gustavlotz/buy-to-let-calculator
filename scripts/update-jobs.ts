@@ -4,7 +4,7 @@
  * If anything goes wrong the saved list stays as it was, and the next run tries again.
  */
 import type { JobsList } from '../app/location/jobs/index.ts'
-import { findYear, LIST_VERSION, METROS, readAreas } from './jobsList.ts'
+import { findYear, LIST_VERSION, METROS, readMetro } from './jobsList.ts'
 import { isCheckDue, readSaved, save } from './savedList.ts'
 
 const API = 'https://api.spatialtaxdata.org.za/api/'
@@ -27,20 +27,20 @@ async function downloadMetro(metro: string, year: number) {
     spatial: 'hex7',
     output: 'fte',
   })
-  return readAreas(await download(`map-explorer/?${query}`))
+  return readMetro(await download(`map-explorer/?${query}`))
 }
 
 async function update(): Promise<string> {
   const year = findYear(await download('metro-year/'))
-  const areas = await Promise.all(METROS.map((metro) => downloadMetro(metro, year)))
+  const metros = await Promise.all(METROS.map((metro) => downloadMetro(metro, year)))
   const list: JobsList = {
     version: LIST_VERSION,
     checkedOn: new Date().toISOString(),
     year,
-    areas: areas.flat(),
+    metros,
   }
   await save(FILE, list)
-  return `saved ${list.areas.length} areas for ${year}.`
+  return `saved ${metros.flatMap(({ areas }) => areas).length} areas for ${year}.`
 }
 
 const saved = await readSaved<JobsList>(FILE)

@@ -38,12 +38,13 @@ describe('compare page', () => {
     updateCheck(doc.value.properties[0]!, 'inspection', { status: 'concern' })
     const cells = mountPage()
       .findAll('tbody tr')
-      .slice(0, 3)
+      .slice(0, 4)
       .map((row) => row.get('td').text())
     expect(cells[0]).toMatch(
       /^\? Incomplete\s*Missing: levies, rates and taxes,.*14 essential checks$/,
     )
-    expect(cells.slice(1)).toEqual(['21 (14 essential)', '1'])
+    expect(cells[1]).toContain('Attorney sundries are an estimate')
+    expect(cells.slice(2)).toEqual(['21 (14 essential)', '1'])
   })
   it('shows at most five, and another only after one is unticked', async () => {
     addDeals({ A: 9_000, B: 9_000, C: 9_000, D: 9_000, E: 9_000, F: 9_000 })

@@ -4,6 +4,7 @@ import { formatPercent, formatRate } from '../../format'
 import {
   crimeChange,
   crimeTrends,
+  firstYearWithFigures,
   newStationsNear,
   type CrimeList,
   type CrimeStation,
@@ -13,6 +14,7 @@ const { list, station } = defineProps<{ list: CrimeList; station: CrimeStation }
 
 const [WIDTH, HEIGHT] = [90, 22]
 const trends = computed(() => crimeTrends(list, station))
+const firstYear = computed(() => firstYearWithFigures(list.years, station))
 const latestYear = computed(() => list.years.at(-1) ?? 0)
 
 /** 2025 becomes "2025/26". */
@@ -44,6 +46,11 @@ function toPoints(counts: (number | null)[]): string {
 </script>
 
 <template>
+  <p class="note period">
+    Cases reported from April {{ latestYear }} to March {{ latestYear + 1 }}, compared with the same
+    months 5 and 10 years earlier.
+    <template v-if="firstYear">The lines start in April {{ firstYear }}.</template>
+  </p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Change in reported crime">
     <table>
       <thead>

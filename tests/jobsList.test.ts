@@ -1,6 +1,6 @@
 import { gridDisk } from 'h3-js'
 import { describe, expect, it } from 'vitest'
-import { findYear, readAreas } from '../scripts/jobsList.ts'
+import { findYear, readMetro } from '../scripts/jobsList.ts'
 
 const CAPE_TOWN = '87ad36000ffffff'
 const rows = (display: unknown = 12.4) =>
@@ -15,29 +15,31 @@ describe('findYear', () => {
   })
 })
 
-describe('readAreas', () => {
+describe('readMetro', () => {
   it('turns hexagons into points with whole jobs', () => {
-    const [first] = readAreas(rows())
+    const [first] = readMetro(rows()).areas
     expect(first?.jobs).toBe(12)
     expect(first?.latitude).toBeCloseTo(-33.9, 0)
     expect(first?.longitude).toBeCloseTo(18.5, 0)
   })
   it('counts a hidden number as none, but keeps the area', () => {
-    const areas = readAreas(rows('<10'))
+    const { unplacedShare, areas } = readMetro(rows('<10'))
     expect(areas).toHaveLength(127)
     expect(areas.every(({ jobs }) => jobs === 0)).toBe(true)
+    expect(unplacedShare).toBe(0)
   })
-  it('leaves out rows without a hexagon', () => {
-    expect(
-      readAreas([...rows(), { hex7: 'Unknown Sub-Municipal Location', display: 5 }, null]),
-    ).toHaveLength(127)
+  it('gives the share of the jobs without a hexagon', () => {
+    const unplaced = { hex7: 'Unknown Sub-Municipal Location', display: 127 }
+    const { unplacedShare, areas } = readMetro([...rows(3), unplaced, null])
+    expect(unplacedShare).toBe(0.25)
+    expect(areas).toHaveLength(127)
   })
   it('rejects counts that it cannot read', () => {
-    expect(() => readAreas(rows('many'))).toThrow('not a number')
-    expect(() => readAreas(rows(-1))).toThrow('not a number')
+    expect(() => readMetro(rows('many'))).toThrow('not a number')
+    expect(() => readMetro(rows(-1))).toThrow('not a number')
   })
   it('rejects a list that is too short or not a list', () => {
-    expect(() => readAreas(rows().slice(0, 99))).toThrow('only 99 areas')
-    expect(() => readAreas({ detail: 'produced no data' })).toThrow('did not send a list')
+    expect(() => readMetro(rows().slice(0, 99))).toThrow('only 99 areas')
+    expect(() => readMetro({ detail: 'produced no data' })).toThrow('did not send a list')
   })
 })

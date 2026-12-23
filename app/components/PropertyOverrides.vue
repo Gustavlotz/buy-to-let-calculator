@@ -2,11 +2,22 @@
 import { computed } from 'vue'
 import type { Property } from '../model/document'
 import { SETTING_GROUPS } from '../model/fields'
-import { assumptionsFor, doc, setOverride } from '../model/store'
+import {
+  acceptedDefaults,
+  assumptionsFor,
+  doc,
+  setDefaultSource,
+  setOverride,
+} from '../model/store'
 import SettingField from './SettingField.vue'
 
 const { property } = defineProps<{ property: Property }>()
 
+/** Accepted defaults that only this property uses, so the Assumptions page has no source field. */
+const accepted = computed(() => {
+  const shared = acceptedDefaults()
+  return acceptedDefaults(property).filter((key) => !shared.includes(key))
+})
 const groups = computed(() => {
   const { owner } = assumptionsFor(property)
   return SETTING_GROUPS.map((group) => {
@@ -38,7 +49,11 @@ const groups = computed(() => {
           :setting="setting"
           :value="property.overrides[setting.key]"
           :shared="doc.assumptions[setting.key]"
+          :source="
+            accepted.includes(setting.key) ? (doc.defaultSources[setting.key] ?? '') : undefined
+          "
           @change="setOverride(property, setting.key, $event)"
+          @source="setDefaultSource(setting.key, $event)"
         />
       </div>
     </details>
