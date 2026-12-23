@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../SearchStatus.vue'
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import BlueDropScore from './BlueDropScore.vue'
@@ -63,12 +64,7 @@ const formatDay = (time = '') =>
     description="How well the municipality manages the water, and interruptions to the supply."
   >
     <BlueDropScore :place="place" />
-    <output class="note" :class="{ error: result?.problem }" aria-label="Water search">{{
-      result?.problem ?? status
-    }}</output>
-    <div v-if="result?.problem" class="actions">
-      <button type="button" class="button" @click="load">Try again</button>
-    </div>
+    <SearchStatus label="Water search" :status="status" :problem="result?.problem" @retry="load" />
     <p v-if="result?.suburb === null" class="finding">
       There is no outage data for this location. Only Cape Town's suburbs have it. Ask the agent and
       the neighbours how often the water is off.

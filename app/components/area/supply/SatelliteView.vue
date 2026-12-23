@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import SearchStatus from '../../SearchStatus.vue'
 import { errorText, formatDay } from '../../../format'
 import type { Place } from '../../../location/shared'
 import {
@@ -41,12 +42,12 @@ watch(result, () => {
 </script>
 
 <template>
-  <output class="note" :class="{ error: result?.problem }" aria-label="Satellite search">{{
-    result?.problem ?? status
-  }}</output>
-  <div v-if="result?.problem" class="actions">
-    <button type="button" class="button" @click="load">Try again</button>
-  </div>
+  <SearchStatus
+    label="Satellite search"
+    :status="status"
+    :problem="result?.problem"
+    @retry="load"
+  />
   <p v-if="result?.views && !views.length" class="finding">
     No clear satellite photo was found for this location.
   </p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../SearchStatus.vue'
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import { useAreaSearch } from './areaSearch'
@@ -23,12 +24,7 @@ const { result, status, load } = useAreaSearch(() => props.place, 'Counting jobs
 
 <template>
   <AreaModule title="Jobs" description="How much work there is nearby.">
-    <output class="note" :class="{ error: result?.problem }" aria-label="Job search">{{
-      result?.problem ?? status
-    }}</output>
-    <div v-if="result?.problem" class="actions">
-      <button type="button" class="button" @click="load">Try again</button>
-    </div>
+    <SearchStatus label="Job search" :status="status" :problem="result?.problem" @retry="load" />
     <template v-if="result?.nearby">
       <p v-if="result.nearby.jobs !== null" class="finding">
         {{ describeCount(result.nearby.jobs) }} formal jobs within {{ JOBS_RADIUS_KM }} km.
