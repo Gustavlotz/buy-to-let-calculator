@@ -84,7 +84,7 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 |---|---|---|
 | Planned developments | Live for Cape Town and Johannesburg | No source found for Tshwane, Ekurhuleni, Durban or smaller towns, after a short search |
 | Construction on the ground | Live for Cape Town | OpenStreetMap, `building=construction` and `landuse=construction`. Not tested: Overpass was too busy. Would have to join the saved transport download |
-| Rental competition, units for sale | Counted by hand | Property24 and Private Property have no public API, only scrapers, and the spec rules out scraping. Ask them for a data licence |
+| Rental competition, units for sale | Counted by hand | Property24 and Private Property have no public API, only scrapers. Their terms and `robots.txt` have not been checked; scrape only if they allow it. Otherwise ask for a data licence |
 | How fast they let | Live for the Western Cape from FindHomes, with estate agents from Google. The owner's own figure is entered by hand | FindHomes plans to cover other provinces; then extend the check in `lettingSpeed.ts`. Its MCP server needs a paid account. TPN, PayProp and Lightstone: no public API found |
 
 - **To make a hand count live:** add a source to `app/location/supply/` that returns the number, and show it in place of `HandCount.vue`. The saved counts are in `supplyChecks`, each with its date.
@@ -98,6 +98,7 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 - Rent comes off first; only the shortfall is split between the trust and the individual.
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
+- Scraping is fine, unless the site does not allow it (2026-12-23). Before adding a source, read its terms and `robots.txt`, and note in the README what they say and the date.
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
 - The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).
 - Publish all the area data, including transport, in the built site without asking the sources for permission (2026-12-22).
@@ -109,7 +110,7 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 The full text is in the original Claude Code chat. This is a summary of it.
 
 - **Goal:** model, stress test and compare South African buy-to-let properties bought by a trust, with one individual funding the shortfall. Decision support, not tax or financial advice.
-- **Stack:** Vue 3, TypeScript, Vite, Vitest. "No backend, login or scraping." Core in `app/calc/` with no Vue imports; rates in `app/config/` with `source` and `checkedOn`.
+- **Stack:** Vue 3, TypeScript, Vite, Vitest. "No backend, login or scraping." The owner has since relaxed the scraping part (see "Decisions from the owner"). Core in `app/calc/` with no Vue imports; rates in `app/config/` with `source` and `checkedOn`.
 - **Storage:** one JSON document `{ schemaVersion, assumptions, rules, properties[] }`, autosaved to localStorage in try/catch, with import and export. Store inputs and overrides only; recalculate results. (`confirmed` was added to track accepted placeholders.)
 - **Outputs:** gross and net yield, monthly cash flow in year 1 before and after tax, break-even rent, total cash invested, equity by year, after-tax IRR, profit on exit, maximum offer price at the hurdle return. A property view (all cash) and a funder view (the individual's cash only). Loan money counts as received only when repaid.
 - **Stress tests:** base, best and bad side by side, editable. Bad defaults: bond rate +3 points, 3 empty months in year 1, a special levy, no price growth.
