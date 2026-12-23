@@ -8,10 +8,13 @@ import {
   findHomesForSale,
   findLettingAgents,
   findLettingSpeed,
+  findSatelliteViews,
+  findVacantLand,
   type Development,
   type Developments,
   type HomesForSale,
   type LettingSpeed,
+  type VacantLand,
 } from '../../location/supply'
 import { emptyProperty } from '../../model/document'
 import SupplyModule from './SupplyModule.vue'
@@ -19,6 +22,8 @@ import SupplyModule from './SupplyModule.vue'
 vi.mock(import('../../location/supply'), async (original) => ({
   ...(await original()),
   findBuildingSites: vi.fn<typeof findBuildingSites>(),
+  findSatelliteViews: vi.fn<typeof findSatelliteViews>(),
+  findVacantLand: vi.fn<typeof findVacantLand>(),
   findDevelopments: vi.fn<typeof findDevelopments>(),
   findHomesForSale: vi.fn<typeof findHomesForSale>(),
   findLettingAgents: vi.fn<typeof findLettingAgents>(),
@@ -41,6 +46,7 @@ const developments: Developments = {
   area: 'MOWBRAY and 2 suburbs within 1 km',
   planned: [flats],
   building: [],
+  finished: [],
   updatedOn: '2026-09-01',
   caveat: 'Some may be finished.',
   sources: [{ name: 'The City', url: 'https://city.test' }],
@@ -80,6 +86,19 @@ const sites = [
     items: [{ placeId: 'way/1', name: 'The Modern', url: 'https://maps.test', distanceKm: 0.2 }],
   },
 ]
+const land: VacantLand = {
+  radiusKm: 1,
+  groups: [
+    { use: 'Mixed Use', count: 2, hectares: 40.4 },
+    { use: 'Commercial', count: 1, hectares: 0.3 },
+  ],
+  caveat: 'Some may be built on.',
+  source: { name: 'The land list', url: 'https://land.test' },
+}
+const views = {
+  latest: { day: '2026-12-15', url: 'https://photos.test/new.png' },
+  yearAgo: { day: '2025-12-15', url: 'https://photos.test/old.png' },
+}
 const plainText = (wrapper: { text: () => string }) => wrapper.text().replaceAll(/\s+/g, ' ')
 const checks = emptyProperty().supplyChecks
 const mountModule = async (changes: object = {}) => {
@@ -94,6 +113,8 @@ describe('SupplyModule', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-23T10:00:00Z'), toFake: ['Date'] })
     vi.mocked(findBuildingSites).mockReset().mockResolvedValue(sites)
+    vi.mocked(findVacantLand).mockReset().mockResolvedValue(land)
+    vi.mocked(findSatelliteViews).mockReset().mockResolvedValue(views)
     vi.mocked(findDevelopments).mockReset().mockResolvedValue(developments)
     vi.mocked(findHomesForSale).mockReset().mockResolvedValue(homes)
     vi.mocked(findLettingSpeed).mockReset().mockResolvedValue(speed)
@@ -107,6 +128,8 @@ describe('SupplyModule', () => {
     const wrapper = await mountModule({ place: null, area: '' })
     expect(findDevelopments).not.toHaveBeenCalled()
     expect(findBuildingSites).not.toHaveBeenCalled()
+    expect(findVacantLand).not.toHaveBeenCalled()
+    expect(findSatelliteViews).not.toHaveBeenCalled()
     expect(findHomesForSale).not.toHaveBeenCalled()
     expect(findLettingSpeed).not.toHaveBeenCalled()
     expect(findLettingAgents).not.toHaveBeenCalled()
@@ -145,7 +168,7 @@ describe('SupplyModule', () => {
     const url = (await mountModule({ area: ' Mowbray ' })).get('a').attributes('href') ?? ''
     expect(new URL(url).searchParams.get('q')).toBe('site:property24.com to rent Mowbray')
     const wrapper = await mountModule({ area: ' ' })
-    expect(wrapper.html()).not.toContain('google.com')
+    expect(wrapper.html()).not.toContain('google.com/search')
     expect(wrapper.text()).toContain("Fill in the property's area")
   })
   it('shows how fast homes let, with the credit and the agents', async () => {
@@ -280,20 +303,97 @@ describe('SupplyModule', () => {
     expect(search.text()).toBe('')
     expect(wrapper.text()).toContain('ERF 1 MOWBRAY')
   })
-  it('shows building sites where the city has no plans', async () => {
-    vi.mocked(findDevelopments).mockResolvedValue(null)
+  it('shows what was finished lately, where the city says so', async () => {
+    const finished = [{ ...flats, stage: 'finished', expected: null }]
+    vi.mocked(findDevelopments).mockResolvedValueOnce({ ...developments, finished })
     const text = plainText(await mountModule())
+    expect(text).toContain('Finished there in the last 2 years:')
+    expect(text).toContain('NEW FLATS, finished 09 Jun 2026')
+    vi.mocked(findDevelopments).mockResolvedValueOnce({ ...developments, finished: null })
+    expect(plainText(await mountModule())).not.toContain('Finished there')
+  })
+  it('shows building sites and vacant land where the city has no plans', async () => {
+    vi.mocked(findDevelopments).mockResolvedValue(null)
+    const wrapper = await mountModule()
+    const text = plainText(wrapper)
     expect(text).toContain('The Modern')
     expect(text).toContain('OpenStreetMap contributors')
+    expect(text).toContain('Mixed Use: 2, about 40 ha')
+    expect(text).toContain('Commercial: 1, under 1 hectare')
+    expect(wrapper.find('a[href="https://land.test"]').exists()).toBe(true)
   })
-  it('explains a failed building site search and tries again', async () => {
-    vi.mocked(findBuildingSites).mockRejectedValueOnce(new Error('No list'))
+  it('says when no vacant land is listed, or there is no list', async () => {
+    vi.mocked(findVacantLand).mockResolvedValueOnce({ ...land, groups: [] })
+    expect(plainText(await mountModule())).toContain('No vacant land is listed within')
+    vi.mocked(findVacantLand).mockResolvedValueOnce(null)
+    expect(plainText(await mountModule())).toContain('no city list of vacant land')
+  })
+  it('shows the building sites while the vacant land is still loading', async () => {
+    let finish: (found: VacantLand) => void = () => {}
+    vi.mocked(findVacantLand).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
     const wrapper = await mountModule()
-    const search = wrapper.get('output[aria-label="Building site search"]')
-    expect(search.text()).toBe('No list')
+    const search = wrapper.get('output[aria-label="Vacant land search"]')
+    expect(wrapper.text()).toContain('The Modern')
+    expect(search.text()).toBe('Looking for vacant land…')
+    finish(land)
+    await flushPromises()
+    expect(search.text()).toBe('')
+    expect(plainText(wrapper)).toContain('Mixed Use')
+  })
+  it.each([
+    ['Building site search', findBuildingSites, 'The Modern', 'Mixed Use'],
+    ['Vacant land search', findVacantLand, 'Mixed Use', 'The Modern'],
+  ])('explains a failed %s, keeps the other, and tries again', async (label, find, own, other) => {
+    vi.mocked<(place: Place) => Promise<unknown>>(find).mockRejectedValueOnce(new Error('Down'))
+    const wrapper = await mountModule()
+    const search = wrapper.get(`output[aria-label="${label}"]`)
+    expect(search.text()).toBe('Down')
+    expect(plainText(wrapper)).toContain(other)
+    expect(plainText(wrapper)).not.toContain(own)
+    expect(plainText(wrapper)).not.toContain('no city list of vacant land')
     await wrapper.get('.actions button').trigger('click')
     await flushPromises()
     expect(search.text()).toBe('')
-    expect(wrapper.text()).toContain('The Modern')
+    expect(plainText(wrapper)).toContain(own)
+    const others = [findBuildingSites, findVacantLand].filter((item) => item !== find)
+    for (const item of others) expect(item).toHaveBeenCalledTimes(1)
+  })
+  it('shows the older photo beside the newest, with their dates', async () => {
+    const wrapper = await mountModule()
+    expect(wrapper.findAll('figcaption').map((day) => day.text())).toEqual([
+      '15 Dec 2025',
+      '15 Dec 2026',
+    ])
+    expect(plainText(wrapper)).toContain('Contains modified Copernicus Sentinel data')
+    expect(wrapper.find('a[href*="basemap=satellite"]').exists()).toBe(true)
+    await wrapper.get('img').trigger('error')
+    expect(wrapper.findAll('img')).toHaveLength(1)
+    expect(wrapper.text()).toContain('This photo did not load.')
+  })
+  it('still links to Google when there is no clear photo', async () => {
+    vi.mocked(findSatelliteViews).mockResolvedValue({ latest: null, yearAgo: null })
+    const wrapper = await mountModule()
+    expect(wrapper.text()).toContain('No clear satellite photo was found')
+    expect(wrapper.find('a[href*="basemap=satellite"]').exists()).toBe(true)
+  })
+  it('says which photo is missing', async () => {
+    vi.mocked(findSatelliteViews).mockResolvedValueOnce({ ...views, latest: null })
+    expect(plainText(await mountModule())).toContain('This one is about a year old.')
+    vi.mocked(findSatelliteViews).mockResolvedValueOnce({ ...views, yearAgo: null })
+    expect(plainText(await mountModule())).toContain('No clear photo from a year ago')
+  })
+  it('explains a failed photo search and tries again', async () => {
+    vi.mocked(findSatelliteViews).mockRejectedValueOnce(new Error('Photos down'))
+    const wrapper = await mountModule()
+    const search = wrapper.get('output[aria-label="Satellite search"]')
+    expect(search.text()).toBe('Photos down')
+    await wrapper.get('.actions button').trigger('click')
+    await flushPromises()
+    expect(search.text()).toBe('')
+    expect(wrapper.findAll('img')).toHaveLength(2)
   })
 })

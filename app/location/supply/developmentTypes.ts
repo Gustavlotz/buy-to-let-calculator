@@ -23,6 +23,8 @@ export interface Developments {
   planned: Development[]
   /** Null when the source does not say what is being built. */
   building: Development[] | null
+  /** Homes completed recently. Null when the source does not say. */
+  finished: Development[] | null
   /** When the source last changed, if it says. */
   updatedOn: string | null
   caveat: string
