@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
-import ConstructionNearby from './supply/ConstructionNearby.vue'
 import LettingSpeed from './supply/LettingSpeed.vue'
-import PlannedDevelopments from './supply/PlannedDevelopments.vue'
+import NewDevelopments from './supply/NewDevelopments.vue'
 import RentalCompetition from './supply/RentalCompetition.vue'
 import UnitsForSale from './supply/UnitsForSale.vue'
 import type { Place } from '../../location/shared'
@@ -20,8 +19,7 @@ const notes = defineModel<string>('notes', { required: true })
     <RentalCompetition :place="place" />
     <LettingSpeed :place="place" />
     <UnitsForSale :place="place" />
-    <PlannedDevelopments :place="place" />
-    <ConstructionNearby :place="place" />
+    <NewDevelopments :place="place" />
     <AreaNote
       v-model="notes"
       label="What you know about supply there"

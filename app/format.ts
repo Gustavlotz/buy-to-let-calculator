@@ -57,6 +57,10 @@ export function formatMinutes(minutes: number): string {
   return rest === 0 ? `${hours}${NBSP}h` : `${hours}${NBSP}h ${rest}${NBSP}min`
 }
 
+/** "2026-12-23" becomes "23 Dec 2026". */
+export const formatDay = (day: string): string =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-ZA', { timeZone: 'UTC', dateStyle: 'medium' })
+
 /** Plain number for a text field: 10.75 becomes "10,75". */
 export function formatInput(value: number | null): string {
   if (value === null) return ''
