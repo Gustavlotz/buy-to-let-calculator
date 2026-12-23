@@ -64,6 +64,8 @@ export interface Property {
   supplyNotes: string
   supplyChecks: Record<SupplyKey, HandCheck>
   isNewBuild: boolean
+  /** Rules out the body corporate checks, and levies are then not required. */
+  noBodyCorporate: boolean
   overrides: Partial<Assumptions>
   scores: Record<ScoreKey, { score: number | null; note: string }>
   checklist: Checklist
@@ -125,6 +127,7 @@ export function emptyProperty(): Property {
       forSale: { value: null, checkedOn: '' },
     },
     isNewBuild: false,
+    noBodyCorporate: false,
     overrides: {},
     scores: Object.fromEntries(
       SCORES.map(({ key }) => [key, { score: null, note: '' }]),
@@ -323,6 +326,7 @@ function readProperty(value: unknown, path: string): Property {
     supplyChecks: readSupplyChecks(source.supplyChecks, `${path}.supplyChecks`),
     checklist: readChecklist(source.checklist, `${path}.checklist`),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
+    noBodyCorporate: readFlag(source, 'noBodyCorporate', false, path),
     overrides: readSettings(
       asObject(source.overrides ?? {}, `${path}.overrides`),
       `${path}.overrides`,

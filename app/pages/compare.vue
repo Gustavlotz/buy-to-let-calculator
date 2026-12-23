@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { Analysis } from '../calc/analyse'
 import VerdictBadge from '../components/VerdictBadge.vue'
 import { formatRand, isNegative } from '../format'
-import { describeReview, describeUnchecked } from '../model/checklist'
+import { describeMissing, describeReview, describeUnchecked } from '../model/checklist'
 import { SCORES } from '../model/fields'
 import { METRICS, describeRule, type Metric } from '../model/metrics'
 import { results, type PropertyResult } from '../model/store'
@@ -97,8 +97,9 @@ const ruleOf = (column: Column, key: string) =>
             <tbody>
               <tr>
                 <th scope="row">Overall verdict</th>
-                <td v-for="{ property, review } in columns" :key="property.id">
+                <td v-for="{ property, review } in columns" :key="property.id" class="verdict">
                   <VerdictBadge :verdict="review.verdict" :label="describeReview(review)" />
+                  <span class="muted">{{ describeMissing(review) }}</span>
                 </td>
               </tr>
               <tr>
@@ -209,11 +210,13 @@ td {
   font-weight: 600;
 }
 .rule,
-.score {
+.score,
+.verdict {
   white-space: normal;
 }
 .rule strong,
-.score .muted {
+.score .muted,
+.verdict .muted {
   display: block;
 }
 .rule.pass {

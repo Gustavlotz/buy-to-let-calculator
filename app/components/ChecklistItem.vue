@@ -5,6 +5,8 @@ import { localToday } from '../format'
 import {
   CHECK_COST_LIMITS,
   CHECK_STATUSES,
+  checklistInUse,
+  isRuledOut,
   needsNote,
   type Check,
   type CheckKey,
@@ -18,7 +20,8 @@ const { property, checkKey, label } = defineProps<{
   label: string
 }>()
 
-const check = computed(() => property.checklist[checkKey])
+const check = computed(() => checklistInUse(property)[checkKey])
+const ruledOut = computed(() => isRuledOut(property, checkKey))
 const lacksNote = computed(() => needsNote(check.value))
 const isOpen = ref(lacksNote.value)
 const id = `check-${checkKey}`
@@ -49,16 +52,17 @@ function onToggle(event: Event): void {
 </script>
 
 <template>
-  <div class="item">
+  <div class="item" role="group" :aria-labelledby="`${id}-label`">
     <div class="row">
-      <label :for="id">{{ label }}</label>
+      <label :id="`${id}-label`" :for="id">{{ label }}</label>
       <div class="control">
-        <select :id="id" v-model="status">
+        <select :id="id" v-model="status" :disabled="ruledOut">
           <option v-for="(text, key) in CHECK_STATUSES" :key="key" :value="key">{{ text }}</option>
         </select>
       </div>
     </div>
-    <details :open="isOpen" @toggle="onToggle">
+    <p v-if="ruledOut" class="muted">{{ check.note }}</p>
+    <details v-else :open="isOpen" @toggle="onToggle">
       <summary class="muted">
         {{ check.note || 'Details' }}<span class="sr-only"> for {{ label }}</span>
       </summary>

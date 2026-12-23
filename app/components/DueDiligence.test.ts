@@ -48,10 +48,36 @@ describe('due diligence checklist', () => {
     expect(wrapper.get('#check-agmMinutes-problem').text()).toBe('')
     expect(wrapper.text()).toContain('21 not checked')
   })
+  it('names the group of fields after its check', () => {
+    const group = mountChecklist()
+      .findAll('[role="group"]')
+      .find((row) => row.find('#check-inspection-note').exists())
+    expect(group?.attributes('aria-labelledby')).toBe('check-inspection-label')
+    expect(group?.get('#check-inspection-label').text()).toBe('Inspection')
+  })
   it('shows the verdict', async () => {
     const wrapper = mountChecklist()
     expect(wrapper.get('.badge').text()).toContain('Incomplete')
     await wrapper.get('#check-titleDeed').setValue('dealBreaker')
     expect(wrapper.get('.badge').text()).toContain('Fails')
+  })
+  it('rules out the body corporate checks and restores them', async () => {
+    updateCheck(current(), 'levyArrears', { status: 'dealBreaker', note: 'Large', cost: 500 })
+    const before = JSON.stringify(current().checklist)
+    const wrapper = mountChecklist()
+    const arrears = () => wrapper.get<HTMLSelectElement>('#check-levyArrears').element
+    expect(wrapper.get('.badge').text()).toContain('Fails')
+
+    await wrapper.get('#no-body-corporate').setValue(true)
+    expect(arrears()).toMatchObject({ value: 'notApplicable', disabled: true })
+    expect(wrapper.get('.badge').text()).toContain('Incomplete')
+    expect(wrapper.text()).toContain('14 not checked')
+    expect(wrapper.get('.missing').text()).toContain('7 essential checks')
+    expect(wrapper.get('.missing').text()).not.toContain('levies')
+
+    await wrapper.get('#no-body-corporate').setValue(false)
+    expect(arrears()).toMatchObject({ value: 'dealBreaker', disabled: false })
+    expect(wrapper.get<HTMLTextAreaElement>('#check-levyArrears-note').element.value).toBe('Large')
+    expect(JSON.stringify(current().checklist)).toBe(before)
   })
 })

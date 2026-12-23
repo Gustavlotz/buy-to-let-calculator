@@ -2,7 +2,13 @@ import { computed, ref, watch } from 'vue'
 import { analyse, type Analysis } from '../calc/analyse'
 import type { Assumptions } from '../calc/types'
 import { errorText } from '../format'
-import { reviewChecklist, type Check, type CheckKey, type Review } from './checklist'
+import {
+  checklistInUse,
+  reviewChecklist,
+  type Check,
+  type CheckKey,
+  type Review,
+} from './checklist'
 import {
   copyProperty,
   emptyDocument,
@@ -14,6 +20,7 @@ import {
   type Property,
 } from './document'
 import { SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
+import { missingFigures, missingLimits } from './missing'
 
 const STORAGE_KEY = 'rental-property-calculator'
 
@@ -198,9 +205,13 @@ export function analyseProperty(
   )
 }
 
-/** The overall verdict, from the checklist and the calculator rules. */
+/** The overall verdict, from the checklist, the figures and the calculator rules. */
 export const reviewProperty = (property: Property, analysis = analyseProperty(property)): Review =>
-  reviewChecklist(property.checklist, analysis?.verdict)
+  reviewChecklist(
+    checklistInUse(property),
+    [...missingFigures(property), ...missingLimits(doc.value.rules.limits)],
+    analysis?.verdict,
+  )
 
 export interface PropertyResult {
   property: Property

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { emptyChecklist } from './checklist'
-import { parseDocument } from './document'
+import { ESSENTIAL_KEYS, emptyChecklist } from './checklist'
+import { emptyDocument, parseDocument } from './document'
 import {
   addDestination,
   addProperty,
@@ -10,6 +10,7 @@ import {
   exportDocument,
   importDocument,
   removeDestination,
+  reviewProperty,
   setOverride,
   updateCheck,
   updateProperty,
@@ -88,5 +89,51 @@ describe('store', () => {
     setOverride(property, 'depositPct', undefined)
     await nextTick()
     expect(saved().overrides).toEqual({ bondRatePct: 11 })
+  })
+})
+
+describe('overall verdict', () => {
+  const property = () => doc.value.properties[0]!
+  const { limits } = emptyDocument().rules
+  const review = () => reviewProperty(property())
+
+  beforeEach(() => {
+    doc.value.properties = []
+    addProperty()
+    updateProperty(property(), { price: 1_000_000, rent: 10_000, levies: 0, rates: 0 })
+    for (const key of ESSENTIAL_KEYS) updateCheck(property(), key, { status: 'ok' })
+    doc.value.rules.limits = { ...limits, availableCash: 5_000_000, maxMonthlyShortfall: 100_000 }
+  })
+
+  it('passes with every figure, limit and essential check done', () => {
+    expect(review()).toMatchObject({ verdict: 'pass', missing: [] })
+  })
+  it.each([
+    ['price', 'asking price'],
+    ['rent', 'rent'],
+    ['levies', 'levies'],
+    ['rates', 'rates and taxes'],
+  ] as const)('is incomplete without %s', (key, name) => {
+    updateProperty(property(), { [key]: null })
+    expect(review()).toMatchObject({ verdict: 'incomplete', missing: [name] })
+  })
+  it('passes without levies when there is no body corporate', () => {
+    updateProperty(property(), { levies: null, noBodyCorporate: true })
+    expect(review().verdict).toBe('pass')
+  })
+  it('is incomplete with no rules, or with a rule that needs a limit', () => {
+    doc.value.rules.limits = { ...limits, mustSurviveBad: false }
+    expect(review()).toMatchObject({ verdict: 'incomplete', missing: ['at least one rule'] })
+    doc.value.rules.limits = { ...limits, maxMonthlyShortfall: 100_000 }
+    expect(review()).toMatchObject({ verdict: 'incomplete', missing: ['cash available (rules)'] })
+  })
+  it('fails on a failed rule or a deal-breaker, even with figures missing', () => {
+    updateProperty(property(), { rates: null })
+    doc.value.rules.limits.maxUpfront = 0
+    expect(review().verdict).toBe('fail')
+    doc.value.rules.limits.maxUpfront = null
+    updateProperty(property(), { price: null })
+    updateCheck(property(), 'safety', { status: 'dealBreaker' })
+    expect(review().verdict).toBe('fail')
   })
 })

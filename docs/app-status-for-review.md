@@ -72,7 +72,8 @@ In order of how much each could mislead someone:
 
 - 22 checks for each property, 15 of them essential. Each has a status, note, source, date and optional cost. They are entered by hand and **do not affect the returns**.
 - "Not applicable" without a note counts as not checked.
-- **Overall verdict:** "Fails" with any deal-breaker or failed rule, "Incomplete" while an essential check is not done, otherwise "Passes" with the number of concerns. Rules that are off or need limits do not stop it from passing; the rules have their own verdict beside it.
+- **Overall verdict:** "Fails" with any deal-breaker or failed rule, "Incomplete" while anything it needs is missing, otherwise "Passes" with the number of concerns. It needs the price, rent, levies and rates (0 is accepted), at least one rule, the limits those rules need, and every essential check. What is missing is listed next to the verdict.
+- **"No body corporate or HOA"** rules out the eight body corporate checks and makes levies optional for the verdict. The saved answers are kept and come back when it is turned off. Levies already entered still count in the returns.
 
 ### Other features
 
@@ -349,10 +350,10 @@ There is no CI: Git hooks run the checks on the developer's computer.
 
 ### Gaps
 
-- The only browser test adds a property, reloads and checks that it is still there. Compare, rules, import, export and the area modules have no browser test.
+- The two browser tests cover adding a property, and turning "No body corporate or HOA" on and off, each with a reload. Compare, rules, import, export and the area modules have no browser test.
 - Tests of the area modules use made-up responses. A source that changes its format will not fail any test.
 - The live sources and Google services were not called for this document. The project notes say the transport and travel features had not been tried with a real Google key; whether that has since changed is not recorded.
-- Import, export and unreadable saved data were checked by hand in Chrome, according to the project notes.
+- Exporting and importing a checklist has a unit test. Unreadable saved data was checked by hand in Chrome, according to the project notes.
 - The latest mutation report covers only five supply files. Tests caught 356 of 518 deliberate code changes (69%). It says nothing about the calculations.
 
 ## 11. Decisions already made

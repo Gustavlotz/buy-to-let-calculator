@@ -86,6 +86,8 @@ const keysWhere = (isWanted: (essential: boolean) => boolean): CheckKey[] =>
   )
 export const CHECK_KEYS = keysWhere(() => true)
 export const ESSENTIAL_KEYS = keysWhere((essential) => essential)
+const BODY_CORPORATE_KEYS = new Set<CheckKey>(CHECK_GROUPS[0].checks.map(({ key }) => key))
+export const NO_BODY_CORPORATE = 'No body corporate or HOA'
 
 export const emptyChecklist = (): Checklist =>
   Object.fromEntries(
@@ -94,6 +96,29 @@ export const emptyChecklist = (): Checklist =>
       { status: 'unchecked', note: '', source: '', checkedOn: '', cost: null },
     ]),
   ) as Checklist
+
+interface CheckedProperty {
+  checklist: Checklist
+  noBodyCorporate: boolean
+}
+export const isRuledOut = ({ noBodyCorporate }: CheckedProperty, key: CheckKey): boolean =>
+  noBodyCorporate && BODY_CORPORATE_KEYS.has(key)
+
+/** The checks as they count. The saved ones stay as they are, so the option can be turned off. */
+export function checklistInUse(property: CheckedProperty): Checklist {
+  const checklist = { ...property.checklist }
+  for (const key of CHECK_KEYS) {
+    if (!isRuledOut(property, key)) continue
+    checklist[key] = {
+      status: 'notApplicable',
+      note: NO_BODY_CORPORATE,
+      source: '',
+      checkedOn: '',
+      cost: null,
+    }
+  }
+  return checklist
+}
 
 /** "Not applicable" only counts with a note that says why. */
 export const needsNote = ({ status, note }: Check): boolean =>
@@ -118,16 +143,26 @@ export function countChecks(checklist: Checklist, keys: readonly CheckKey[]): Ch
 export interface Review extends CheckCounts {
   verdict: Exclude<Verdict, 'none'>
   essentialUnchecked: number
+  /** What still has to be filled in or checked before it can pass. */
+  missing: string[]
 }
 
 /** `rules` is the calculator's verdict, or undefined without a price and rent. */
-export function reviewChecklist(checklist: Checklist, rules?: Verdict): Review {
+export function reviewChecklist(
+  checklist: Checklist,
+  missingFigures: readonly string[],
+  rules?: Verdict,
+): Review {
   const counts = countChecks(checklist, CHECK_KEYS)
   const essentialUnchecked = countChecks(checklist, ESSENTIAL_KEYS).unchecked
+  const missing = [...missingFigures]
+  if (essentialUnchecked > 0) {
+    missing.push(`${essentialUnchecked} essential ${essentialUnchecked === 1 ? 'check' : 'checks'}`)
+  }
   let verdict: Review['verdict'] = 'pass'
   if (counts.dealBreakers > 0 || rules === 'fail') verdict = 'fail'
-  else if (essentialUnchecked > 0) verdict = 'incomplete'
-  return { ...counts, essentialUnchecked, verdict }
+  else if (missing.length > 0) verdict = 'incomplete'
+  return { ...counts, essentialUnchecked, missing, verdict }
 }
 
 const describeConcerns = (count: number): string =>
@@ -137,6 +172,10 @@ export function describeReview({ verdict, concerns }: Review): string {
   if (verdict === 'fail') return 'Fails'
   return verdict === 'incomplete' ? 'Incomplete' : `Passes, ${describeConcerns(concerns)}`
 }
+
+/** "Missing: rent, 2 essential checks", or '' unless that is what holds the verdict back. */
+export const describeMissing = ({ verdict, missing }: Review): string =>
+  verdict === 'incomplete' ? `Missing: ${missing.join(', ')}` : ''
 
 /** "12 (9 essential)". */
 export const describeUnchecked = ({ unchecked, essentialUnchecked }: Review): string =>

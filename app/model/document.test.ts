@@ -31,6 +31,8 @@ describe('saved document', () => {
     }
     property.overrides = { depositPct: 20, owner: 'personal' }
     property.scores.area = { score: 4, note: 'Near the station' }
+    property.noBodyCorporate = true
+    property.checklist.levyArrears.status = 'concern'
     property.checklist.inspection = {
       status: 'concern',
       note: 'Damp in the bathroom',
@@ -59,6 +61,10 @@ describe('saved document', () => {
     [
       'a supply count that is not whole',
       { ...emptyDocument(), properties: [{ supplyChecks: { toLet: { value: 1.5 } } }] },
+    ],
+    [
+      'a body corporate option that is not true or false',
+      { ...emptyDocument(), properties: [{ noBodyCorporate: 'yes' }] },
     ],
     [
       'an unknown check status',
@@ -112,9 +118,17 @@ describe('saved document', () => {
     ])
   })
   it('starts every check as not checked in files saved before there was a checklist', () => {
-    const { checklist: _, ...old } = { ...emptyProperty(), name: 'Flat', price: 950_000 }
+    const {
+      checklist: _,
+      noBodyCorporate: _option,
+      ...old
+    } = {
+      ...emptyProperty(),
+      name: 'Flat',
+      price: 950_000,
+    }
     const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
-    expect(properties[0]).toMatchObject({ name: 'Flat', price: 950_000 })
+    expect(properties[0]).toMatchObject({ name: 'Flat', price: 950_000, noBodyCorporate: false })
     expect(Object.values(properties[0]!.checklist).map(({ status }) => status)).toEqual(
       CHECK_KEYS.map(() => 'unchecked'),
     )

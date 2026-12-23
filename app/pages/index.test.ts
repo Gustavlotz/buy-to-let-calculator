@@ -48,6 +48,7 @@ describe('properties page', () => {
     const text = mountPage().get('li').text()
     expect(text).toContain('Incomplete')
     expect(text).toContain('21 not checked, 1 concern')
+    expect(text).toContain('Missing: asking price, rent, levies, rates and taxes')
   })
   it('edits, duplicates and deletes a property', async () => {
     const id = addProperty()

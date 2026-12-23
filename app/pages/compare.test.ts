@@ -40,7 +40,10 @@ describe('compare page', () => {
       .findAll('tbody tr')
       .slice(0, 3)
       .map((row) => row.get('td').text())
-    expect(cells).toEqual(['? Incomplete', '21 (14 essential)', '1'])
+    expect(cells[0]).toMatch(
+      /^\? Incomplete\s*Missing: levies, rates and taxes,.*14 essential checks$/,
+    )
+    expect(cells.slice(1)).toEqual(['21 (14 essential)', '1'])
   })
   it('shows at most five, and another only after one is unticked', async () => {
     addDeals({ A: 9_000, B: 9_000, C: 9_000, D: 9_000, E: 9_000, F: 9_000 })
