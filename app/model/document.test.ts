@@ -20,6 +20,11 @@ describe('saved document', () => {
       waterNotes: 'Has a borehole',
       municipalNotes: 'Refuse is collected on Mondays',
       supplyNotes: 'Two new blocks next door',
+      supplyChecks: {
+        toLet: { value: 12, checkedOn: '2026-12-23' },
+        daysToLet: { value: 30, checkedOn: '2026-12-22' },
+        forSale: { value: null, checkedOn: '' },
+      },
       price: 950_000,
       rent: 9_500,
     }
@@ -43,11 +48,23 @@ describe('saved document', () => {
     ['missing properties', { ...emptyDocument(), properties: undefined }],
     ['a number out of range', { ...emptyDocument(), assumptions: { depositPct: 150 } }],
     ['text for a number', { ...emptyDocument(), properties: [{ price: '950000' }] }],
+    [
+      'a supply count that is not whole',
+      { ...emptyDocument(), properties: [{ supplyChecks: { toLet: { value: 1.5 } } }] },
+    ],
     ['destinations that are not a list', { ...emptyDocument(), destinations: 'Work' }],
     ['an unknown choice', { ...emptyDocument(), assumptions: { owner: 'company' } }],
   ])('rejects %s', (_, value) => {
     expect(() => parseDocument(typeof value === 'string' ? value : JSON.stringify(value))).toThrow()
   })
+  it.each(['yesterday', '2026-13-45', '2026-02-30', 5])(
+    'keeps a supply count but drops the date %s',
+    (checkedOn) => {
+      const property = { supplyChecks: { toLet: { value: 12, checkedOn } } }
+      const { properties } = roundTrip({ ...emptyDocument(), properties: [property] })
+      expect(properties[0]?.supplyChecks.toLet).toEqual({ value: 12, checkedOn: '' })
+    },
+  )
   it('loads files saved before properties had a location or area notes', () => {
     const {
       placeId: _,
@@ -59,6 +76,7 @@ describe('saved document', () => {
       waterNotes: _w,
       municipalNotes: _m,
       supplyNotes: _supply,
+      supplyChecks: _checks,
       ...old
     } = emptyProperty()
     const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
@@ -73,6 +91,7 @@ describe('saved document', () => {
         waterNotes: '',
         municipalNotes: '',
         supplyNotes: '',
+        supplyChecks: emptyProperty().supplyChecks,
       },
     ])
   })

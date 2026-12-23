@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../../location/shared'
 import { findDevelopments, type Development, type Developments } from '../../location/supply'
+import { emptyProperty } from '../../model/document'
 import SupplyModule from './SupplyModule.vue'
 
 vi.mock(import('../../location/supply'), async (original) => ({
@@ -27,9 +28,10 @@ const developments: Developments = {
   caveat: 'Some may be finished.',
   source: { name: 'The City', url: 'https://city.test' },
 }
+const checks = emptyProperty().supplyChecks
 const mountModule = async (changes: object = {}) => {
   const wrapper = mount(SupplyModule, {
-    props: { place, notes: '', ...changes },
+    props: { place, notes: '', area: 'Mowbray', checks, ...changes },
   })
   await flushPromises()
   return wrapper
@@ -37,15 +39,53 @@ const mountModule = async (changes: object = {}) => {
 
 describe('SupplyModule', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-23T10:00:00Z'), toFake: ['Date'] })
     vi.mocked(findDevelopments).mockReset().mockResolvedValue(developments)
   })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
-  it('keeps notes without a location, and labels the parts that are not built', async () => {
-    const wrapper = await mountModule({ place: null })
+  it('keeps notes and counts without a location', async () => {
+    const wrapper = await mountModule({ place: null, area: '' })
     expect(findDevelopments).not.toHaveBeenCalled()
-    expect(wrapper.findAll('.badge')).toHaveLength(3)
+    expect(wrapper.findAll('a')).toHaveLength(0)
+    expect(wrapper.findAll('.badge')).toHaveLength(0)
     await wrapper.get('textarea').setValue('Two new blocks next door')
     expect(wrapper.emitted('update:notes')).toEqual([['Two new blocks next door']])
+  })
+  it('saves a count with the day it was made, and clears both', async () => {
+    const wrapper = await mountModule()
+    const field = wrapper.get('input')
+    await field.setValue('12')
+    await field.setValue('')
+    expect(wrapper.emitted('update:checks')).toEqual([
+      [{ ...checks, toLet: { value: 12, checkedOn: '2026-12-23' } }],
+      [{ ...checks, toLet: { value: null, checkedOn: '' } }],
+    ])
+  })
+  it('asks for a new look after 30 days', async () => {
+    const at = (checkedOn: string) =>
+      mountModule({ checks: { ...checks, toLet: { value: 12, checkedOn } } })
+    expect((await at('2026-11-23')).find('.link').exists()).toBe(false)
+    const wrapper = await at('2026-11-22')
+    expect(wrapper.text()).toContain('Checked by hand on 22 Nov 2026')
+    await wrapper.get('.link').trigger('click')
+    expect(wrapper.emitted('update:checks')).toEqual([
+      [{ ...checks, toLet: { value: 12, checkedOn: '2026-12-23' } }],
+    ])
+  })
+  it('asks for a new look when the date is not known', async () => {
+    const wrapper = await mountModule({ checks: { ...checks, toLet: { value: 0, checkedOn: '' } } })
+    expect(wrapper.text()).toContain('The date is not known')
+    expect(wrapper.get('.link').text()).toBe('It is still the same: Rental competition now')
+  })
+  it("searches the listing sites for the owner's area, never the address", async () => {
+    const url = (await mountModule({ area: ' Mowbray ' })).get('a').attributes('href') ?? ''
+    expect(new URL(url).searchParams.get('q')).toBe('site:property24.com to rent Mowbray')
+    const wrapper = await mountModule({ area: ' ' })
+    expect(wrapper.html()).not.toContain('google.com')
+    expect(wrapper.text()).toContain("Fill in the property's area")
   })
   it('lists the developments', async () => {
     const text = (await mountModule()).text().replaceAll(/\s+/g, ' ')

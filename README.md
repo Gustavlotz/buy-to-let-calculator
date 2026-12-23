@@ -1,6 +1,6 @@
 # Rental property calculator
 
-Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional place searches send what you type there to Google, and the travel times and nearby places send it the chosen locations. The official school list is a file in the built site.
+Models, stress tests and compares South African buy-to-let properties bought by a trust or an individual. With a trust, one individual lends it money to cover the shortfall. Nuxt 4 and TypeScript, running only in the browser with no backend: data stays in the browser's localStorage, so use Export to back it up. The optional place searches send what you type there to Google, and the travel times and nearby places send it the chosen locations. The links to listing sites are Google searches with the property's area in them. The official school list is a file in the built site.
 
 **This is decision support, not tax or financial advice.** A trust tax specialist must check the trust deed, the funding method and the tax formulas before you rely on the results.
 
@@ -142,7 +142,7 @@ Municipal services shows five years of audit opinions, and two figures about the
 
 ## Supply
 
-Supply shows what is being built near a property. Its parts on competing homes are not built yet; `HANDOFF.md` has their possible sources.
+Supply shows what is being built near a property, and keeps three figures that the owner checks by hand.
 
 - **New developments in Cape Town** come live from the City's [building plan approvals](https://services6.arcgis.com/nyYfO9SxHU2ChQd9/arcgis/rest/services/Building_Plan_Approvals_2014_to_2025/FeatureServer/0), which need no key. The table has no coordinates, so the app asks for the property's suburb and those within 1 km, and sends only their names.
 - Planned means approved in the last 2 years with no recorded start. Being built means started in the last 3 years with no recorded completion, and approved in the last 5. The City does not record every start or completion.
@@ -151,6 +151,7 @@ Supply shows what is being built near a property. Its parts on competing homes a
 - The table's name ends in 2025, although it has approvals up to June 2026. A later one may get a new address, which goes in `app/location/supply/capeTownPlans.ts`.
 - **In Johannesburg** the app lists the City's [proposed townships](https://ags.joburg.org.za/server/rest/services/Property/MapServer/28) within 2 km. They have no dates or number of homes. The browser sends the City the property's coordinates.
 - Anywhere else, the app says that there is no data. To add a city, write a `DevelopmentSource` and list it in `developments.ts`.
+- **Similar units to let, days to let and units for sale** are counted by hand on Property24 and Private Property, because no public API was found. The app links to a search, saves the date of each check and asks for a new one after 30 days.
 
 ## Updating the rates
 
