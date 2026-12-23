@@ -7,6 +7,8 @@ import { findMunicipality, type Place } from '../shared'
 const SITE = 'https://findhomes.co.za'
 /** Links to every area that has a page. The sitemap does too, but browsers may not read it. */
 const PROVINCE_PAGE = '/rental-insights/western-cape/900009'
+/** Links that look like a town's: the whole province, and a list of the best yields. */
+const NOT_TOWNS = new Set(['western-cape', 'best-yields'])
 
 export interface LettingSpeed {
   /** Such as "Sea Point", or the town when the suburb has no page. */
@@ -52,7 +54,9 @@ async function loadAreaPages(signal?: AbortSignal): Promise<AreaPage[]> {
   if (knownPages) return knownPages
   const html = await readPage(PROVINCE_PAGE, signal)
   const links = html.matchAll(/\/rental-insights\/([a-z\d-]+)(?:\/([a-z\d-]+))?\/\d+/g)
-  const pages = [...links].map(([path, town = '', suburb]) => ({ path, town, suburb }))
+  const pages = [...links]
+    .map(([path, town = '', suburb]) => ({ path, town, suburb }))
+    .filter(({ town }) => !NOT_TOWNS.has(town))
   if (!pages.some(({ suburb }) => suburb)) throw new Error('FindHomes did not list its suburbs')
   knownPages = pages
   return pages
@@ -65,9 +69,11 @@ const toSlug = (name: string) =>
     .replaceAll(/[^a-z\d]+/g, ' ')
     .trim()
     .replaceAll(' ', '-')
+    // Google says V&A Waterfront.
+    .replace(/^v-(?:and-)?a-waterfront$/, 'waterfront')
 
 /** The page of the address's suburb, or else of its town. */
-export function choosePage(pages: AreaPage[], address: string): AreaPage | undefined {
+function choosePage(pages: AreaPage[], address: string): AreaPage | undefined {
   const parts = new Set(address.split(',').map((part) => toSlug(part)))
   const towns = pages.filter(({ town, suburb }) => !suburb && parts.has(town))
   // Addresses say Cape Town for the whole metro, where FindHomes has towns such as Blouberg.

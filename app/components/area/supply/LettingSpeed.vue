@@ -56,7 +56,8 @@ const days = (count: number) => `${formatInput(count)} ${count === 1 ? 'day' : '
       <a :href="result.speed.url" target="_blank" rel="noopener noreferrer"
         >FindHomes<span class="sr-only"> in a new tab</span></a
       >
-      (<a
+      (listing data under
+      <a
         href="https://creativecommons.org/licenses/by/4.0/"
         target="_blank"
         rel="noopener noreferrer"
@@ -65,10 +66,11 @@ const days = (count: number) => `${formatInput(count)} ${count === 1 ? 'day' : '
     </p>
   </template>
   <p v-else-if="result?.speed === null" class="finding">
-    There are no public figures for this location. Only the Western Cape has them. Ask a letting
+    FindHomes has no figures for this location. It covers only the Western Cape. Ask a letting
     agent.
   </p>
   <NearbyGroups
+    is-in-part
     label="Letting search"
     :groups="result?.groups ?? []"
     :status="status"

@@ -19,6 +19,11 @@ const place: Place = {
   longitude: 18.5,
 }
 const index = [
+  '/rental-insights/western-cape/900009',
+  '/rental-insights/best-yields/cape-town/432',
+  '/rental-insights/best-yields/western-cape/900009',
+  '/rental-insights/gordons-bay/395',
+  '/rental-insights/cape-town/waterfront/9169',
   '/rental-insights/cape-town/432',
   '/rental-insights/cape-town/mowbray/8677',
   '/rental-insights/blouberg/658',
@@ -103,6 +108,25 @@ describe('findLettingSpeed', () => {
     const { findLettingSpeed } = await load()
     await expect(findLettingSpeed(place)).resolves.toMatchObject({ daysToLet: null })
   })
+  it.each([
+    ['the suburb, not the province', 'Mowbray, Cape Town, Western Cape', 'cape-town/mowbray/8677'],
+    ['no page for only a province', 'Laingsburg, Western Cape', undefined],
+    [
+      'a suburb that FindHomes puts in another town',
+      'Table View, Cape Town',
+      'blouberg/table-view/11589',
+    ],
+    ['the town, not a suburb of the same name elsewhere', 'Avondale, Paarl', 'paarl/344'],
+    ['the suburb in the right town', 'Central, Paarl', 'paarl/central/2'],
+    ['a town within the metro before Cape Town', 'Panorama, Parow, Cape Town', 'parow/436'],
+    ['Cape Town for an unknown suburb', 'Nowhere, Cape Town', 'cape-town/432'],
+    ['a name with an apostrophe', "Gordon's Bay, Cape Town", 'gordons-bay/395'],
+    ['the Waterfront', 'V&A Waterfront, Cape Town', 'cape-town/waterfront/9169'],
+  ])('picks %s', async (_, address, expected) => {
+    const { findLettingSpeed } = await load()
+    const speed = await findLettingSpeed({ ...place, address })
+    expect(speed?.url).toBe(expected && `${SITE}/rental-insights/${expected}`)
+  })
   it('explains each failure', async () => {
     const { findLettingSpeed } = await load()
     serve(page(), '<p>Moved</p>')
@@ -114,21 +138,6 @@ describe('findLettingSpeed', () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
     await expect(findLettingSpeed(place)).rejects.toThrow('Could not reach FindHomes')
     await expect(findLettingSpeed(place, AbortSignal.abort())).rejects.toThrow('Failed to fetch')
-  })
-})
-
-describe('choosePage', () => {
-  it.each([
-    ['a suburb that FindHomes puts in another town', 'Table View, Cape Town', 'table-view/11589'],
-    ['the town, not a suburb of the same name elsewhere', 'Avondale, Paarl', 'paarl/344'],
-    ['the suburb in the right town', 'Central, Paarl', 'paarl/central/2'],
-    ['a town within the metro before Cape Town', 'Panorama, Parow, Cape Town', 'parow/436'],
-    ['Cape Town for an unknown suburb', 'Nowhere, Cape Town', 'cape-town/432'],
-  ])('picks %s', async (_, address, expected) => {
-    const { choosePage } = await load()
-    const links = index.matchAll(/\/rental-insights\/([a-z-]+)(?:\/([a-z-]+))?\/\d+/g)
-    const pages = [...links].map(([path, town = '', suburb]) => ({ path, town, suburb }))
-    expect(choosePage(pages, address)?.path).toMatch(new RegExp(`/${expected}$`))
   })
 })
 

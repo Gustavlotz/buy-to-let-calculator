@@ -4,12 +4,14 @@ import { formatDistance } from '../../format'
 import type { NearbyGroup } from '../../location/shared'
 
 /** The results of an area module, with the state of its search. */
-const { groups, status, problems, label } = defineProps<{
+const { groups, status, problems, label, isInPart } = defineProps<{
   groups: NearbyGroup[]
   status: string
   problems: string[]
   /** Names the search for screen readers. */
   label: string
+  /** Inside a part of a module, whose own heading is an h4. */
+  isInPart?: boolean
 }>()
 const emit = defineEmits<{ retry: [] }>()
 
@@ -45,7 +47,7 @@ watch(
   </div>
   <div v-if="groups.length" class="groups">
     <div v-for="group in groups" :key="group.title">
-      <h4>{{ group.title }}</h4>
+      <component :is="isInPart ? 'h5' : 'h4'" class="title">{{ group.title }}</component>
       <ul v-if="group.items.length">
         <li v-for="item in visible(group)" :key="item.placeId">
           <div>
@@ -87,7 +89,7 @@ watch(
   gap: 16px 28px;
   margin: 10px 0 6px;
 }
-h4 {
+.title {
   margin: 0 0 4px;
   color: var(--soft);
   font-size: 14px;
