@@ -41,10 +41,10 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/calc/`: the calculations, with no Vue code. `analyse.ts` runs all of them for one property.
 - `app/config/`: tariffs and tax tables, each with its source and the date it was checked.
 - `app/model/`: settings and their defaults, the saved document, the store and result labels.
-- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water`, `municipal` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
+- `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water`, `municipal`, `supply` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts`, `scripts/update-water.ts`, `scripts/update-municipal.ts` and `server/`: keep the school, transport, jobs, crime, water alert and municipal lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water, municipal services and supply. Supply only keeps notes so far; its five parts are in `supply/` and their possible sources in `HANDOFF.md`. `docs/later-features.md` lists what may follow.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water, municipal services and supply. `docs/later-features.md` lists what may follow.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 
@@ -139,6 +139,18 @@ Municipal services shows five years of audit opinions, and two figures about the
 - Unauthorised, irregular, fruitless and wasteful spending is as the municipality reported it. For a few it is more than all their spending of that year.
 - Spending on repairs is left out. Cape Town's audited figure for 2025 is R0.8 billion against a budget of R5.7 billion, so the figures do not look comparable.
 - No source was found for refuse collection, potholes or power cuts by address. The owner's notes cover those.
+
+## Supply
+
+Supply shows what is being built near a property. Its parts on competing homes are not built yet; `HANDOFF.md` has their possible sources.
+
+- **New developments in Cape Town** come live from the City's [building plan approvals](https://services6.arcgis.com/nyYfO9SxHU2ChQd9/arcgis/rest/services/Building_Plan_Approvals_2014_to_2025/FeatureServer/0), which need no key. The table has no coordinates, so the app asks for the property's suburb and those within 1 km, and sends only their names.
+- Planned means approved in the last 2 years with no recorded start. Being built means started in the last 3 years with no recorded completion, and approved in the last 5. The City does not record every start or completion.
+- About 4% of the plans can never be matched, because the City files them under a name that is not in its own suburb list, such as plain `BELLVILLE`, or under none.
+- Plans on the same erf are added up. A count that leaves less than 10 m² for each home is ignored: one block in Macassar has 1 008 homes in 800 m².
+- The table's name ends in 2025, although it has approvals up to June 2026. A later one may get a new address, which goes in `app/location/supply/capeTownPlans.ts`.
+- **In Johannesburg** the app lists the City's [proposed townships](https://ags.joburg.org.za/server/rest/services/Property/MapServer/28) within 2 km. They have no dates or number of homes. The browser sends the City the property's coordinates.
+- Anywhere else, the app says that there is no data. To add a city, write a `DevelopmentSource` and list it in `developments.ts`.
 
 ## Updating the rates
 

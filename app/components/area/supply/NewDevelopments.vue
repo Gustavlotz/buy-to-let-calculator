@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { errorText, formatDay } from '../../../format'
+import type { Place } from '../../../location/shared'
+import { findDevelopments, type Developments } from '../../../location/supply'
+import AreaModule from '../AreaModule.vue'
+import { useAreaSearch } from '../areaSearch'
+import DevelopmentList from './DevelopmentList.vue'
+
+/** Two parts of the supply module, which share one search. */
+const props = defineProps<{ place: Place | null }>()
+
+interface Found {
+  /** Null where no public source is known. */
+  developments?: Developments | null
+  problem?: string
+}
+async function search(place: Place, signal: AbortSignal): Promise<Found> {
+  try {
+    return { developments: await findDevelopments(place, signal) }
+  } catch (error) {
+    return { problem: errorText(error) }
+  }
+}
+const { result, status, load } = useAreaSearch(
+  () => props.place,
+  'Looking for new developments…',
+  search,
+)
+</script>
+
+<template>
+  <AreaModule
+    is-part
+    title="Planned developments"
+    description="New homes nearby that are proposed or approved, but not started."
+  >
+    <output class="note" :class="{ error: result?.problem }" aria-label="Development search">{{
+      result?.problem ?? status
+    }}</output>
+    <div v-if="result?.problem" class="actions">
+      <button type="button" class="button" @click="load">Try again</button>
+    </div>
+    <p v-if="result?.developments === null" class="finding">
+      There is no public data on new developments for this location. Only Cape Town and Johannesburg
+      have it. Ask the municipality's planning office.
+    </p>
+    <template v-if="result?.developments">
+      <p>{{ result.developments.area }}:</p>
+      <DevelopmentList :developments="result.developments.planned" date-label="approved" />
+    </template>
+  </AreaModule>
+  <AreaModule
+    is-part
+    title="Construction on the ground"
+    description="New homes being built nearby now."
+  >
+    <template v-if="result?.developments">
+      <template v-if="result.developments.building">
+        <p>{{ result.developments.area }}:</p>
+        <DevelopmentList :developments="result.developments.building" date-label="started" />
+      </template>
+      <p v-else class="finding">
+        The city does not publish what is being built. Look around the area for building sites.
+      </p>
+    </template>
+  </AreaModule>
+  <p v-if="result?.developments" class="warning">
+    {{ result.developments.caveat }}
+    <template v-if="result.developments.updatedOn">
+      The data last changed on {{ formatDay(result.developments.updatedOn) }}.
+    </template>
+    Source:
+    <a :href="result.developments.source.url" target="_blank" rel="noopener noreferrer"
+      >{{ result.developments.source.name }}<span class="sr-only"> in a new tab</span></a
+    >.
+  </p>
+</template>

@@ -22,3 +22,23 @@ function isInRing(ring: Position[], { latitude, longitude }: Coordinates): boole
 export function isInPolygon([outline = [], ...holes]: Polygon, place: Coordinates): boolean {
   return isInRing(outline, place) && !holes.some((hole) => isInRing(hole, place))
 }
+
+const KM_PER_DEGREE = 111.2
+
+/** Whether the place is in the polygon or within `km` of its outline. Good enough for short distances. */
+export function isNearPolygon(polygon: Polygon, place: Coordinates, km: number): boolean {
+  if (isInPolygon(polygon, place)) return true
+  const kmPerLongitude = KM_PER_DEGREE * Math.cos((place.latitude * Math.PI) / 180)
+  // Kilometres from the place, which is at 0, 0.
+  const corners = (polygon[0] ?? []).map(([longitude, latitude]) => [
+    (longitude - place.longitude) * kmPerLongitude,
+    (latitude - place.latitude) * KM_PER_DEGREE,
+  ]) as Position[]
+  return corners.some(([x, y], index) => {
+    const [fromX, fromY] = corners.at(index - 1) ?? [x, y]
+    const [stepX, stepY] = [x - fromX, y - fromY]
+    const length = stepX ** 2 + stepY ** 2
+    const along = length ? Math.min(1, Math.max(0, -(fromX * stepX + fromY * stepY) / length)) : 0
+    return Math.hypot(fromX + along * stepX, fromY + along * stepY) <= km
+  })
+}
