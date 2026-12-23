@@ -77,14 +77,15 @@ Agreed 2026-12-22. All three parts are built, but not yet tried with a real Goog
 
 ## Supply plan
 
-All five parts are built (2026-12-23). How they work is under "Supply" in the README. Three get data live, of which one also keeps the owner's own figure; the other two are counted by hand until there is a source.
+All five parts are built (2026-12-23). How they work is under "Supply" in the README. Four get data live, of which two also keep the owner's own figure; rental competition is counted by hand until there is a source.
 
 | Part | Now | What could replace or extend it |
 |---|---|---|
 | Planned developments | Live for Cape Town and Johannesburg | No source found for Tshwane, Ekurhuleni, Durban or smaller towns, after a short search |
 | Construction on the ground | Live for Cape Town | OpenStreetMap, `building=construction` and `landuse=construction`. Not tested: Overpass was too busy. Would have to join the saved transport download |
-| Rental competition, units for sale | Counted by hand | Property24 and Private Property have no public API, and their terms forbid scraping (read on 2026-12-23, see "Supply" in the README). Ask them for a data licence or written permission |
-| How fast they let | Live for the Western Cape from FindHomes, with estate agents from Google. The owner's own figure is entered by hand | FindHomes plans to cover other provinces; then extend the check in `lettingSpeed.ts`. Its MCP server needs a paid account. TPN, PayProp and Lightstone: no public API found |
+| Units for sale | Live totals and asking prices for the Western Cape from FindHomes. Similar units are counted by hand | As below. Matching bedrooms and price would mean reading each listing, which the owner decided against without FindHomes' permission |
+| Rental competition | Counted by hand | Property24 and Private Property have no public API, and their terms forbid scraping (read on 2026-12-23, see "Supply" in the README). Ask them for a data licence or written permission |
+| How fast they let | Live for the Western Cape from FindHomes, with estate agents from Google. The owner's own figure is entered by hand | FindHomes plans to cover other provinces; then extend the check in `findHomes.ts`. Its MCP server needs a paid account. TPN, PayProp and Lightstone: no public API found |
 
 - **To make a hand count live:** add a source to `app/location/supply/` that returns the number, and show it in place of `HandCount.vue`. The saved counts are in `supplyChecks`, each with its date.
 - **Read first:** the City's [open data terms](https://www.capetown.gov.za/General/Terms-of-use-open-data) apply to the building plans. They have not been read in full; do so before publishing.
@@ -98,6 +99,7 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
 - Scraping is fine, unless the site does not allow it (2026-12-23). Before adding a source, read its terms and `robots.txt`, and note in the README what they say and the date.
+- FindHomes' sale pages: read only the summary of each page, not the listings, because its terms and its `llms.txt` contradict each other (2026-12-23).
 - Use only the official tariffs (2026-12-23). The Property24 fee tables and `npm run update-rates` were removed, because Property24's terms forbid automatic copying. Files saved with that option still open and use the official tariffs.
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
 - The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).

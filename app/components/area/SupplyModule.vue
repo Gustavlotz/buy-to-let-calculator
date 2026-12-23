@@ -2,6 +2,7 @@
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import HandCount from './supply/HandCount.vue'
+import HomesForSale from './supply/HomesForSale.vue'
 import LettingSpeed from './supply/LettingSpeed.vue'
 import NewDevelopments from './supply/NewDevelopments.vue'
 import type { Place } from '../../location/shared'
@@ -66,6 +67,7 @@ function save(key: SupplyKey, check: HandCheck): void {
       @update:model-value="save(key, $event)"
     >
       <LettingSpeed v-if="key === 'daysToLet'" :place="place" />
+      <HomesForSale v-else-if="key === 'forSale'" :place="place" />
     </HandCount>
     <NewDevelopments :place="place" />
     <AreaNote

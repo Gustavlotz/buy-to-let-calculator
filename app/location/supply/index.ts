@@ -1,5 +1,6 @@
 export * from './developments'
 export * from './developmentTypes'
+export * from './homesForSale'
 export * from './listings'
 export * from './lettingAgents'
 export * from './lettingSpeed'

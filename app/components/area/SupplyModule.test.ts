@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../../location/shared'
 import {
   findDevelopments,
+  findHomesForSale,
   findLettingAgents,
   findLettingSpeed,
   type Development,
   type Developments,
+  type HomesForSale,
   type LettingSpeed,
 } from '../../location/supply'
 import { emptyProperty } from '../../model/document'
@@ -16,6 +18,7 @@ import SupplyModule from './SupplyModule.vue'
 vi.mock(import('../../location/supply'), async (original) => ({
   ...(await original()),
   findDevelopments: vi.fn<typeof findDevelopments>(),
+  findHomesForSale: vi.fn<typeof findHomesForSale>(),
   findLettingAgents: vi.fn<typeof findLettingAgents>(),
   findLettingSpeed: vi.fn<typeof findLettingSpeed>(),
 }))
@@ -53,6 +56,19 @@ const speed: LettingSpeed = {
   updatedOn: '2026-12-23',
   url: 'https://findhomes.test/mowbray',
 }
+const homes: HomesForSale = {
+  area: 'Mowbray',
+  isTown: false,
+  summaries: [
+    {
+      name: 'Homes, land and farms',
+      count: 1013,
+      prices: { lowest: 950_000, median: 1_500_000, highest: 7_800_000 },
+    },
+    { name: 'Townhouses', count: 0, prices: null },
+  ],
+  url: 'https://findhomes.test/for-sale/mowbray',
+}
 const plainText = (wrapper: { text: () => string }) => wrapper.text().replaceAll(/\s+/g, ' ')
 const checks = emptyProperty().supplyChecks
 const mountModule = async (changes: object = {}) => {
@@ -67,6 +83,7 @@ describe('SupplyModule', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-23T10:00:00Z'), toFake: ['Date'] })
     vi.mocked(findDevelopments).mockReset().mockResolvedValue(developments)
+    vi.mocked(findHomesForSale).mockReset().mockResolvedValue(homes)
     vi.mocked(findLettingSpeed).mockReset().mockResolvedValue(speed)
     vi.mocked(findLettingAgents).mockReset().mockResolvedValue(agents)
   })
@@ -77,6 +94,7 @@ describe('SupplyModule', () => {
   it('keeps notes and counts without a location', async () => {
     const wrapper = await mountModule({ place: null, area: '' })
     expect(findDevelopments).not.toHaveBeenCalled()
+    expect(findHomesForSale).not.toHaveBeenCalled()
     expect(findLettingSpeed).not.toHaveBeenCalled()
     expect(findLettingAgents).not.toHaveBeenCalled()
     expect(wrapper.findAll('a')).toHaveLength(0)
@@ -162,6 +180,35 @@ describe('SupplyModule', () => {
     const text = plainText(wrapper)
     expect(text).toContain('Mowbray Lettings')
     expect(text).not.toContain('no public figures')
+  })
+  it('shows what is for sale, with the credit', async () => {
+    const wrapper = await mountModule()
+    const rows = wrapper
+      .findAll('tbody tr')
+      .map((row) => row.findAll('th, td').map((cell) => cell.text()))
+    expect(rows).toEqual([
+      ['Homes, land and farms', '1\u00a0013', 'R1,5m', 'R950k', 'R7,8m'],
+      ['Townhouses', '0', 'None', 'None', 'None'],
+    ])
+    expect(plainText(wrapper)).toContain('For sale in Mowbray now')
+    expect(plainText(wrapper)).not.toContain('whole town')
+    expect(wrapper.find('a[href="https://findhomes.test/for-sale/mowbray"]').exists()).toBe(true)
+  })
+  it('says when the sale figures are for the town, or missing', async () => {
+    vi.mocked(findHomesForSale).mockResolvedValueOnce({ ...homes, isTown: true })
+    expect(plainText(await mountModule())).toContain('these are for the whole town')
+    vi.mocked(findHomesForSale).mockResolvedValueOnce(null)
+    expect(plainText(await mountModule())).toContain('no sale figures for this location')
+  })
+  it('explains a failed sale search and tries again', async () => {
+    vi.mocked(findHomesForSale).mockRejectedValueOnce(new Error('Down'))
+    const wrapper = await mountModule()
+    const search = wrapper.get('output[aria-label="Homes for sale search"]')
+    expect(search.text()).toBe('Down')
+    await wrapper.get('.actions button').trigger('click')
+    await flushPromises()
+    expect(search.text()).toBe('')
+    expect(plainText(wrapper)).toContain('For sale in Mowbray now')
   })
   it('lists the developments', async () => {
     const text = (await mountModule()).text().replaceAll(/\s+/g, ' ')
