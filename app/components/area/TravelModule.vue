@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef } from 'vue'
+import SearchStatus from '../SearchStatus.vue'
 import AreaModule from './AreaModule.vue'
 import { useAreaSearch } from './areaSearch'
 import PlaceSearch from '../PlaceSearch.vue'
@@ -136,12 +137,12 @@ async function remove(placeId: string): Promise<void> {
         </template>
       </li>
     </ul>
-    <output class="note" :class="{ error: problems.length }" aria-label="Travel time search">{{
-      problems.join(' ') || status
-    }}</output>
-    <div v-if="problems.length" class="actions">
-      <button type="button" class="button" @click="load">Try again</button>
-    </div>
+    <SearchStatus
+      label="Travel time search"
+      :status="status"
+      :problem="problems.join(' ')"
+      @retry="load"
+    />
     <template v-if="result">
       <!-- Google requires this credit, in this form, wherever its results show without a map. -->
       <p class="credit" translate="no">Google Maps</p>

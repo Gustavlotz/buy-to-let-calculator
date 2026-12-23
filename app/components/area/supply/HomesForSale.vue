@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../../SearchStatus.vue'
 import { errorText, formatInput, formatShortRand } from '../../../format'
 import type { Place } from '../../../location/shared'
 import { findHomesForSale, type HomesForSale } from '../../../location/supply'
@@ -26,12 +27,12 @@ const { result, status, load } = useAreaSearch(
 </script>
 
 <template>
-  <output class="note" :class="{ error: result?.problem }" aria-label="Homes for sale search">{{
-    result?.problem ?? status
-  }}</output>
-  <div v-if="result?.problem" class="actions">
-    <button type="button" class="button" @click="load">Try again</button>
-  </div>
+  <SearchStatus
+    label="Homes for sale search"
+    :status="status"
+    :problem="result?.problem"
+    @retry="load"
+  />
   <p v-if="result?.homes === null" class="finding">
     FindHomes has no sale figures for this location. It covers only the Western Cape, and the app
     cannot find every small town there.

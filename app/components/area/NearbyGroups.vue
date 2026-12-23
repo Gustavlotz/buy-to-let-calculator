@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import SearchStatus from '../SearchStatus.vue'
 import { formatDistance } from '../../format'
 import type { NearbyGroup } from '../../location/shared'
 
@@ -39,12 +40,12 @@ watch(
 </script>
 
 <template>
-  <output class="note" :class="{ error: problems.length }" :aria-label="label">{{
-    problems.join(' ') || status
-  }}</output>
-  <div v-if="problems.length" class="actions">
-    <button type="button" class="button" @click="emit('retry')">Try again</button>
-  </div>
+  <SearchStatus
+    :label="label"
+    :status="status"
+    :problem="problems.join(' ')"
+    @retry="emit('retry')"
+  />
   <div v-if="groups.length" class="groups">
     <div v-for="group in groups" :key="group.title">
       <component :is="isInPart ? 'h5' : 'h4'" class="title">{{ group.title }}</component>

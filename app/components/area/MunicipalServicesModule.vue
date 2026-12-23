@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../SearchStatus.vue'
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import { useAreaSearch } from './areaSearch'
@@ -47,12 +48,12 @@ const describeBadSpending = ({ badSpending = 0, badSpendingPct }: MunicipalFigur
     title="Municipal services"
     description="How well the municipality is run, and what you know about refuse, roads and electricity."
   >
-    <output class="note" :class="{ error: result?.problem }" aria-label="Municipality search">{{
-      result?.problem ?? status
-    }}</output>
-    <div v-if="result?.problem" class="actions">
-      <button type="button" class="button" @click="load">Try again</button>
-    </div>
+    <SearchStatus
+      label="Municipality search"
+      :status="status"
+      :problem="result?.problem"
+      @retry="load"
+    />
     <template v-if="result?.services">
       <p v-if="!result.services.figures" class="finding">
         There are no municipal figures for this location.

@@ -123,6 +123,14 @@ describe('LocationPicker', () => {
     await wrapper.get('.suggestions button').trigger('click')
     expect(getPlace).toHaveBeenCalledTimes(2)
   })
+  it('can try a failed lookup again', async () => {
+    vi.mocked(getPlace).mockRejectedValue(new Error('Over quota'))
+    const wrapper = mount(LocationPicker, { props: { modelValue: 'ChIJ1', place: null } })
+    await flushPromises()
+    const buttons = wrapper.findAll('button')
+    await buttons.find((item) => item.text() === 'Try again Location lookup')?.trigger('click')
+    expect(getPlace).toHaveBeenCalledTimes(2)
+  })
   it('says when nothing was found', async () => {
     vi.mocked(suggestPlaces).mockResolvedValue([])
     expect((await search('zzzz')).get('output').text()).toBe('No places found.')

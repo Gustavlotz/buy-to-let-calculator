@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useId } from 'vue'
+import SearchStatus from '../SearchStatus.vue'
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import CrimeTrends from './CrimeTrends.vue'
@@ -103,12 +104,12 @@ const suggested = computed(() =>
       Source: Western Cape Government. Most of its map dates from 2019 to 2023, so check that a
       watch is still active.
     </p>
-    <output class="note" :class="{ error: crimeProblem }" aria-label="Crime figures">{{
-      crimeProblem || (crime ? '' : 'Loading the crime figures…')
-    }}</output>
-    <div v-if="crimeProblem" class="actions">
-      <button type="button" class="button" @click="loadFigures">Try again</button>
-    </div>
+    <SearchStatus
+      label="Crime figures"
+      :status="crime ? '' : 'Loading the crime figures…'"
+      :problem="crimeProblem"
+      @retry="loadFigures"
+    />
     <template v-if="crime">
       <div class="field">
         <label :for="id">Police station responsible for this address</label>

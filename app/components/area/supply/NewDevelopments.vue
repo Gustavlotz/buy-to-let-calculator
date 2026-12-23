@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../../SearchStatus.vue'
 import { errorText, formatDay } from '../../../format'
 import type { Place } from '../../../location/shared'
 import { findDevelopments, type Developments } from '../../../location/supply'
@@ -37,12 +38,12 @@ const { result, status, load } = useAreaSearch(
     title="Planned developments"
     description="New homes nearby that are proposed or approved, with no recorded start."
   >
-    <output class="note" :class="{ error: result?.problem }" aria-label="Development search">{{
-      result?.problem ?? status
-    }}</output>
-    <div v-if="result?.problem" class="actions">
-      <button type="button" class="button" @click="load">Try again</button>
-    </div>
+    <SearchStatus
+      label="Development search"
+      :status="status"
+      :problem="result?.problem"
+      @retry="load"
+    />
     <p v-if="result?.developments === null" class="finding">
       The app has no public data on new developments for this location. Ask the municipality's
       planning office.

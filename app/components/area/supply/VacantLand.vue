@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../../SearchStatus.vue'
 import { errorText, formatInput } from '../../../format'
 import type { Place } from '../../../location/shared'
 import { findVacantLand, type VacantLand } from '../../../location/supply'
@@ -29,12 +30,12 @@ const formatArea = (hectares: number) =>
 </script>
 
 <template>
-  <output class="note" :class="{ error: result?.problem }" aria-label="Vacant land search">{{
-    result?.problem ?? status
-  }}</output>
-  <div v-if="result?.problem" class="actions">
-    <button type="button" class="button" @click="load">Try again</button>
-  </div>
+  <SearchStatus
+    label="Vacant land search"
+    :status="status"
+    :problem="result?.problem"
+    @retry="load"
+  />
   <template v-if="result?.land">
     <p class="finding">
       {{ result.land.groups.length ? 'Vacant land' : 'No vacant land is listed' }} within

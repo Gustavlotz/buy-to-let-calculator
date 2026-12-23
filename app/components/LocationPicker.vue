@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import PlaceSearch from './PlaceSearch.vue'
+import SearchStatus from './SearchStatus.vue'
 import { describeProblem, getPlace, mapsUrl, type Place } from '../location/shared'
 
 /** The Google place ID, or '' when no location is chosen. */
@@ -88,13 +89,10 @@ watch(
           </p>
         </div>
         <div class="actions">
-          <button v-if="problem" type="button" class="button" @click="load()">Try again</button>
           <button type="button" class="button" @click="remove">Remove location</button>
         </div>
       </div>
-      <output class="note" :class="{ error: problem }" aria-label="Location lookup">{{
-        problem || status
-      }}</output>
+      <SearchStatus label="Location lookup" :status="status" :problem="problem" @retry="load()" />
       <!-- Google requires this credit, in this form, wherever its results show without a map. -->
       <p v-if="place" class="credit" translate="no">Google Maps</p>
     </template>

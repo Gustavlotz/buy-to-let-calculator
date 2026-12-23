@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchStatus from '../SearchStatus.vue'
 import { useAreaSearch } from './areaSearch'
 import { errorText } from '../../format'
 import type { Place } from '../../location/shared'
@@ -28,12 +29,12 @@ const nameOf = ({ authority }: BlueDrop) =>
 </script>
 
 <template>
-  <output class="note" :class="{ error: result?.problem }" aria-label="Blue Drop search">{{
-    result?.problem ?? status
-  }}</output>
-  <div v-if="result?.problem" class="actions">
-    <button type="button" class="button" @click="load">Try again</button>
-  </div>
+  <SearchStatus
+    label="Blue Drop search"
+    :status="status"
+    :problem="result?.problem"
+    @retry="load"
+  />
   <template v-if="result?.blueDrop">
     <p class="finding">
       {{ nameOf(result.blueDrop) }} scored {{ result.blueDrop.score }}% ({{
