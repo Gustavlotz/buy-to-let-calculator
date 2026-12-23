@@ -73,6 +73,7 @@ describe('PropertyDetail', () => {
     await noteFor('know about safety').setValue('Active neighbourhood watch')
     await noteFor('know about water').setValue('Has a borehole')
     await noteFor('know about services').setValue('Refuse is collected on Mondays')
+    await noteFor('know about supply').setValue('Two new blocks next door')
     expect(current()).toMatchObject({
       schoolNotes: 'In the feeder zone',
       transportNotes: 'Taxis until 20:00',
@@ -80,6 +81,7 @@ describe('PropertyDetail', () => {
       safetyNotes: 'Active neighbourhood watch',
       waterNotes: 'Has a borehole',
       municipalNotes: 'Refuse is collected on Mondays',
+      supplyNotes: 'Two new blocks next door',
       notes: '',
     })
   })
