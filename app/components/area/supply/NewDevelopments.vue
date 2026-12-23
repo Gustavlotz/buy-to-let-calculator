@@ -6,6 +6,7 @@ import AreaModule from '../AreaModule.vue'
 import { useAreaSearch } from '../areaSearch'
 import BuildingSites from './BuildingSites.vue'
 import DevelopmentList from './DevelopmentList.vue'
+import SatelliteView from './SatelliteView.vue'
 
 /** Two parts of the supply module, which share one search. */
 const props = defineProps<{ place: Place | null }>()
@@ -53,18 +54,23 @@ const { result, status, load } = useAreaSearch(
   <AreaModule
     is-part
     title="Construction on the ground"
-    description="New homes being built nearby now."
+    description="New homes nearby, and vacant land where more could be built."
   >
     <template v-if="result?.developments">
       <template v-if="result.developments.building">
-        <p>{{ result.developments.area }}:</p>
+        <p>Being built in {{ result.developments.area }}:</p>
         <DevelopmentList :developments="result.developments.building" />
       </template>
       <p v-else class="finding">
         The city does not publish what is being built. Look around the area for building sites.
       </p>
+      <template v-if="result.developments.finished">
+        <p>Finished there in the last 2 years:</p>
+        <DevelopmentList :developments="result.developments.finished" />
+      </template>
     </template>
     <BuildingSites :place="place" />
+    <SatelliteView :place="place" />
   </AreaModule>
   <p v-if="result?.developments" class="warning">
     About the city's data on new homes: {{ result.developments.caveat }}

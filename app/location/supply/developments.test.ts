@@ -118,6 +118,20 @@ describe('findDevelopments', () => {
         { name: "ERF 7 X, D'URBAN", homes: 1, flats: 0, date: '2026-06-09' },
       ])
     })
+    it('lists the homes finished in the last 2 years', async () => {
+      answer(
+        plan({ Case_Title: 'new', Completion_Date: '8/6/2026 12:00:00 AM' }),
+        plan({ Case_Title: 'old', Completion_Date: '05/29/2024' }),
+      )
+      const found = await findDevelopments(place)
+      expect(found?.finished).toMatchObject([
+        { name: "new, D'URBAN", homes: 12, stage: 'finished', date: '2026-08-06', expected: null },
+      ])
+      const wheres = fetchMock.mock.calls.map(([url]) =>
+        new URL(url as string).searchParams.get('where'),
+      )
+      expect(wheres).toContainEqual(expect.stringContaining("Completion_Date LIKE '%/2024%'"))
+    })
     it('tells planned from being built, and leaves out old plans', async () => {
       const old = Date.parse('2023-01-01T00:00:00Z')
       answer(

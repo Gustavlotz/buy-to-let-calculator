@@ -58,6 +58,7 @@ export const findJohannesburgDevelopments: DevelopmentSource = async (place, sig
     area: `Within ${NEARBY_KM} km`,
     planned: [...plans, ...townships.filter(({ name }) => !withPlans.has(name))],
     building: null,
+    finished: null,
     updatedOn: null,
     caveat: `${newest}Building plans are for new residential buildings of at least ${MIN_PLAN_M2} m², with a decision in the last ${PLAN_YEARS} years and no final inspection yet. Smaller buildings and houses with their own plan are left out, and a few very large houses may be included. The City does not say how many homes a plan has or when building starts, so some may be under way or finished, and there is no expected completion. Proposed townships have no dates, and "special" zoning may have no homes at all.`,
     sources: [

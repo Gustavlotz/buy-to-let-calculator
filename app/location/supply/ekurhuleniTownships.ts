@@ -84,6 +84,7 @@ export const findEkurhuleniTownships: DevelopmentSource = async (place, signal) 
         expected: null,
       })),
     building: null,
+    finished: null,
     updatedOn: null,
     caveat: `These are proposed townships that the City mapped or changed in the last ${MAPPED_YEARS} years. It counts stands, not homes: a stand can hold one house or a whole complex of flats, and some stands are roads or parks. The City often does not say what the land is for, so some may not be for homes. It gives no building dates, so there is no expected completion.`,
     sources: [{ name: 'City of Ekurhuleni proposed townships', url: `${MAP}/6` }],
