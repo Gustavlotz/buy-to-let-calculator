@@ -9,7 +9,6 @@ npm install
 npm run dev           # local development, opens http://localhost:5173
 npm test              # unit and component tests
 npm run build         # type-check, then a static site in .output/public
-npm run update-rates  # refresh the saved Property24 fee tables
 ```
 
 ## Checks

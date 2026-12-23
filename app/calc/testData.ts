@@ -13,7 +13,6 @@ export const plain: Assumptions = {
   depositPct: 10,
   bondRatePct: 10.75,
   termYears: 20,
-  tariffSource: 'official',
   occupancyPct: 100,
   commissionPct: 0,
   placementFee: 0,

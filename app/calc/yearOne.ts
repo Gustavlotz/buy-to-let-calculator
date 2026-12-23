@@ -1,5 +1,5 @@
 import { INITIATION_FEE, VAT_RATE } from '../config/tax'
-import { TARIFFS } from '../config/tariffs'
+import { officialTariffs as tariffs } from '../config/officialTariffs'
 import { monthlyRepayment } from './bond'
 import { attorneyFee, flatFee, transferDuty } from './fees'
 import type { Assumptions, Deal } from './types'
@@ -19,7 +19,6 @@ export const loanAmount = (deal: Deal, a: Assumptions): number =>
   deal.price * (1 - a.depositPct / 100)
 
 export function upfrontCosts(deal: Deal, a: Assumptions): Upfront {
-  const tariffs = TARIFFS[a.tariffSource]
   const { price } = deal
   const loan = loanAmount(deal, a)
   const deposit = price - loan
