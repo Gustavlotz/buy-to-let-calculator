@@ -24,7 +24,7 @@ The app models, stress tests and compares South African buy-to-let properties bo
 
 | Area | State |
 |---|---|
-| Calculator, stress tests, rules, comparison | Built. Year 1 figures match another calculator. Tax and multi-year results have not been checked by a specialist |
+| Calculator, stress tests, rules, comparison | Built. Upfront cash and pre-tax year 1 cash flow match another calculator for an individual owner. Tax and multi-year results have not been checked by a specialist |
 | Assumptions | Working, but 22 of the 31 defaults are placeholders |
 | Area information (schools, transport, travel times, jobs, safety, water, municipal, supply) | Built. Coverage is uneven outside the big metros |
 | Overall area risk rating | Not built |
@@ -158,7 +158,7 @@ All were last checked on 2026-12-22. They are in `app/config/tax.ts` and `app/co
 | **Deeds Office fees** | From 1 April 2026 | MortgageCalculator.co.za | **Secondary copy.** Not checked against the gazette |
 | **Attorney sundries** | R2 200 each for transfer and bond | Worked back from the Risk Estate calculator | **Estimate.** No published source found |
 
-**Section 20A (ring-fencing of rental losses):** the warning starts at a 39% marginal rate. A 2025 proposal to lower the income threshold to R673 000 from 1 March 2026 fits this, but its enactment was not confirmed.
+**Section 20A (ring-fencing of rental losses):** the warning appears only for an individual owner, from a 39% marginal rate, which is income above R695 800 in the app's table. A 2025 proposal would lower the income threshold to R673 000 from 1 March 2026, but its enactment was not confirmed. If it applies, the app gives no warning for incomes between R673 000 and R695 800.
 
 **Upkeep:** tariffs and tax tables change yearly, and prime and the SARS rate change with the repo rate. All are updated by hand in the code.
 
@@ -234,7 +234,7 @@ The area modules inform the owner; nothing in them changes the financial results
 | Travel times | Google Routes | National | At most 5 destinations, for the next Tuesday at 07:30. Google does not know minibus taxis |
 | Jobs | Spatial Tax Panel (National Treasury and HSRC), 2024 | 7 metros | Formal jobs only, spread over postal code areas. Likely too low |
 | Crime | SAPS figures through za-stats; police areas from Statistics South Africa | National | Per police station, not per address. Rates use 2022 residents. The suggested station can be wrong near a border |
-| Neighbourhood watch | Western Cape Government | Western Cape | Live lookup |
+| Neighbourhood watch | Western Cape Government | Western Cape | Most of the map dates from 2019 to 2023, so a watch may no longer be active |
 | Water alerts | City of Cape Town | Cape Town | Uses a deprecated version of the feed for the 12-month count. An alert does not mean the whole suburb had no water |
 | Blue Drop score | National report | National | **2023 data, typed into the code.** Next full report due March 2027 |
 | Municipal finances | National Treasury, Municipal Money | National | Year to June 2025. As reported by municipalities. Johannesburg's electricity figure leaves out R8.6 billion booked elsewhere |
@@ -253,8 +253,8 @@ The area modules inform the owner; nothing in them changes the financial results
 | Building sites | OpenStreetMap, national | Mappers miss many. "None found" does not mean nothing is being built |
 | Vacant land | Cape Town and Ekurhuleni, live | Cape Town's are 2023 plans. Only about 10% of Ekurhuleni's stands have a land use |
 | Satellite photos | Sentinel-2 through Microsoft, national | 10 m per pixel: shows cleared land and large sites, not houses |
-| How fast homes let | FindHomes, Western Cape | Read from page text, so a rewording breaks it |
-| Units for sale | FindHomes, Western Cape | Same risk. Includes land and farms; not matched on bedrooms or price |
+| How fast homes let | FindHomes, Western Cape | Not matched on size or rent. A withdrawn advert counts as let. Days to let is read from page text and disappears if FindHomes rewords it |
+| Units for sale | FindHomes, Western Cape | Read from page text, so the search fails if FindHomes rewords it. Includes land and farms; not matched on bedrooms or price |
 | Letting agents | Google Places, national | Cannot tell letting agents from sales agents |
 | Similar units to let, days to let, similar units for sale | **Counted by hand** on listing sites | No public API. The app asks for a new count after 30 days |
 
@@ -276,7 +276,7 @@ The owner chose to publish the area lists without asking the sources for permiss
 
 | Source | Position |
 |---|---|
-| FindHomes | Its general terms forbid harvesting and republishing. Its rental dataset licence and `llms.txt` allow reuse. The sale pages have no open licence. Ask first |
+| FindHomes | Its general terms forbid harvesting, republishing and linking without consent, and the app links to its pages. Its rental dataset licence and `llms.txt` allow reuse. The sale pages have no open licence. Ask first |
 | Property24 and Private Property | Not scraped. Property24 also forbids a "manual process" to monitor or copy, which **could cover counting by hand**; Private Property has similar wording on copying. Ask both |
 | Johannesburg and Ekurhuleni | No terms of use found. Ask both |
 | Durban | No reuse licence found. Names and phone numbers in its list are never saved |
@@ -289,7 +289,7 @@ The owner chose to publish the area lists without asking the sources for permiss
 | Municipal Money | Free reuse, with credit and the publication date |
 | Police, Statistics South Africa and the Western Cape neighbourhood watch map | No terms of use found |
 
-**Privacy:** choosing a location sends it to Google. The area modules send the property's coordinates to several municipal, provincial, mapping and Microsoft servers. Financial figures are not sent anywhere.
+**Privacy:** the address search sends what is typed, and then the chosen location, to Google. FindHomes receives the address of the suburb's or town's page, and Cape Town's building plan search receives suburb names. The area modules send the property's coordinates to several municipal, provincial, mapping and Microsoft servers. Financial figures are not sent anywhere.
 
 ## 9. Architecture
 
@@ -316,7 +316,8 @@ The owner chose to publish the area lists without asking the sources for permiss
 ### Google key
 
 - The key is visible to anyone who can open the site. It should be restricted to the site address and the two APIs, with a daily quota.
-- Opening a property with a location makes three billed nearby searches. Each travel destination costs two more. Reloading the page repeats them.
+- Opening a property with a location looks up the place's details and makes three billed nearby searches, or four when the saved list has no bus stops nearby. Each travel destination costs two more searches. Reloading the page repeats them.
+- Searching for an address or a travel destination is billed too.
 - **Without a key, no location can be chosen.** The area modules all start from that location, so they then offer little beyond the owner's own notes, even where the data itself is free.
 
 ## 10. Testing: what is and is not verified
@@ -327,15 +328,16 @@ The owner chose to publish the area lists without asking the sources for permiss
 |---|---|
 | Unit and component tests | 506 passed, in 48 files |
 | Coverage | 93.8% of lines, 90.0% of branches |
-| ESLint and type check | Passed |
+| ESLint, style lint, type check and production build | Passed |
+| Browser test | Passed (one test), run against a preview of this build that was already running |
 | `npm audit`, all packages | 24 issues: 20 moderate, 4 high |
 | `npm audit`, without development packages | 10 issues: 9 moderate, 1 high. Not triaged. Those seen come through Nuxt's build and server packages, but whether any affect the static site was not checked |
 
-The production build, browser test, style lint and full pre-pull-request check were **not** run for this document. There is no CI: Git hooks run the checks on the developer's computer.
+There is no CI: Git hooks run the checks on the developer's computer.
 
 ### What the tests support
 
-- **Year 1 upfront cash and cash flow match the Risk Estate calculator to within R1 on ten deals.** This is weaker than it sounds, because the R2 200 sundries were worked back from that same calculator.
+- **Upfront cash and pre-tax year 1 cash flow match the Risk Estate calculator to within R1 on ten deals with an individual owner.** Levies, repair and levy allowances, placement fees, trust costs and after-tax figures were not compared. The match on upfront cash is also weaker than it sounds, because the R2 200 sundries were worked back from that same calculator.
 - Tax, projection, loan and IRR code has unit tests. These show that the code does what was intended, **not that the tax treatment is right**.
 - Nothing independent has checked the multi-year projection, IRR, capital gains, section 7C or maximum offer.
 
@@ -365,7 +367,7 @@ Please treat these as settled unless you see a serious problem:
 
 - [ ] Replace or accept all placeholder assumptions, including both funding shares.
 - [ ] Have a trust tax specialist review the deed, funding method and tax formulas (section 13).
-- [ ] Confirm the section 20A threshold.
+- [ ] Confirm the section 20A threshold, and change when the warning starts if it is R673 000.
 - [ ] Check Deeds Office fees against the gazette, and prime against the Reserve Bank or a bank.
 - [ ] Replace the R2 200 sundries with a real attorney's quote.
 - [ ] Check the multi-year results against an independent spreadsheet.
