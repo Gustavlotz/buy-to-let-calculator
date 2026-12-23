@@ -44,8 +44,30 @@ describe('year 1', () => {
     expect(month.rentCollected).toBeCloseTo(9_000)
     expect(month.commission).toBeCloseTo(1_035)
   })
+  it('charges the placement fee with VAT on the full rent, every year', () => {
+    const a = { ...plain, occupancyPct: 50, placementPct: 10, rentGrowthPct: 10, costGrowthPct: 50 }
+    expect(monthlyFigures(testDeal, a).placement * 12).toBeCloseTo(13_800)
+    const costsOf = (assumptions: Assumptions, emptyMonths: number) =>
+      project(testDeal, assumptions, {
+        rateChangePct: 0,
+        emptyMonths,
+        specialLevy: 0,
+        valueGrowthPct: null,
+      }).years.map(({ costs }) => costs)
+    const without = costsOf({ ...a, placementPct: 0 }, 3)
+    const extra = costsOf(a, 3).map((costs, index) => costs - without[index]!)
+    expect(extra[0]).toBeCloseTo(13_800)
+    expect(extra[1]).toBeCloseTo(15_180)
+  })
   it('breaks even at the break-even rent', () => {
-    const a = { ...plain, occupancyPct: 92, commissionPct: 8, insurance: 300, placementFee: 6_000 }
+    const a = {
+      ...plain,
+      occupancyPct: 92,
+      commissionPct: 8,
+      insurance: 300,
+      placementPct: 7.3,
+      placementFee: 6_000,
+    }
     const { breakEvenRent } = yearOneRatios(testDeal, a, monthlyFigures(testDeal, a))
     expect(monthlyFigures({ ...testDeal, rent: breakEvenRent! }, a).cashFlow).toBeCloseTo(0, 6)
   })

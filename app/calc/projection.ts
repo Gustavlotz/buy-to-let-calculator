@@ -136,7 +136,9 @@ function runMonths(run: Run, row: YearRow): { notDeductible: number; loanInteres
     const rent = isEmpty ? 0 : first.rentCollected * rentFactor
     const commission = isEmpty ? 0 : first.commission * rentFactor
     const levies = first.levyAllowance * costFactor + (month === 1 ? scenario.specialLevy : 0)
-    const costs = commission + (first.runningCosts + first.repairAllowance) * costFactor + levies
+    const placement = first.placement * rentFactor
+    const costs =
+      commission + placement + (first.runningCosts + first.repairAllowance) * costFactor + levies
     if (!a.levyDeductible) notDeductible += levies
 
     const { interest, paid } = payBond(run)

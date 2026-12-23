@@ -59,3 +59,25 @@ test('three comparable sales give a median that is still there after a reload', 
   await expect(page.getByText('Median: R18\u00a0000 per m²')).toBeVisible()
   await expect(page.getByText('Based on comparable sales')).toBeVisible()
 })
+
+test('the quick screen gives a result and saves the property', async ({ page }) => {
+  await page.goto('/screen')
+  await page.getByLabel('Name or address').fill('Screened flat')
+  await page.getByLabel('Asking price', { exact: true }).fill('1 000 000')
+  await page.getByLabel('Rent per month', { exact: true }).fill('10 000')
+  const result = page.getByRole('region', { name: 'Result' })
+  await expect(result.getByText('Not counted: levies, rates and taxes.')).toBeVisible()
+  await page.getByLabel('Levies per month').fill('1 500')
+  await page.getByLabel('Rates and taxes per month').fill('700')
+  await expect(result.getByText('Not counted')).toBeHidden()
+  await expect(result.getByText('Bad year, in total')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Email agent' })).toHaveAttribute(
+    'href',
+    /^mailto:\?subject=.*Screened%20flat/,
+  )
+
+  await page.getByRole('button', { name: 'Save property' }).click()
+  await expect(page).toHaveURL(/\/properties\/.+/)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Screened flat')
+})

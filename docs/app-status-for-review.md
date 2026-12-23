@@ -25,7 +25,7 @@ The app models, stress tests and compares South African buy-to-let properties bo
 | Area | State |
 |---|---|
 | Calculator, stress tests, rules, comparison | Built. Upfront cash and pre-tax year 1 cash flow match another calculator for an individual owner. Tax and multi-year results have not been checked by a specialist |
-| Assumptions | Working, but 22 of the 31 defaults are placeholders |
+| Assumptions | Working, but 21 of the 32 defaults are placeholders |
 | Area information (schools, transport, travel times, jobs, safety, water, municipal, supply) | Built. Coverage is uneven outside the big metros |
 | Overall area risk rating | Not built |
 | Automatic refresh of area data on a published site | Not built |
@@ -43,7 +43,7 @@ In order of how much each could mislead someone:
 2. **The tax treatment is unreviewed.** This covers the trust deed, the funding method, section 7C, trust distributions and capital gains tax.
 3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. An accepted placeholder is labelled "accepted, no source" until its value changes or the owner adds a source.
 4. **Blank levies and rates count as R0 in the figures.** The verdict then shows "Incomplete", unless a rule already fails, but the returns still look better than they are.
-5. **Stress test defaults are not marked on the Rules page,** although they are defaults rather than the owner's figures. The label next to each verdict names the bad case while any of its defaults is in use.
+5. **Stress test defaults are not marked on the Rules page,** although they are defaults rather than the owner's figures. The label next to each verdict names the bad case while any of its figures is still the default.
 6. **Saved data keeps old rates.** When prime or the SARS rate is updated in the code, existing saved data keeps the old one until it is changed by hand.
 7. **Area data can be missing without meaning "nothing there".** Many sources are partial, old or limited to certain cities.
 8. **Terms of use are unsettled** for several sources, which matters before publishing.
@@ -58,6 +58,7 @@ In order of how much each could mislead someone:
 | Property | Inputs, location, area information, overrides, location scores, what-if sliders and all results |
 | Compare | Up to 5 properties side by side, sorted by return, cash flow or list order |
 | Assumptions | Shared defaults, with placeholders flagged and tariff sources listed |
+| Quick screen | Price, rent, levies, rates and deposit in; monthly cash flow, bad year and verdict out. Can save the property or open an email draft to the agent |
 | Rules and stress | The owner's limits, and the best and bad cases |
 
 ### Results for each property
@@ -97,7 +98,7 @@ In order of how much each could mislead someone:
 
 ## 4. Placeholder data and defaults
 
-A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 22 apply. With an individual, 16 apply.
+A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 21 apply. With an individual, 15 apply.
 
 ### Placeholders
 
@@ -105,8 +106,7 @@ A placeholder is a stand-in chosen during development, not a researched figure a
 |---|---|---|
 | Deposit | 10% | Both |
 | Occupancy | 92% | Both |
-| Agent commission, before VAT | 10% of rent collected | Both |
-| Placement fee per year | R0 | Both |
+| Fixed placement fee per year | R0 | Both |
 | Insurance per month | R300 | Both |
 | Maintenance per month | R500 | Both |
 | Other costs per month | R0 | Both |
@@ -134,6 +134,8 @@ The two 30% funding shares are explicitly undecided by the owner.
 |---|---|---|
 | Bond rate | 10.75% (prime) | A real offer may differ |
 | Bond term | 20 years | |
+| Agent commission, before VAT | 10% of rent collected | PayProp average (14 May 2026), not a quote |
+| Placement fee, before VAT | 7.3% of a year's rent, every year | PayProp average (14 May 2026), not a quote. PayProp calls it an upfront fee on fully managed leases that almost half of agencies charge, and does not say if it is charged again at renewal |
 | Holding period | 10 years | Strongly affects the IRR |
 | Owner | Trust | |
 | Deduct special levies | No | Question for the tax specialist |
@@ -185,7 +187,9 @@ Ticking "new build" removes transfer duty and nothing else. The price is therefo
 
 ### Monthly cash flow
 
-Rent × occupancy − commission with VAT − levies, rates and running costs − repair and special levy allowances − bond repayment.
+Rent × occupancy − commission with VAT − placement fee with VAT − levies, rates and running costs − repair and special levy allowances − bond repayment.
+
+PayProp does not say whether its averages include VAT, so the app adds VAT to both, which is the cautious reading. The placement fee is a share of a full year's rent, so it does not fall with empty months.
 
 This headline figure and the net yield leave out income tax and trust administration. A separate figure shows cash flow after both.
 
@@ -326,7 +330,7 @@ The owner chose to publish the area lists without asking the sources for permiss
 - There is no sync between devices, no accounts and no encryption.
 - Import replaces everything after a confirmation; it does not merge.
 - Unreadable saved data is copied to a backup key and the app starts fresh, with a message.
-- The document has a version number (1), but there is no migration code. A future format change needs it.
+- The document has a version number (1), but no general migration code. A future format change needs it. One change is handled: files from before the placement fee became a share of rent keep a rand fee that the owner entered, with the share set to 0%. If the fee was R0, even when accepted, the 7.3% default now applies, so those results change.
 
 ### Google key
 
@@ -358,7 +362,7 @@ There is no CI: Git hooks run the checks on the developer's computer.
 
 ### Gaps
 
-- The two browser tests cover adding a property, and turning "No body corporate or HOA" on and off, each with a reload. Compare, rules, import, export and the area modules have no browser test.
+- The four browser tests cover adding a property, turning "No body corporate or HOA" on and off, comparable sales and the quick screen, each with a reload. Compare, rules, import, export and the area modules have no browser test.
 - Tests of the area modules use made-up responses. A source that changes its format will not fail any test.
 - The live sources and Google services were not called for this document. The project notes say the transport and travel features had not been tried with a real Google key; whether that has since changed is not recorded.
 - Exporting and importing a checklist has a unit test. Unreadable saved data was checked by hand in Chrome, according to the project notes.

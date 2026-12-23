@@ -17,7 +17,9 @@ export interface Assumptions {
 
   occupancyPct: number
   commissionPct: number
-  /** Per year, with VAT. */
+  /** Share of a full year's rent, charged every year, before VAT. */
+  placementPct: number
+  /** Fixed amount per year, with VAT, on top of the share. */
   placementFee: number
   insurance: number
   maintenance: number

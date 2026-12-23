@@ -15,6 +15,7 @@ export const plain: Assumptions = {
   termYears: 20,
   occupancyPct: 100,
   commissionPct: 0,
+  placementPct: 0,
   placementFee: 0,
   insurance: 0,
   maintenance: 0,

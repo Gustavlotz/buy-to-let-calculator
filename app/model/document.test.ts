@@ -252,3 +252,37 @@ describe('numbers', () => {
     ])
   })
 })
+
+describe('placement fee in files from before it was a share of rent', () => {
+  const { placementPct: _new, ...oldAssumptions } = DEFAULT_ASSUMPTIONS
+  const load = (assumptions: object, confirmed: string[] = [], overrides: object = {}) =>
+    parseDocument(
+      JSON.stringify({
+        ...emptyDocument(),
+        assumptions,
+        confirmed,
+        properties: [{ ...emptyProperty(), overrides }],
+      }),
+    )
+
+  it('takes the new default when the old one was R0, even if accepted', () => {
+    expect(load(oldAssumptions).assumptions.placementPct).toBe(7.3)
+    expect(load(oldAssumptions, ['placementFee']).assumptions.placementPct).toBe(7.3)
+  })
+  it('keeps the results of a fee that the owner entered', () => {
+    const entered = load({ ...oldAssumptions, placementFee: 5_000 }).assumptions
+    expect(entered).toMatchObject({ placementFee: 5_000, placementPct: 0 })
+  })
+  it('keeps the fee of one property', () => {
+    const [property] = load(oldAssumptions, [], { placementFee: 0 }).properties
+    expect(property!.overrides).toEqual({ placementFee: 0, placementPct: 0 })
+    expect(load(oldAssumptions).properties[0]!.overrides).toEqual({})
+  })
+  it('leaves new files as they are', () => {
+    const saved = load({ ...DEFAULT_ASSUMPTIONS, placementFee: 100 }, ['placementFee'], {
+      placementFee: 200,
+    })
+    expect(saved.assumptions.placementPct).toBe(7.3)
+    expect(saved.properties[0]!.overrides).toEqual({ placementFee: 200 })
+  })
+})

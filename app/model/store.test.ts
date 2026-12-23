@@ -108,13 +108,14 @@ describe('figures without a source', () => {
 
   const describeFirst = () => describeUnsourced(doc.value.properties[0]!)
 
-  const SUNDRIES = 'Attorney sundries are an estimate.'
+  const AVERAGE = 'PayProp average, not a quote: agent commission and placement fee.'
+  const BAD_CASE = 'The bad case uses unsourced default figures.'
+  const SUNDRIES = `${BAD_CASE} ${AVERAGE} Attorney sundries are an estimate.`
   const acceptAll = () => {
     for (const key of unconfirmedSettings()) confirmSetting(key)
   }
 
   it('counts accepted defaults apart from the ones still waiting', () => {
-    doc.value.rules.limits.mustSurviveBad = false
     const [first, ...others] = unconfirmedSettings()
     const total = others.length + 1
     expect(describeFirst()).toBe(`${total} default assumptions: unsourced placeholder. ${SUNDRIES}`)
@@ -145,14 +146,22 @@ describe('figures without a source', () => {
     setDefaultSource('depositPct', 'Bank quote')
     expect(isLabelled()).toBe(false)
   })
-  it('names the bad case until all its figures are changed', () => {
-    const text = 'The bad case uses unsourced default figures.'
-    const { bad } = doc.value.rules.stress
-    expect(describeFirst()).toContain(text)
+  it('names the average agent fees until both have an own figure', () => {
+    const property = doc.value.properties[0]!
+    setOverride(property, 'commissionPct', 10)
+    expect(describeFirst()).toContain('PayProp average, not a quote: placement fee.')
+    setAssumption('placementPct', 5)
+    expect(describeFirst()).not.toContain('PayProp')
+  })
+  it('names the bad case until all its figures are changed, whatever the rules', () => {
+    const { limits, stress } = doc.value.rules
+    const { bad } = stress
+    expect(describeFirst()).toContain(BAD_CASE)
+    limits.mustSurviveBad = false
     Object.assign(bad, { rateChangePct: 4, emptyMonths: 2, specialLevy: 30_000 })
-    expect(describeFirst()).toContain(text)
+    expect(describeFirst()).toContain(BAD_CASE)
     bad.valueGrowthPct = 1
-    expect(describeFirst()).not.toContain(text)
+    expect(describeFirst()).not.toContain(BAD_CASE)
   })
 })
 

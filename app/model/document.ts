@@ -254,6 +254,12 @@ function readSettings(source: Json, path: string): Partial<Assumptions> {
   return result
 }
 
+/** Files from before the fee was a share of rent keep the placement fee that the owner entered. */
+const keepOldPlacementFee = (
+  settings: Partial<Assumptions>,
+  isEntered: boolean,
+): Partial<Assumptions> => (isEntered ? { ...settings, placementPct: 0 } : settings)
+
 function readDefaultSources(value: unknown): CalculatorDocument['defaultSources'] {
   const source = asObject(value ?? {}, 'defaultSources')
   const result: CalculatorDocument['defaultSources'] = {}
@@ -429,12 +435,20 @@ export function parseDocument(text: string): CalculatorDocument {
     usedIds.add(property.id)
     return property
   })
-  const confirmed = Array.isArray(source.confirmed) ? source.confirmed : []
+  const confirmed: unknown[] = Array.isArray(source.confirmed) ? source.confirmed : []
+  let assumptions = readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions')
+  if (assumptions.placementPct === undefined) {
+    assumptions = keepOldPlacementFee(assumptions, Boolean(assumptions.placementFee))
+    for (const property of properties) {
+      const { overrides } = property
+      property.overrides = keepOldPlacementFee(overrides, overrides.placementFee !== undefined)
+    }
+  }
   return {
     schemaVersion: SCHEMA_VERSION,
     assumptions: {
       ...defaults.assumptions,
-      ...readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions'),
+      ...assumptions,
     },
     confirmed: SETTINGS.map((setting) => setting.key).filter((key) => confirmed.includes(key)),
     defaultSources: readDefaultSources(source.defaultSources),

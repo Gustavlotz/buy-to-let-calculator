@@ -53,7 +53,9 @@ export function upfrontCosts(deal: Deal, a: Assumptions): Upfront {
 export interface MonthlyFigures {
   rentCollected: number
   commission: number
-  /** Levies, rates, insurance, maintenance, other costs and placement. */
+  /** The share of rent only. It is also due in months without rent. */
+  placement: number
+  /** Levies, rates, insurance, maintenance, other costs and the fixed placement fee. */
   runningCosts: number
   repairAllowance: number
   levyAllowance: number
@@ -64,6 +66,7 @@ export interface MonthlyFigures {
 export function monthlyFigures(deal: Deal, a: Assumptions): MonthlyFigures {
   const rentCollected = deal.rent * (a.occupancyPct / 100)
   const commission = withVat(rentCollected * (a.commissionPct / 100))
+  const placement = withVat(deal.rent * (a.placementPct / 100))
   const runningCosts =
     deal.levies + deal.rates + a.insurance + a.maintenance + a.otherMonthly + a.placementFee / 12
   const { repairAllowance, levyAllowance } = a
@@ -71,12 +74,19 @@ export function monthlyFigures(deal: Deal, a: Assumptions): MonthlyFigures {
   return {
     rentCollected,
     commission,
+    placement,
     runningCosts,
     repairAllowance,
     levyAllowance,
     bondRepayment,
     cashFlow:
-      rentCollected - commission - runningCosts - repairAllowance - levyAllowance - bondRepayment,
+      rentCollected -
+      commission -
+      placement -
+      runningCosts -
+      repairAllowance -
+      levyAllowance -
+      bondRepayment,
   }
 }
 
@@ -88,7 +98,8 @@ export interface YearOneRatios {
 }
 
 export function yearOneRatios(deal: Deal, a: Assumptions, month: MonthlyFigures): YearOneRatios {
-  const keptPerRand = (a.occupancyPct / 100) * (1 - withVat(a.commissionPct / 100))
+  const keptPerRand =
+    (a.occupancyPct / 100) * (1 - withVat(a.commissionPct / 100)) - withVat(a.placementPct / 100)
   const costs =
     month.runningCosts + month.repairAllowance + month.levyAllowance + month.bondRepayment
   return {

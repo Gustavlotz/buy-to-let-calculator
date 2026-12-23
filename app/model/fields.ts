@@ -40,6 +40,14 @@ const share = { kind: 'number', unit: '%', min: 0, max: 100 } as const
 const growth = { kind: 'number', unit: '%', min: -20, max: 30, placeholder: true } as const
 const rate = { kind: 'number', unit: '%', min: 0, max: 40 } as const
 
+/** From https://www.payprop.com/blog/how-agency-fees-are-changing-in-south-africa (14 May 2026). */
+const FEE_NOTE =
+  'PayProp average, not a quote. PayProp does not say if that includes VAT, so VAT is added.'
+export const AVERAGE_FEES = [
+  { key: 'commissionPct', name: 'agent commission' },
+  { key: 'placementPct', name: 'placement fee' },
+] as const
+
 export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
   {
     title: 'Purchase and bond',
@@ -71,13 +79,19 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
         ...share,
         key: 'commissionPct',
         label: 'Agent commission, before VAT',
-        hint: 'Share of rent collected.',
-        placeholder: true,
+        hint: `Share of rent collected. The default of 10% is a ${FEE_NOTE}`,
+      },
+      {
+        ...share,
+        key: 'placementPct',
+        label: 'Placement fee, before VAT',
+        hint: `Share of a year's rent, charged every year. The default of 7,3% is a ${FEE_NOTE}`,
       },
       {
         ...amount,
         key: 'placementFee',
-        label: 'Placement fee per year, with VAT',
+        label: 'Fixed placement fee per year, with VAT',
+        hint: 'Added to the placement fee above.',
         placeholder: true,
       },
       { ...amount, key: 'insurance', label: 'Insurance per month', placeholder: true },
@@ -249,6 +263,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   termYears: 20,
   occupancyPct: 92,
   commissionPct: 10,
+  placementPct: 7.3,
   placementFee: 0,
   insurance: 300,
   maintenance: 500,
