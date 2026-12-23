@@ -197,12 +197,15 @@ export function analyseProperty(
   const deal = toDeal(property)
   if (!deal) return null
   const { limits, stress } = doc.value.rules
-  return analyse(
+  const analysis = analyse(
     { ...deal, rent: changes.rent ?? deal.rent },
     { ...assumptionsFor(property), ...changes.assumptions },
     stress,
     limits,
   )
+  // Blank costs count as R0, so filling them in can undo a pass but not a failure.
+  const isUncertain = analysis.verdict !== 'fail' && missingFigures(property).length > 0
+  return isUncertain ? { ...analysis, verdict: 'incomplete' } : analysis
 }
 
 /** The overall verdict, from the checklist, the figures and the calculator rules. */

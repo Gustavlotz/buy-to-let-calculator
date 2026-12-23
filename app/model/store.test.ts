@@ -6,6 +6,7 @@ import { emptyDocument, parseDocument } from './document'
 import {
   addDestination,
   addProperty,
+  analyseProperty,
   doc,
   exportDocument,
   importDocument,
@@ -117,9 +118,20 @@ describe('overall verdict', () => {
     updateProperty(property(), { [key]: null })
     expect(review()).toMatchObject({ verdict: 'incomplete', missing: [name] })
   })
+  it('gives the calculator no pass while levies or rates are blank', () => {
+    const calculator = () => analyseProperty(property())?.verdict
+    expect(calculator()).toBe('pass')
+    updateProperty(property(), { levies: null })
+    expect(calculator()).toBe('incomplete')
+    updateProperty(property(), { levies: 0, rates: null })
+    expect(calculator()).toBe('incomplete')
+    doc.value.rules.limits.maxUpfront = 0
+    expect(calculator()).toBe('fail')
+  })
   it('passes without levies when there is no body corporate', () => {
     updateProperty(property(), { levies: null, noBodyCorporate: true })
     expect(review().verdict).toBe('pass')
+    expect(analyseProperty(property())?.verdict).toBe('pass')
   })
   it('is incomplete with no rules, or with a rule that needs a limit', () => {
     doc.value.rules.limits = { ...limits, mustSurviveBad: false }

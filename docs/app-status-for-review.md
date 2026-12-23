@@ -145,7 +145,7 @@ The two 30% funding shares are explicitly undecided by the owner.
 | Special levy in month 1 | R0 | R20 000 |
 | Property value growth per year | 7% | 0% |
 
-All rule limits start blank. "Must survive the bad case" starts switched on, so a new property shows "Rules need limits" until available cash and the monthly limit are entered.
+All rule limits start blank. "Must survive the bad case" starts switched on, so a new property shows "Incomplete" until its levies, its rates, the available cash and the monthly limit are entered.
 
 ## 5. Rates and tariffs
 
