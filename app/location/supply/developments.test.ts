@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { findMunicipality, type Place, type Polygon } from '../shared'
 import { loadWaterList } from '../water'
 import { findDevelopments } from './developments'
+import { findJohannesburgPlans } from './johannesburgPlans'
 
 vi.mock(import('../shared'), async (original) => ({
   ...(await original()),
@@ -51,9 +52,16 @@ const answer = (...rows: object[]) => {
     ),
   )
 }
-const sentQuery = () => {
+const answerBy = (rowsFor: (url: URL) => object[]) => {
+  fetchMock.mockImplementation((url) => {
+    const features = rowsFor(new URL(url as string)).map((attributes) => ({ attributes }))
+    return Promise.resolve(Response.json({ features }))
+  })
+}
+const sentQuery = (path = '') => {
   const urls = fetchMock.mock.calls.map(([url]) => new URL(url as string))
-  return urls.find(({ pathname }) => pathname.endsWith('/query'))!.searchParams
+  return urls.find(({ pathname }) => pathname.includes(path) && pathname.endsWith('/query'))!
+    .searchParams
 }
 
 describe('findDevelopments', () => {
@@ -179,22 +187,155 @@ describe('findDevelopments', () => {
   })
 
   describe('in Johannesburg', () => {
+    const APPROVED = 'Approved (Building plans are approved)'
+    const status = (name: string, day: string, changes: object = {}) => ({
+      APPLICATION_REFERENCE: '2025/01/1',
+      STAND_NO: '34',
+      TOWNSHIP_NAME: 'BEVERLEY',
+      BUILDING_AREA: 2000,
+      APPLICATION_STATUS: name,
+      STATUS_DATE: Date.parse(day),
+      ...changes,
+    })
+    const township = (name: string) => ({
+      OBJECTID: 5,
+      TOWN_NAME_DESC: name,
+      TOWNSHIP_TYPE: 'RESIDENTIAL 3',
+    })
+    const answerCity = (plans: object[], townships: object[] = []) => {
+      answerBy((url) => {
+        if (url.pathname.includes('/Property/')) return townships
+        if (url.searchParams.has('groupByFieldsForStatistics')) return plans
+        return [{ STATUS_DATE: Date.parse('2025-09-16') }]
+      })
+    }
     beforeEach(() => {
       inCity('JHB')
     })
     it('lists proposed townships, without homes or dates', async () => {
-      answer({ OBJECTID: 5, TOWN_NAME_DESC: 'SUNNINGHILL EXT.157', TOWNSHIP_TYPE: 'RESIDENTIAL 3' })
+      answerCity([], [township('SUNNINGHILL EXT.157')])
       expect(await findDevelopments(place)).toMatchObject({
         planned: [{ name: 'SUNNINGHILL EXT.157', detail: 'zoned residential 3', homes: null }],
         building: null,
+        caveat: expect.stringContaining('is from 16 Sept 2025') as string,
       })
-      expect(sentQuery().get('geometry')).toBe('18.5,-34')
+    })
+    it('asks both maps for what is within 2 km', async () => {
+      answerCity([])
+      await findDevelopments(place)
+      const plans = sentQuery('/TAS_BAS/')
+      expect(plans.get('where')).toBe(
+        "PLAN_TYPE = 'New Building' AND BUILDING_CATEGORY = 'RESIDENTIAL' AND BUILDING_AREA >= 1000 AND DATE_RECEIVED >= DATE '2021-12-23' AND (USE_ZONE IS NULL OR USE_ZONE NOT IN ('ZRES01','ZAGR01'))",
+      )
+      expect(plans.get('groupByFieldsForStatistics')).toContain('APPLICATION_STATUS')
+      for (const query of [plans, sentQuery('/Property/')]) {
+        expect(query.get('geometry')).toBe('18.5,-34')
+        expect(query.get('distance')).toBe('2000')
+      }
+    })
+    it('still lists the developments when the newest date is missing', async () => {
+      answerBy((url) => {
+        if (url.pathname.includes('/Property/')) return [township('SUNNINGHILL')]
+        if (url.searchParams.has('groupByFieldsForStatistics')) return []
+        throw new TypeError('Failed to fetch')
+      })
+      const found = await findDevelopments(place)
+      expect(found?.planned).toHaveLength(1)
+      expect(found?.caveat).toMatch(/^Building plans/)
+    })
+    it('stops when there are too many grouped plans to read', async () => {
+      fetchMock.mockImplementation(() =>
+        Promise.resolve(
+          Response.json({ features: [{ attributes: {} }], exceededTransferLimit: true }),
+        ),
+      )
+      await expect(findJohannesburgPlans(place, 2)).rejects.toThrow('too many results')
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+    it('shows the last stage of each plan, also when two have the same date', async () => {
+      const other = { APPLICATION_REFERENCE: '2025/01/2', STAND_NO: '35', BUILDING_AREA: 1500 }
+      answerCity([
+        status(APPROVED, '2025-05-01'),
+        status('Submitted', '2025-05-01'),
+        status('Submitted', '2025-02-01', other),
+        status('Not approved', '2025-03-01', other),
+      ])
+      expect((await findDevelopments(place))?.planned).toMatchObject([
+        { name: 'BEVERLEY stand 34', stage: 'plans approved', date: '2025-05-01', expected: null },
+        { name: 'BEVERLEY stand 35', stage: 'plans not approved yet, last decision' },
+      ])
+    })
+    it('leaves out plans that ended or are old', async () => {
+      const other = (id: string) => ({ APPLICATION_REFERENCE: id })
+      answerCity([
+        status(APPROVED, '2025-05-01'),
+        status('Final Inspection', '2025-04-01'),
+        status('Cancelled', '2025-04-01', other('b')),
+        status(APPROVED, '2023-01-01', other('c')),
+      ])
+      expect((await findDevelopments(place))?.planned).toEqual([])
+    })
+    it('adds up the plans on a stand, and names a township only once', async () => {
+      const code = { STAND_NO: 'RE/T0IQ0679156' }
+      answerCity(
+        [
+          status(APPROVED, '2025-05-01', code),
+          status(APPROVED, '2025-06-01', { ...code, APPLICATION_REFERENCE: 'b' }),
+        ],
+        [township('BEVERLEY')],
+      )
+      expect((await findDevelopments(place))?.planned).toMatchObject([
+        { name: 'BEVERLEY', detail: '4\u00a0000 m² of building in 2 plans', date: '2025-06-01' },
+      ])
     })
     it('explains when the server fails', async () => {
-      fetchMock.mockResolvedValue(Response.json({ error: { code: 400 } }))
+      fetchMock.mockImplementation(() => Promise.resolve(Response.json({ error: { code: 400 } })))
       await expect(findDevelopments(place)).rejects.toThrow('did not answer')
       fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
       await expect(findDevelopments(place)).rejects.toThrow('Could not reach')
+    })
+  })
+
+  describe('in Ekurhuleni', () => {
+    const township = (name: string, day: string, use: string | null = null) => ({
+      TOWNSHIP: name,
+      PRIME_USE: use,
+      MODIFY_DATE: Date.parse(day),
+    })
+    beforeEach(() => {
+      inCity('EKU')
+    })
+    it('lists proposed townships with their stands, the largest first', async () => {
+      answerBy((url) =>
+        url.pathname.includes('/MapServer/3/')
+          ? [
+              { TOWNSHIP: 'BIG', STANDS: 1200 },
+              { TOWNSHIP: "D'OR", STANDS: 1 },
+            ]
+          : [
+              township("D'OR", '2024-01-01', 'UNKNOWN'),
+              township('NO STANDS', '2025-01-01'),
+              township('BIG', '2025-02-01', 'RESIDENTIAL'),
+              township("D'OR", '2026-01-01', 'UNKNOWN'),
+            ],
+      )
+      const found = await findDevelopments(place)
+      expect(found?.planned.map(({ name, detail, date }) => [name, detail, date])).toEqual([
+        ['BIG', 'residential, 1\u00a0200 stands', '2025-02-01'],
+        ["D'OR", '1 stand', '2026-01-01'],
+        ['NO STANDS', '', '2025-01-01'],
+      ])
+      expect(sentQuery('/MapServer/3/').get('where')).toContain("'D''OR'")
+      const townships = sentQuery('/MapServer/6/')
+      expect(townships.get('geometry')).toBe('18.5,-34')
+      expect(townships.get('where')).toBe(
+        "MODIFY_DATE >= DATE '2021-12-23' AND (PRIME_USE IS NULL OR PRIME_USE NOT IN ('INDUSTRIAL','COMMERCIAL','AGRICULTURAL','AGRICULTURE'))",
+      )
+    })
+    it('does not ask for stands when there are no townships', async () => {
+      answer()
+      expect(await findDevelopments(place)).toMatchObject({ planned: [], building: null })
+      expect(fetchMock).toHaveBeenCalledTimes(1)
     })
   })
 })

@@ -1,12 +1,14 @@
 import { findMunicipality, type Place } from '../shared'
 import { findCapeTownPlans } from './capeTownPlans'
 import type { Developments, DevelopmentSource } from './developmentTypes'
-import { findJohannesburgTownships } from './johannesburgTownships'
+import { findEkurhuleniTownships } from './ekurhuleniTownships'
+import { findJohannesburgDevelopments } from './johannesburg'
 
 /** By the Demarcation Board's code for the municipality. */
 const SOURCES = new Map<string, DevelopmentSource>([
   ['CPT', findCapeTownPlans],
-  ['JHB', findJohannesburgTownships],
+  ['EKU', findEkurhuleniTownships],
+  ['JHB', findJohannesburgDevelopments],
 ])
 
 /** New homes near the place, or null where no public source is known. */

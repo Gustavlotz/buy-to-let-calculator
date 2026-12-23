@@ -1,3 +1,15 @@
+import type { Coordinates } from './distance'
+
+/** The part of a query that asks for what is within a distance of the place. */
+export const within = (place: Coordinates, km: number) => ({
+  geometry: `${place.longitude},${place.latitude}`,
+  geometryType: 'esriGeometryPoint',
+  inSR: '4326',
+  distance: String(km * 1000),
+  units: 'esriSRUnit_Meter',
+  spatialRel: 'esriSpatialRelIntersects',
+})
+
 interface Answer<T> {
   features?: { attributes: T }[]
   exceededTransferLimit?: boolean
@@ -25,6 +37,10 @@ export async function queryArcGis<T>(
     const answer = response.ok ? ((await response.json()) as Answer<T>) : {}
     if (!answer.features) throw new Error(`${name} did not answer the search`)
     const rows = answer.features.map(({ attributes }) => attributes)
+    // The servers ignore the offset for grouped rows, so the next page would be the same one.
+    if (answer.exceededTransferLimit && query.groupByFieldsForStatistics) {
+      throw new Error(`${name} has too many results here`)
+    }
     const hasMore = answer.exceededTransferLimit === true && rows.length > 0
     return hasMore ? [...rows, ...(await readFrom(offset + rows.length))] : rows
   }
