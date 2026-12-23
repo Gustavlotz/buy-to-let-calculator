@@ -3,6 +3,7 @@ import { exportDocument, importDocument, notice } from './model/store'
 
 const TABS = [
   { to: '/', label: 'Properties' },
+  { to: '/screen', label: 'Quick screen' },
   { to: '/compare', label: 'Compare' },
   { to: '/assumptions', label: 'Assumptions' },
   { to: '/rules', label: 'Rules and stress' },

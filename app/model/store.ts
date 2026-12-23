@@ -21,7 +21,13 @@ import {
   type Destination,
   type Property,
 } from './document'
-import { DEFAULT_ASSUMPTIONS, SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
+import {
+  AVERAGE_FEES,
+  DEFAULT_ASSUMPTIONS,
+  SETTINGS,
+  type AssumptionKey,
+  type ScoreKey,
+} from './fields'
 import { missingFigures, missingLimits } from './missing'
 
 const STORAGE_KEY = 'rental-property-calculator'
@@ -113,8 +119,7 @@ export async function importDocument(file: File): Promise<boolean> {
   return true
 }
 
-export function addProperty(): string {
-  const property = emptyProperty()
+export function addProperty(property = emptyProperty()): string {
   doc.value.properties.push(property)
   return property.id
 }
@@ -214,13 +219,20 @@ export function setDefaultSource(key: AssumptionKey, source: string): void {
   doc.value.defaultSources[key] = source
 }
 
-/** True while the rules use the bad case and any of its figures is still the default. */
+/** True while any figure of the bad case is still the default, whether or not a rule uses it. */
 function usesDefaultBadCase(): boolean {
-  const { limits, stress } = doc.value.rules
+  const { stress } = doc.value.rules
   const defaults = Object.entries(emptyDocument().rules.stress.bad)
   const current = new Map(Object.entries(stress.bad))
-  return limits.mustSurviveBad && defaults.some(([key, value]) => current.get(key) === value)
+  return defaults.some(([key, value]) => current.get(key) === value)
 }
+
+/** The agent fees that are still the shared default. */
+const averageFees = ({ overrides }: Property): string[] =>
+  AVERAGE_FEES.filter(
+    ({ key }) =>
+      overrides[key] === undefined && doc.value.assumptions[key] === DEFAULT_ASSUMPTIONS[key],
+  ).map(({ name }) => name)
 
 /** Which figures behind a property's results have no source. The sundries never have one. */
 export function describeUnsourced(property: Property): string {
@@ -232,6 +244,8 @@ export function describeUnsourced(property: Property): string {
   if (waiting.length > 0) parts.push(`${count(waiting)}: unsourced placeholder.`)
   if (accepted.length > 0) parts.push(`${count(accepted)}: accepted, no source.`)
   if (usesDefaultBadCase()) parts.push('The bad case uses unsourced default figures.')
+  const fees = averageFees(property)
+  if (fees.length > 0) parts.push(`PayProp average, not a quote: ${fees.join(' and ')}.`)
   const { withoutSource } = summariseSales(property)
   if (withoutSource > 0 && offerMarketValue(property) !== undefined) {
     const sales = withoutSource === 1 ? 'sale' : 'sales'

@@ -75,6 +75,7 @@ const monthLines = computed(() => {
   return [
     { label: 'Rent collected', amount: month.rentCollected },
     { label: 'Agent commission, with VAT', amount: -month.commission },
+    { label: 'Placement fee, with VAT', amount: -month.placement },
     { label: 'Levies, rates and running costs', amount: -month.runningCosts },
     { label: 'Repair allowance', amount: -month.repairAllowance },
     { label: 'Special levy allowance', amount: -month.levyAllowance },
