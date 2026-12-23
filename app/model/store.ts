@@ -185,15 +185,23 @@ export function unconfirmedSettings(property?: Property): AssumptionKey[] {
   ).map((setting) => setting.key)
 }
 
+/** True while the rules use the bad case and any of its figures is still the default. */
+function usesDefaultBadCase(): boolean {
+  const { limits, stress } = doc.value.rules
+  const defaults = Object.entries(emptyDocument().rules.stress.bad)
+  const current = new Map(Object.entries(stress.bad))
+  return limits.mustSurviveBad && defaults.some(([key, value]) => current.get(key) === value)
+}
+
 /** Which figures behind a property's verdict have no source. The sundries never have one. */
 export function describeUnsourced(property: Property): string {
   const count = unconfirmedSettings(property).length
-  if (count === 0) return 'Attorney sundries are an estimate.'
-  const defaults =
-    count === 1
-      ? '1 default assumption is an unsourced placeholder'
-      : `${count} default assumptions are unsourced placeholders`
-  return `${defaults}, and attorney sundries are an estimate.`
+  const parts = ['attorney sundries are an estimate']
+  if (usesDefaultBadCase()) parts.unshift('the bad case uses unsourced default figures')
+  if (count === 1) parts.unshift('1 default assumption is an unsourced placeholder')
+  if (count > 1) parts.unshift(`${count} default assumptions are unsourced placeholders`)
+  const text = new Intl.ListFormat('en').format(parts)
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
 }
 
 export const assumptionsFor = (property: Property): Assumptions => ({

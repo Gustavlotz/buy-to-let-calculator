@@ -102,18 +102,31 @@ describe('figures without a source', () => {
     addProperty()
   })
 
+  const describeFirst = () => describeUnsourced(doc.value.properties[0]!)
+
   it('counts the default assumptions still in use, and always names the sundries', () => {
-    const property = doc.value.properties[0]!
-    const [first, ...others] = unconfirmedSettings(property)
-    expect(describeUnsourced(property)).toBe(
-      `${others.length + 1} default assumptions are unsourced placeholders, and attorney sundries are an estimate.`,
+    doc.value.rules.limits.mustSurviveBad = false
+    const [first, ...others] = unconfirmedSettings(doc.value.properties[0])
+    expect(describeFirst()).toBe(
+      `${others.length + 1} default assumptions are unsourced placeholders and attorney sundries are an estimate.`,
     )
     for (const key of others) confirmSetting(key)
-    expect(describeUnsourced(property)).toBe(
-      '1 default assumption is an unsourced placeholder, and attorney sundries are an estimate.',
+    expect(describeFirst()).toBe(
+      '1 default assumption is an unsourced placeholder and attorney sundries are an estimate.',
     )
     confirmSetting(first!)
-    expect(describeUnsourced(property)).toBe('Attorney sundries are an estimate.')
+    expect(describeFirst()).toBe('Attorney sundries are an estimate.')
+  })
+  it('names the bad case until all its figures are changed', () => {
+    for (const key of unconfirmedSettings()) confirmSetting(key)
+    const text =
+      'The bad case uses unsourced default figures and attorney sundries are an estimate.'
+    const { bad } = doc.value.rules.stress
+    expect(describeFirst()).toBe(text)
+    Object.assign(bad, { rateChangePct: 4, emptyMonths: 2, specialLevy: 30_000 })
+    expect(describeFirst()).toBe(text)
+    bad.valueGrowthPct = 1
+    expect(describeFirst()).toBe('Attorney sundries are an estimate.')
   })
 })
 

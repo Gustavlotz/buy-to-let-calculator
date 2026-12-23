@@ -60,6 +60,7 @@ describe('PropertyDetail', () => {
   it('points to the assumptions while some are placeholders', async () => {
     const wrapper = mountDetail()
     expect(wrapper.get('.warning').text()).toContain('unsourced placeholders')
+    expect(wrapper.get('.unsourced').text()).toContain('unsourced placeholders')
     await wrapper.get('.warning button').trigger('click')
     expect(wrapper.emitted('assumptions')).toHaveLength(1)
   })

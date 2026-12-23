@@ -180,7 +180,7 @@ function remove(): void {
             <h2>Results</h2>
             <VerdictBadge :verdict="analysis.verdict" />
           </div>
-          <p class="muted">{{ unsourced }}</p>
+          <p class="muted unsourced">{{ unsourced }}</p>
           <dl class="headline">
             <div v-for="metric in headline" :key="metric.label">
               <dt>{{ metric.label }}</dt>
