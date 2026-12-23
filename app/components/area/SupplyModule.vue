@@ -2,6 +2,7 @@
 import AreaModule from './AreaModule.vue'
 import AreaNote from './AreaNote.vue'
 import HandCount from './supply/HandCount.vue'
+import LettingSpeed from './supply/LettingSpeed.vue'
 import NewDevelopments from './supply/NewDevelopments.vue'
 import type { Place } from '../../location/shared'
 import { listingLinks } from '../../location/supply'
@@ -32,9 +33,9 @@ const COUNTS = [
     key: 'daysToLet',
     kind: 'to rent',
     title: 'How fast they let',
-    description: 'How long similar homes to let have been advertised.',
-    label: 'Typical days advertised',
-    hint: 'The middle one, where the listings show a date. Or ask a letting agent',
+    description: 'How long homes there take to find a tenant, and agents who can tell you more.',
+    label: 'Typical days to find a tenant',
+    hint: 'For a similar home, from a letting agent or the dates on the listings',
   },
   {
     key: 'forSale',
@@ -63,7 +64,9 @@ function save(key: SupplyKey, check: HandCheck): void {
       :links="linksFor(kind)"
       :model-value="checks[key]"
       @update:model-value="save(key, $event)"
-    />
+    >
+      <LettingSpeed v-if="key === 'daysToLet'" :place="place" />
+    </HandCount>
     <NewDevelopments :place="place" />
     <AreaNote
       v-model="notes"

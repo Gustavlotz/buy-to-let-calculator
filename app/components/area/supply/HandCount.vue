@@ -9,6 +9,7 @@ import AreaModule from '../AreaModule.vue'
 
 /** A figure from the listing sites, which the owner looks up because the sites have no API. */
 const check = defineModel<HandCheck>({ required: true })
+defineSlots<{ default?: () => unknown }>()
 defineProps<{
   title: string
   description: string
@@ -44,6 +45,7 @@ function confirm(): void {
 
 <template>
   <AreaModule is-part :title="title" :description="description">
+    <slot />
     <p v-if="links.length">
       Search Google for listings on
       <template v-for="(link, index) in links" :key="link.name">

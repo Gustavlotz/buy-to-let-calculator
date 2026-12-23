@@ -58,7 +58,7 @@ Development stays on port 5173 because localStorage belongs to one address: on a
    NUXT_PUBLIC_GOOGLE_PLACES_KEY=your-key
    ```
 
-Opening a property that has a location also looks up nearby universities and police stations. That makes two billed Nearby Search calls for each location, and again after the page is reloaded.
+Opening a property that has a location also looks up nearby universities, police stations and estate agents. That makes three billed Nearby Search calls for each location, and again after the page is reloaded.
 
 Travel times go to at most five places that the owner names. Google bills each place twice for every location: a drive in traffic (Compute Routes Pro) and public transport (which appears to be Compute Routes Essentials). The answers are kept until the page is reloaded. Searching for a place to add is billed too, for each suggestion request.
 
@@ -142,7 +142,7 @@ Municipal services shows five years of audit opinions, and two figures about the
 
 ## Supply
 
-Supply shows what is being built near a property, and keeps three figures that the owner checks by hand.
+Supply shows what is being built near a property, how fast homes let there, and three figures that the owner checks by hand.
 
 - **New developments in Cape Town** come live from the City's [building plan approvals](https://services6.arcgis.com/nyYfO9SxHU2ChQd9/arcgis/rest/services/Building_Plan_Approvals_2014_to_2025/FeatureServer/0), which need no key. The table has no coordinates, so the app asks for the property's suburb and those within 1 km, and sends only their names.
 - Planned means approved in the last 2 years with no recorded start. Being built means started in the last 3 years with no recorded completion, and approved in the last 5. The City does not record every start or completion.
@@ -151,7 +151,11 @@ Supply shows what is being built near a property, and keeps three figures that t
 - The table's name ends in 2025, although it has approvals up to June 2026. A later one may get a new address, which goes in `app/location/supply/capeTownPlans.ts`.
 - **In Johannesburg** the app lists the City's [proposed townships](https://ags.joburg.org.za/server/rest/services/Property/MapServer/28) within 2 km. They have no dates or number of homes. The browser sends the City the property's coordinates.
 - Anywhere else, the app says that there is no data. To add a city, write a `DevelopmentSource` and list it in `developments.ts`.
-- **Similar units to let, days to let and units for sale** are counted by hand on Property24 and Private Property, because no public API was found. The app links to a search, saves the date of each check and asks for a new one after 30 days.
+- **How fast they let** comes live from [FindHomes](https://findhomes.co.za/rental-insights/methodology), which needs no key and updates daily. It covers only the Western Cape. The app matches the suburb in the property's address with a FindHomes page, or else the town, and sends only that page's address.
+  - Days to let is from a sentence on the page, so it disappears if FindHomes rewords it. The days advertised and the number of listings are from the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) dataset in the page. Keep the credit and the link in the app.
+  - FindHomes' [general terms](https://findhomes.co.za/terms) of 2024 forbid data harvesting, republishing and linking without consent. Its dataset licence, its methodology page ("Quote any figure with a link") and its `llms.txt` allow reuse. The app follows those (read on 2026-12-23). Ask FindHomes before publishing the site.
+- **Letting agents** are up to ten estate agents within 5 km, from Google Places. Google does not say which of them let.
+- **Similar units to let, days to find a tenant and units for sale** are counted by hand on Property24 and Private Property, because no public API was found. The app links to a search, saves the date of each check and asks for a new one after 30 days.
 
 ## Updating the rates
 
