@@ -16,6 +16,9 @@ interface Answer {
   }[]
 }
 
+/** Matches the map's test records: "Test 909 NHW" and "Testing Structure" on 2026-12-23. */
+const TEST_RECORD = /^test(?:ing)?\b/i
+
 /** Roughly, so a place just over the border is also looked up. */
 const isInWesternCape = ({ latitude, longitude }: Coordinates) =>
   latitude > -35 && latitude < -30.4 && longitude > 17.7 && longitude < 24.3
@@ -45,7 +48,10 @@ export async function findWatchAreas(
       isVerified: Status === 1,
       year: Date_Edited === null ? null : new Date(Date_Edited).getFullYear(),
     }))
-    .toSorted((a, b) => (a.year ?? 0) - (b.year ?? 0))
-  // The map keeps old records of the same watch, and the newest replaces them here.
+    .filter(({ name }) => !TEST_RECORD.test(name))
+    .toSorted(
+      (a, b) => Number(a.isVerified) - Number(b.isVerified) || (a.year ?? 0) - (b.year ?? 0),
+    )
+  // The map has several records of some watches. The last one here is kept: verified, then newest.
   return [...new Map(areas.map((area) => [area.name, area])).values()]
 }
