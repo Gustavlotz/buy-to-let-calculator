@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AreaModules from './area/AreaModules.vue'
+import ComparableSales from './ComparableSales.vue'
 import DueDiligence from './DueDiligence.vue'
 import LoanTable from './LoanTable.vue'
 import LocationPicker from './LocationPicker.vue'
@@ -149,6 +150,7 @@ function remove(): void {
     </p>
     <RingFenceWarning :assumptions="assumptions" />
     <DueDiligence :property="property" />
+    <ComparableSales :property="property" />
 
     <div class="columns">
       <div class="stack">
@@ -197,6 +199,7 @@ function remove(): void {
             <div v-for="metric in others" :key="metric.label">
               <dt>
                 {{ metric.label }} <span v-if="metric.hint" class="muted">{{ metric.hint }}</span>
+                <span v-if="metric.basis" class="muted">{{ metric.basis(analysis) }}</span>
               </dt>
               <dd :class="{ negative: isNegative(metric.text(analysis)) }">
                 {{ metric.text(analysis) }}

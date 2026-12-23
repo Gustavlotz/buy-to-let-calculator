@@ -4,8 +4,8 @@ import type { Assumptions, Deal } from './types'
 
 /**
  * Highest price, to the R1 000 below, whose property return meets the hurdle.
- * The property is still worth the asking price, so a lower offer is a real
- * saving and does not shrink the sale price. Null when no price works.
+ * The property keeps its market value, or else the asking price, so a lower
+ * offer is a real saving and does not shrink the sale price. Null when no price works.
  */
 export function maxOffer(deal: Deal, a: Assumptions): number | null {
   const marketValue = deal.marketValue ?? deal.price

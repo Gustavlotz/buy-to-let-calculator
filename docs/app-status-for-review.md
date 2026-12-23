@@ -75,6 +75,12 @@ In order of how much each could mislead someone:
 - **Overall verdict:** "Fails" with any deal-breaker or failed rule, "Incomplete" while anything it needs is missing, otherwise "Passes" with the number of concerns. It needs the price, rent, levies and rates (0 is accepted), at least one rule, the limits those rules need, and every essential check. What is missing is listed next to the verdict.
 - **"No body corporate or HOA"** rules out the eight body corporate checks and makes levies optional for the verdict. The saved answers are kept and come back when it is turned off. Levies already entered still count in the returns.
 
+### Comparable sales
+
+- Entered by hand for each property: price, floor size, date, same complex (yes or no) and source. A sale counts once it has a price, a size and a date that is not in the future. A sale without a source counts, but is labelled.
+- With three or more sales, the app shows the median price per m², the range, and where the asking price falls. With fewer it says "Not enough evidence".
+- The median times the property's floor size can be used as the market value in the maximum offer. This is off by default and **does not affect the returns or the verdict**. Sale prices are not adjusted for time.
+
 ### Other features
 
 - **What-if sliders** for bond rate, rent and occupancy. Nothing is saved until "Keep these" is chosen.
@@ -205,7 +211,7 @@ This headline figure and the net yield leave out income tax and trust administra
 - Rate changes last for the whole holding period and also move the SARS official rate.
 - Empty months come on top of the normal occupancy allowance.
 - **Survives the bad case:** the individual covers each month up to the monthly limit. Anything above it comes from the cash left after buying, which must not run out.
-- **Maximum offer:** the highest price that still earns the comparison return, rounded down to R1 000. It assumes the property is worth the asking price, so a lower offer counts as an immediate gain.
+- **Maximum offer:** the highest price that still earns the comparison return, rounded down to R1 000. It assumes the property is worth the asking price, or the comparable sales value if the owner chooses that, so a lower offer counts as an immediate gain.
 
 ### Simplifications and known limits
 

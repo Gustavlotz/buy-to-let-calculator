@@ -9,10 +9,12 @@ import {
   type CheckKey,
   type Review,
 } from './checklist'
+import { offerMarketValue, summariseSales, type ComparableSale } from './comparableSales'
 import {
   copyProperty,
   emptyDocument,
   emptyProperty,
+  emptySale,
   parseDocument,
   toDeal,
   type CalculatorDocument,
@@ -173,6 +175,16 @@ export function updateCheck(property: Property, key: CheckKey, changes: Partial<
   Object.assign(property.checklist[key], changes)
 }
 
+export function addSale(property: Property): void {
+  property.comparableSales.push(emptySale())
+}
+export function updateSale(sale: ComparableSale, changes: Partial<ComparableSale>): void {
+  Object.assign(sale, changes)
+}
+export function removeSale(property: Property, id: string): void {
+  property.comparableSales = property.comparableSales.filter((sale) => sale.id !== id)
+}
+
 /** The placeholder settings that apply to one property, or to the shared set. */
 function placeholderKeys(property?: Property): AssumptionKey[] {
   const { owner } = property ? assumptionsFor(property) : doc.value.assumptions
@@ -210,7 +222,7 @@ function usesDefaultBadCase(): boolean {
   return limits.mustSurviveBad && defaults.some(([key, value]) => current.get(key) === value)
 }
 
-/** Which figures behind a property's verdict have no source. The sundries never have one. */
+/** Which figures behind a property's results have no source. The sundries never have one. */
 export function describeUnsourced(property: Property): string {
   const count = (keys: AssumptionKey[]) =>
     `${keys.length} default ${keys.length === 1 ? 'assumption' : 'assumptions'}`
@@ -220,6 +232,11 @@ export function describeUnsourced(property: Property): string {
   if (waiting.length > 0) parts.push(`${count(waiting)}: unsourced placeholder.`)
   if (accepted.length > 0) parts.push(`${count(accepted)}: accepted, no source.`)
   if (usesDefaultBadCase()) parts.push('The bad case uses unsourced default figures.')
+  const { withoutSource } = summariseSales(property)
+  if (withoutSource > 0 && offerMarketValue(property) !== undefined) {
+    const sales = withoutSource === 1 ? 'sale' : 'sales'
+    parts.push(`The maximum offer uses ${withoutSource} ${sales} without a source.`)
+  }
   return [...parts, 'Attorney sundries are an estimate.'].join(' ')
 }
 
@@ -240,6 +257,7 @@ export function analyseProperty(
     { ...assumptionsFor(property), ...changes.assumptions },
     stress,
     limits,
+    offerMarketValue(property),
   )
   // Blank costs count as R0, so filling them in can undo a pass but not a failure.
   const isUncertain = analysis.verdict !== 'fail' && missingFigures(property).length > 0

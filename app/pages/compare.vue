@@ -134,6 +134,7 @@ const ruleOf = (column: Column, key: string) =>
                   :class="{ negative: isNegative(metric.text(analysis)) }"
                 >
                   {{ metric.text(analysis) }}
+                  <span v-if="metric.basis" class="muted basis">{{ metric.basis(analysis) }}</span>
                 </td>
               </tr>
             </tbody>
@@ -214,6 +215,9 @@ td {
   padding-top: 24px;
   color: var(--ink);
   font-weight: 600;
+}
+.basis {
+  display: block;
 }
 .rule,
 .score,

@@ -8,6 +8,7 @@ import {
   type Checklist,
   type CheckStatus,
 } from './checklist'
+import type { ComparableSale } from './comparableSales'
 import {
   DEFAULT_ASSUMPTIONS,
   PROPERTY_LIMITS,
@@ -43,6 +44,8 @@ export interface Property {
   rent: number | null
   levies: number | null
   rates: number | null
+  /** Floor size in m². */
+  size: number | null
   rentSource: string
   date: string
   notes: string
@@ -69,6 +72,9 @@ export interface Property {
   overrides: Partial<Assumptions>
   scores: Record<ScoreKey, { score: number | null; note: string }>
   checklist: Checklist
+  comparableSales: ComparableSale[]
+  /** Uses the median of the sales as the market value, in the maximum offer only. */
+  useSalesValue: boolean
 }
 
 export interface Rules {
@@ -101,6 +107,15 @@ export interface CalculatorDocument {
 
 const newId = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
 
+export const emptySale = (): ComparableSale => ({
+  id: newId(),
+  price: null,
+  size: null,
+  date: '',
+  sameComplex: false,
+  source: '',
+})
+
 export function emptyProperty(): Property {
   return {
     id: newId(),
@@ -112,6 +127,7 @@ export function emptyProperty(): Property {
     rent: null,
     levies: null,
     rates: null,
+    size: null,
     rentSource: '',
     date: '',
     notes: '',
@@ -135,6 +151,8 @@ export function emptyProperty(): Property {
       SCORES.map(({ key }) => [key, { score: null, note: '' }]),
     ) as Property['scores'],
     checklist: emptyChecklist(),
+    comparableSales: [],
+    useSalesValue: false,
   }
 }
 
@@ -295,6 +313,28 @@ function readChecklist(value: unknown, path: string): Checklist {
   return checklist
 }
 
+/** Files saved before there were comparable sales have none. */
+function readSales(value: unknown, path: string): ComparableSale[] {
+  const list = value ?? []
+  if (!Array.isArray(list)) throw new Error(`"${path}" must be a list`)
+  const usedIds = new Set<string>()
+  return list.map((item: unknown, index) => {
+    const salePath = `${path}[${index}]`
+    const source = asObject(item, salePath)
+    const savedId = readText(source, 'id')
+    const id = savedId && !usedIds.has(savedId) ? savedId : newId()
+    usedIds.add(id)
+    return {
+      id,
+      price: readNumber<null>(source, 'price', PROPERTY_LIMITS.price, null, salePath),
+      size: readNumber<null>(source, 'size', PROPERTY_LIMITS.size, null, salePath),
+      date: readDay(source, 'date'),
+      sameComplex: readFlag(source, 'sameComplex', false, salePath),
+      source: readText(source, 'source'),
+    }
+  })
+}
+
 function readProperty(value: unknown, path: string): Property {
   const source = asObject(value, path)
   const property = emptyProperty()
@@ -325,6 +365,7 @@ function readProperty(value: unknown, path: string): Property {
     rent: money('rent'),
     levies: money('levies'),
     rates: money('rates'),
+    size: money('size'),
     rentSource: readText(source, 'rentSource'),
     date: readText(source, 'date'),
     notes: readText(source, 'notes'),
@@ -338,6 +379,8 @@ function readProperty(value: unknown, path: string): Property {
     supplyNotes: readText(source, 'supplyNotes'),
     supplyChecks: readSupplyChecks(source.supplyChecks, `${path}.supplyChecks`),
     checklist: readChecklist(source.checklist, `${path}.checklist`),
+    comparableSales: readSales(source.comparableSales, `${path}.comparableSales`),
+    useSalesValue: readFlag(source, 'useSalesValue', false, path),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
     noBodyCorporate: readFlag(source, 'noBodyCorporate', false, path),
     overrides: readSettings(

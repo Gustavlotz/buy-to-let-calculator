@@ -7,7 +7,7 @@ type KeysOf<T> = {
 }[AssumptionKey]
 
 export interface NumberLimits {
-  unit: 'R' | '%' | 'years' | 'months' | 'points' | 'homes' | 'days'
+  unit: 'R' | '%' | 'years' | 'months' | 'points' | 'homes' | 'days' | 'm²'
   min: number
   max: number
   whole?: boolean
@@ -282,6 +282,8 @@ export const PROPERTY_LIMITS = {
   rent: { unit: 'R', min: 0, max: 10_000_000 },
   levies: { unit: 'R', min: 0, max: 1_000_000 },
   rates: { unit: 'R', min: 0, max: 1_000_000 },
+  /** Floor size. */
+  size: { unit: 'm²', min: 5, max: 100_000 },
 } satisfies Record<string, NumberLimits>
 
 export const SCENARIO_LIMITS = {

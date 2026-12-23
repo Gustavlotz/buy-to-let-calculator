@@ -5,6 +5,8 @@ import { formatPercent, formatRand, formatReturn } from '../format'
 export interface Metric {
   label: string
   hint?: string
+  /** What this property's figure is based on, where that differs between properties. */
+  basis?: (analysis: Analysis) => string
   text: (analysis: Analysis) => string
   /** Used for sorting. */
   value: (analysis: Analysis) => number | null
@@ -51,11 +53,10 @@ export const METRICS = {
     'Per month in year 1, after trust admin',
   ),
   upfront: rand('Upfront cash', (a) => a.scenarios.base.upfront.total),
-  maxOffer: rand(
-    'Maximum offer',
-    (a) => a.maxOffer,
-    'Highest price that earns your comparison return',
-  ),
+  maxOffer: {
+    ...rand('Maximum offer', (a) => a.maxOffer, 'Highest price that earns your comparison return'),
+    basis: (a) => (a.offerUsesSales ? 'Based on comparable sales' : 'Based on the asking price'),
+  },
   grossYield: percent('Gross yield', (a) => a.ratios.grossYield),
   netYield: percent('Net yield', (a) => a.ratios.netYield, 'After running costs, before the bond'),
   breakEvenRent: rand(
