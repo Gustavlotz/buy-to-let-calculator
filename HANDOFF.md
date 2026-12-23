@@ -38,7 +38,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 1. The owner's own figures for the settings marked as placeholders, including both funding split percentages.
 2. The tax specialist's review (see "Modelling choices" below).
 3. Deeds Office fees checked against the gazette.
-4. Section 20A: the warning starts at a 39% marginal rate. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, which fits, but its enactment was not confirmed.
+4. Section 20A: the warning starts at a 39% marginal rate. That is income above R695 800. A 2025 proposal lowers the threshold to R673 000 from 1 March 2026, but its enactment was not confirmed. If it applies, incomes between the two get no warning, so the warning must start lower.
 
 Features for later are in `docs/later-features.md`.
 
