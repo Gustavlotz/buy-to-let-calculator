@@ -52,7 +52,7 @@ watch(result, () => {
     No clear satellite photo was found for this location.
   </p>
   <template v-if="views.length">
-    <h5>From above, about 2 km across</h5>
+    <h4>From above, about 2 km across</h4>
     <p v-if="!result?.views?.latest" class="finding">
       No clear photo from the last few months was found. This one is about a year old.
     </p>
@@ -99,7 +99,7 @@ watch(result, () => {
 .note + p {
   margin-top: 8px;
 }
-h5 {
+h4 {
   margin: 8px 0 0;
   color: var(--soft);
   font-size: 14px;

@@ -4,9 +4,9 @@ defineProps<{ title: string; description: string; isPart?: boolean }>()
 </script>
 
 <template>
-  <section class="module" :class="{ part: isPart }">
+  <section class="module" :class="isPart ? 'part' : 'card'">
     <div class="head">
-      <component :is="isPart ? 'h4' : 'h3'">{{ title }}</component>
+      <component :is="isPart ? 'h3' : 'h2'">{{ title }}</component>
       <span v-if="!$slots.default" class="badge">Not built yet</span>
     </div>
     <p class="muted">{{ description }}</p>
@@ -18,15 +18,13 @@ defineProps<{ title: string; description: string; isPart?: boolean }>()
 .module {
   display: grid;
   gap: 4px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
 }
 .part {
-  padding-top: 8px;
-  border-top: 0;
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
-h4 {
-  margin: 0;
-  font-size: 14px;
+h3 {
+  font-size: 17px;
 }
 </style>
