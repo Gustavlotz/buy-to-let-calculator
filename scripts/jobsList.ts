@@ -1,14 +1,12 @@
 import { cellToLatLng, isValidCell } from 'h3-js'
-import type { JobsList } from '../app/location/jobs/index.ts'
+import type { MetroJobs } from '../app/location/jobs/index.ts'
 
 /** Raise this when the saved format changes, so that older files are downloaded again. */
-export const LIST_VERSION = 1
+export const LIST_VERSION = 2
 /** Mangaung is a metro too, but the source has no small areas for it. */
 export const METROS = ['CPT', 'JHB', 'TSH', 'EKU', 'ETH', 'NMA', 'BUF']
 /** The smallest of these metros has more than 170. */
 const MIN_AREAS = 100
-
-type JobArea = JobsList['areas'][number]
 
 function readRows(answer: unknown): Record<string, unknown>[] {
   if (!Array.isArray(answer)) throw new Error('The source did not send a list')
@@ -36,17 +34,24 @@ function readJobs(value: unknown): number {
 }
 
 /** Turns one metro's hexagons into points, so that the app does not need the hexagon library. */
-export function readAreas(answer: unknown): JobArea[] {
-  const areas = readRows(answer)
-    .filter(({ hex7 }) => typeof hex7 === 'string' && isValidCell(hex7))
-    .map(({ hex7, display }) => {
-      const [latitude, longitude] = cellToLatLng(hex7 as string)
-      return {
-        latitude: Number(latitude.toFixed(5)),
-        longitude: Number(longitude.toFixed(5)),
-        jobs: readJobs(display),
-      }
+export function readMetro(answer: unknown): MetroJobs {
+  const areas: MetroJobs['areas'] = []
+  let [total, unplaced] = [0, 0]
+  for (const { hex7, display } of readRows(answer)) {
+    const jobs = readJobs(display)
+    total += jobs
+    // The source has one row for all the jobs that it could not place.
+    if (typeof hex7 !== 'string' || !isValidCell(hex7)) {
+      unplaced += jobs
+      continue
+    }
+    const [latitude, longitude] = cellToLatLng(hex7)
+    areas.push({
+      latitude: Number(latitude.toFixed(5)),
+      longitude: Number(longitude.toFixed(5)),
+      jobs,
     })
+  }
   if (areas.length < MIN_AREAS) throw new Error(`The source sent only ${areas.length} areas`)
-  return areas
+  return { unplacedShare: total > 0 ? Number((unplaced / total).toFixed(3)) : 0, areas }
 }
