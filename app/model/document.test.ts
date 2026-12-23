@@ -28,6 +28,18 @@ describe('saved document', () => {
       },
       price: 950_000,
       rent: 9_500,
+      size: 48.5,
+      useSalesValue: true,
+      comparableSales: [
+        {
+          id: 'sale1',
+          price: 900_000,
+          size: 47,
+          date: '2026-05-04',
+          sameComplex: true,
+          source: 'Deeds Office',
+        },
+      ],
     }
     property.overrides = { depositPct: 20, owner: 'personal' }
     property.scores.area = { score: 4, note: 'Near the station' }
@@ -73,6 +85,14 @@ describe('saved document', () => {
     [
       'a negative check cost',
       { ...emptyDocument(), properties: [{ checklist: { safety: { cost: -1 } } }] },
+    ],
+    [
+      'sales that are not a list',
+      { ...emptyDocument(), properties: [{ comparableSales: 'none' }] },
+    ],
+    [
+      'a sale without a floor',
+      { ...emptyDocument(), properties: [{ comparableSales: [{ size: 0 }] }] },
     ],
     ['destinations that are not a list', { ...emptyDocument(), destinations: 'Work' }],
     ['an unknown choice', { ...emptyDocument(), assumptions: { owner: 'company' } }],
@@ -132,6 +152,20 @@ describe('saved document', () => {
     expect(Object.values(properties[0]!.checklist).map(({ status }) => status)).toEqual(
       CHECK_KEYS.map(() => 'unchecked'),
     )
+  })
+  it('loads files saved before there were comparable sales', () => {
+    const { size: _size, comparableSales: _s, useSalesValue: _u, ...old } = emptyProperty()
+    const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
+    expect(properties[0]).toMatchObject({ size: null, comparableSales: [], useSalesValue: false })
+  })
+  it('keeps missing sale figures blank and gives repeated sales their own ID', () => {
+    const property = { comparableSales: [{ id: 'a' }, { id: 'a', date: 'May' }, {}] }
+    const { properties } = roundTrip({ ...emptyDocument(), properties: [property] })
+    const sales = properties[0]!.comparableSales
+    expect(sales[1]).toMatchObject({ price: null, size: null, date: '', sameComplex: false })
+    expect(sales[0]!.id).toBe('a')
+    expect(new Set(sales.map(({ id }) => id)).size).toBe(3)
+    expect(sales.every(({ id }) => id)).toBe(true)
   })
   it('fills in checks that a file does not have', () => {
     const property = { checklist: { safety: { status: 'ok' } } }

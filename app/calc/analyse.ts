@@ -14,6 +14,8 @@ export interface Analysis {
   ratios: YearOneRatios
   scenarios: Record<ScenarioName, Projection>
   maxOffer: number | null
+  /** True when the maximum offer uses a market value other than the asking price. */
+  offerUsesSales: boolean
   rules: RuleResult[]
   verdict: Verdict
 }
@@ -23,6 +25,8 @@ export function analyse(
   assumptions: Assumptions,
   stress: Record<'best' | 'bad', Scenario>,
   limits: RuleLimits,
+  /** What the property is worth, for the maximum offer only. */
+  marketValue?: number,
 ): Analysis {
   const month = monthlyFigures(deal, assumptions)
   const base = project(deal, assumptions)
@@ -38,7 +42,8 @@ export function analyse(
     }).cashFlow,
     ratios: yearOneRatios(deal, assumptions, month),
     scenarios: { base, best, bad },
-    maxOffer: maxOffer(deal, assumptions),
+    maxOffer: maxOffer({ ...deal, marketValue: marketValue ?? deal.marketValue }, assumptions),
+    offerUsesSales: marketValue !== undefined,
     rules,
     verdict: verdictOf(rules),
   }

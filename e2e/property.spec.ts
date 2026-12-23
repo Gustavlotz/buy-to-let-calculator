@@ -34,3 +34,28 @@ test('ruling out the body corporate checks can be undone after a reload', async 
   await page.getByText('Body corporate / HOA').click()
   await expect(arrears).toHaveValue('concern')
 })
+
+test('three comparable sales give a median that is still there after a reload', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Add property' }).first().click()
+  await page.getByLabel('Asking price', { exact: true }).fill('1 000 000')
+  await page.getByRole('textbox', { name: 'Rent per month' }).fill('10 000')
+  await page.getByLabel('Floor size', { exact: true }).fill('50')
+  await expect(page.getByText('Based on the asking price')).toBeVisible()
+
+  for (const [index, price] of ['800 000', '900 000', '1 100 000'].entries()) {
+    await page.getByRole('button', { name: 'Add sale' }).click()
+    const sale = page.getByRole('group', { name: `Sale ${index + 1}`, exact: true })
+    await sale.getByLabel('Sale price').fill(price)
+    await sale.getByLabel('Size').fill('50')
+    await sale.getByLabel('Date sold').fill('2026-01-15')
+  }
+  await page.getByLabel('Use the median as the market value').check()
+  await expect(page.getByText('Based on comparable sales')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText('Median: R18\u00a0000 per m²')).toBeVisible()
+  await expect(page.getByText('Based on comparable sales')).toBeVisible()
+})

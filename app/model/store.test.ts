@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { ESSENTIAL_KEYS, emptyChecklist } from './checklist'
-import { emptyDocument, parseDocument } from './document'
+import { emptyDocument, emptySale, parseDocument } from './document'
+import { METRICS } from './metrics'
 import {
   acceptedWithoutSource,
   addDestination,
@@ -152,6 +153,40 @@ describe('figures without a source', () => {
     expect(describeFirst()).toContain(text)
     bad.valueGrowthPct = 1
     expect(describeFirst()).not.toContain(text)
+  })
+})
+
+describe('maximum offer from comparable sales', () => {
+  it('changes only the offer, and only while chosen and supported', () => {
+    doc.value = emptyDocument()
+    addProperty()
+    const property = doc.value.properties[0]!
+    const sales = [1, 2, 3].map(() => ({
+      ...emptySale(),
+      price: 600_000,
+      size: 50,
+      date: '2026-01-15',
+    }))
+    updateProperty(property, { price: 1_000_000, rent: 9_000, size: 50, comparableSales: sales })
+    const asking = analyseProperty(property)!
+    expect(METRICS.maxOffer.basis(asking)).toBe('Based on the asking price')
+
+    updateProperty(property, { useSalesValue: true })
+    const { maxOffer, offerUsesSales, ...others } = analyseProperty(property)!
+    expect(maxOffer).toBeLessThan(asking.maxOffer!)
+    expect(asking).toMatchObject(others)
+    expect(METRICS.maxOffer.basis({ maxOffer, offerUsesSales, ...others })).toBe(
+      'Based on comparable sales',
+    )
+
+    const noSource = 'The maximum offer uses 3 sales without a source.'
+    expect(describeUnsourced(property)).toContain(noSource)
+    updateProperty(property, { useSalesValue: false })
+    expect(describeUnsourced(property)).not.toContain('maximum offer')
+    updateProperty(property, { useSalesValue: true })
+
+    updateProperty(property, { comparableSales: sales.slice(1) })
+    expect(analyseProperty(property)).toEqual(asking)
   })
 })
 

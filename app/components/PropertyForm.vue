@@ -35,6 +35,7 @@ const money = [
   { key: 'rent', label: 'Rent per month' },
   { key: 'levies', label: 'Levies per month' },
   { key: 'rates', label: 'Rates and taxes per month' },
+  { key: 'size', label: 'Floor size' },
 ] as const
 </script>
 
