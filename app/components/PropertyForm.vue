@@ -33,8 +33,12 @@ const notes = editable('notes')
 const money = [
   { key: 'price', label: 'Asking price' },
   { key: 'rent', label: 'Rent per month' },
-  { key: 'levies', label: 'Levies per month' },
-  { key: 'rates', label: 'Rates and taxes per month' },
+  { key: 'levies', label: 'Levies per month', hint: 'From the listing or body corporate.' },
+  {
+    key: 'rates',
+    label: 'Rates and taxes per month',
+    hint: 'From the municipal account.',
+  },
   { key: 'size', label: 'Floor size' },
 ] as const
 </script>
@@ -58,6 +62,7 @@ const money = [
         :key="field.key"
         :model-value="property[field.key]"
         :label="field.label"
+        :hint="'hint' in field ? field.hint : undefined"
         :limits="PROPERTY_LIMITS[field.key]"
         optional
         @update:model-value="updateProperty(property, { [field.key]: $event })"

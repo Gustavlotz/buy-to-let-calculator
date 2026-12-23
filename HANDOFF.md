@@ -20,10 +20,11 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 
 | Path | What it does |
 |---|---|
-| `app/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month, tax and sale), `cashBook.ts` (trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
+| `app/calc/` | Pure TypeScript, no Vue. `yearOne.ts` (upfront, monthly, yields), `projection.ts` (month by month and tax, for the bond term), `cashBook.ts` (trust and funder cash), `tax.ts`, `loanLedger.ts`, `irr.ts`, `maxOffer.ts`, `rules.ts`, `analyse.ts` (runs it all for one property) |
 | `app/config/` | Tariffs and tax tables. Each source has a URL and `checkedOn` date |
 | `app/model/fields.ts` | Every setting: label, limits, default, and whether the default is a placeholder |
 | `app/model/document.ts` | The saved document, plus checks for loaded and imported files |
+| `app/model/oldFiles.ts` | Brings files from before 2026-12-23 up to date |
 | `app/model/checklist.ts` | The due diligence checks, their statuses and the overall verdict |
 | `app/model/missing.ts` | The figures and rule limits a property still needs before it can pass |
 | `app/model/store.ts` | State, autosave, import/export, add/duplicate/delete, `results` |
@@ -103,6 +104,10 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 
 ## Decisions from the owner
 
+- Never sell (2026-12-23). The sale, selling costs, capital gains tax and funder return were removed. The projection runs for the bond term, and the property return counts the equity still held.
+- Growth has a bad, normal and good figure: rent 3/6/10%, costs 9/7/5%, property value 2/5/10% (2026-12-23).
+- Vacancy, maintenance and the special levy allowance are percentages. Only one placement fee applies: a share of rent or a fixed amount. Special levies are never deducted from taxable profit (2026-12-23).
+- All trust profit is distributed, and the trust already exists, so its setup cost is R0 (2026-12-23).
 - Rent comes off first; only the shortfall is split between the trust and the individual.
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
@@ -145,11 +150,9 @@ All checked 2026-12-22; URLs are in `app/config/`.
 - A trust uses its own cash first, then the shortfall is split. At year end it pays its tax, credits distributed profit to the loan, then repays the loan with cash left.
 - Loan interest is added to the loan, deducted by the trust and taxed in the individual's hands.
 - The section 7C donation is worked out monthly on the loan balance, then taxed yearly after the exemption.
-- The distribution percentage also applies to the capital gain on sale.
-- Special levies are not deducted by default. Bond registration costs are neither deducted nor added to base cost.
-- Carried-forward rental losses are not set against the capital gain.
+- Special levies are not deducted. Bond registration costs are neither deducted nor added to base cost.
 - Stress tests move the SARS official rate along with the bond rate.
-- Maximum offer assumes the property is still worth the asking price, so a lower offer does not lower the sale price.
+- Maximum offer assumes the property is still worth the asking price, so a lower offer does not lower its later value.
 - "Survives the bad case": the individual covers each month up to the monthly limit; anything above it comes from cash left after buying, which must not run out.
 
-Defaults for growth, deposit, occupancy, commission, running costs, marginal rate, distribution, trust costs, selling costs and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `app/model/fields.ts`.
+Defaults for deposit, vacancy, maintenance, the levy allowance, insurance, other costs, marginal rate, trust admin, funding shares, loan interest and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `app/model/fields.ts`.

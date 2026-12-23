@@ -27,8 +27,6 @@ export const RING_FENCE_RATE = 39
 
 export const TRUST_TAX_RATE = 0.45
 
-export const CGT = { trustInclusion: 0.8, personalInclusion: 0.4, annualExclusion: 50_000 }
-
 export const DONATIONS_TAX = {
   annualExemption: 150_000,
   rate: 0.2,
@@ -67,13 +65,6 @@ export const TAX_SOURCES: Source[] = [
     value: '45%',
     source: 'Budget 2026 tax guide',
     url: budgetGuide,
-    checkedOn,
-  },
-  {
-    what: 'Capital gains tax',
-    value: 'R50 000 exclusion; trusts 36% effective',
-    source: 'SARS',
-    url: 'https://www.sars.gov.za/tax-rates/income-tax/capital-gains-tax-cgt/',
     checkedOn,
   },
   {

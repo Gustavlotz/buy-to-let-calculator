@@ -15,7 +15,11 @@ const limits = [
     label: 'Maximum monthly shortfall',
     hint: 'Average in year 1, after tax and trust admin.',
   },
-  { key: 'minIrrPct', label: 'Minimum property return (IRR)' },
+  {
+    key: 'minIrrPct',
+    label: 'Minimum property return (IRR)',
+    hint: 'Counts the equity you still hold after the bond term.',
+  },
   {
     key: 'minReserve',
     label: 'Minimum cash reserve',
@@ -25,7 +29,7 @@ const limits = [
 
 const scenarios = [
   { key: 'bad', label: 'Bad case' },
-  { key: 'best', label: 'Best case' },
+  { key: 'best', label: 'Good case' },
 ] as const
 const fields = [
   { key: 'rateChangePct', label: 'Bond rate change' },
@@ -76,16 +80,13 @@ const fields = [
           :limits="SCENARIO_LIMITS[field.key]"
           @update:model-value="doc.rules.stress[scenario.key][field.key] = $event ?? 0"
         />
-        <NumberField
-          v-model="doc.rules.stress[scenario.key].valueGrowthPct"
-          label="Property value growth per year"
-          hint="Blank uses the assumption."
-          :limits="SCENARIO_LIMITS.valueGrowthPct"
-          optional
-        />
       </div>
     </section>
-    <p class="muted">The base case uses your assumptions as they are.</p>
+    <p class="muted">
+      Growth in rent, costs and property value for each case is set under Assumptions. If the normal
+      figure is worse than the bad one, the bad case uses the normal figure. The good case works the
+      same way. The normal case has no extra stress.
+    </p>
   </div>
 </template>
 

@@ -15,27 +15,31 @@ export interface Assumptions {
   bondRatePct: number
   termYears: number
 
-  occupancyPct: number
+  /** Share of the year without rent. */
+  vacancyPct: number
   commissionPct: number
   /** Share of a full year's rent, charged every year, before VAT. */
   placementPct: number
-  /** Fixed amount per year, with VAT, on top of the share. */
+  /** Fixed amount per year, with VAT, instead of the share. */
   placementFee: number
   insurance: number
-  maintenance: number
+  /** Maintenance and irregular repairs, as a share of the full rent. */
+  maintenancePct: number
   otherMonthly: number
-  levyAllowance: number
-  repairAllowance: number
-  levyDeductible: boolean
+  /** Saved for special levies, as a share of the normal levy. */
+  levyAllowancePct: number
 
+  rentGrowthBadPct: number
   rentGrowthPct: number
+  rentGrowthGoodPct: number
+  costGrowthBadPct: number
   costGrowthPct: number
+  costGrowthGoodPct: number
+  valueGrowthBadPct: number
   valueGrowthPct: number
+  valueGrowthGoodPct: number
 
-  holdingYears: number
   hurdlePct: number
-  sellingCommissionPct: number
-  otherSellingCosts: number
 
   owner: 'trust' | 'personal'
   marginalRatePct: number
@@ -58,13 +62,10 @@ export interface Scenario {
   emptyMonths: number
   /** One-off levy in month 1. */
   specialLevy: number
-  /** Replaces the yearly value growth; null keeps the assumption. */
-  valueGrowthPct: number | null
 }
 
 export const BASE_SCENARIO: Scenario = {
   rateChangePct: 0,
   emptyMonths: 0,
   specialLevy: 0,
-  valueGrowthPct: null,
 }

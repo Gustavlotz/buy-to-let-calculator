@@ -100,6 +100,31 @@ describe('store', () => {
   })
 })
 
+describe('placement fee', () => {
+  beforeEach(() => {
+    doc.value = emptyDocument()
+    addProperty()
+  })
+
+  it('sets the other fee to 0 when one is entered', () => {
+    setAssumption('placementFee', 5_000)
+    expect(doc.value.assumptions).toMatchObject({ placementFee: 5_000, placementPct: 0 })
+    setAssumption('placementPct', 6)
+    expect(doc.value.assumptions).toMatchObject({ placementFee: 0, placementPct: 6 })
+    setAssumption('placementFee', 0)
+    expect(doc.value.assumptions.placementPct).toBe(6)
+  })
+  it('does the same for one property, and resets both together', () => {
+    const property = doc.value.properties[0]!
+    setOverride(property, 'placementFee', 5_000)
+    expect(property.overrides).toEqual({ placementFee: 5_000, placementPct: 0 })
+    setOverride(property, 'placementPct', 6)
+    expect(property.overrides).toEqual({ placementFee: 0, placementPct: 6 })
+    setOverride(property, 'placementPct', undefined)
+    expect(property.overrides).toEqual({})
+  })
+})
+
 describe('figures without a source', () => {
   beforeEach(() => {
     doc.value = emptyDocument()
@@ -108,7 +133,7 @@ describe('figures without a source', () => {
 
   const describeFirst = () => describeUnsourced(doc.value.properties[0]!)
 
-  const AVERAGE = 'PayProp average, not a quote: agent commission and placement fee.'
+  const AVERAGE = 'PayProp average, not a quote: management commission and placement fee.'
   const BAD_CASE = 'The bad case uses unsourced default figures.'
   const SUNDRIES = `${BAD_CASE} ${AVERAGE} Attorney sundries are an estimate.`
   const acceptAll = () => {
@@ -158,9 +183,9 @@ describe('figures without a source', () => {
     const { bad } = stress
     expect(describeFirst()).toContain(BAD_CASE)
     limits.mustSurviveBad = false
-    Object.assign(bad, { rateChangePct: 4, emptyMonths: 2, specialLevy: 30_000 })
+    Object.assign(bad, { rateChangePct: 4, emptyMonths: 2 })
     expect(describeFirst()).toContain(BAD_CASE)
-    bad.valueGrowthPct = 1
+    bad.specialLevy = 30_000
     expect(describeFirst()).not.toContain(BAD_CASE)
   })
 })

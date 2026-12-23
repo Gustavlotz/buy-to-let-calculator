@@ -37,14 +37,14 @@ const yesNo = [
 ]
 const amount = { kind: 'number', unit: 'R', min: 0, max: 10_000_000 } as const
 const share = { kind: 'number', unit: '%', min: 0, max: 100 } as const
-const growth = { kind: 'number', unit: '%', min: -20, max: 30, placeholder: true } as const
+const growth = { kind: 'number', unit: '%', min: -20, max: 30 } as const
 const rate = { kind: 'number', unit: '%', min: 0, max: 40 } as const
 
 /** From https://www.payprop.com/blog/how-agency-fees-are-changing-in-south-africa (14 May 2026). */
 const FEE_NOTE =
   'PayProp average, not a quote. PayProp does not say if that includes VAT, so VAT is added.'
 export const AVERAGE_FEES = [
-  { key: 'commissionPct', name: 'agent commission' },
+  { key: 'commissionPct', name: 'management commission' },
   { key: 'placementPct', name: 'placement fee' },
 ] as const
 
@@ -62,6 +62,14 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
         whole: true,
         key: 'termYears',
         label: 'Bond term',
+        hint: 'The projection runs this long.',
+      },
+      {
+        ...rate,
+        key: 'hurdlePct',
+        label: 'Comparison return',
+        hint: 'What this cash could earn elsewhere, after tax. Sets the maximum offer.',
+        placeholder: true,
       },
     ],
   },
@@ -70,88 +78,65 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
     settings: [
       {
         ...share,
-        key: 'occupancyPct',
-        label: 'Occupancy',
-        hint: '92% is about one empty month a year.',
-        placeholder: true,
-      },
-      {
-        ...share,
         key: 'commissionPct',
-        label: 'Agent commission, before VAT',
+        label: 'Management commission, before VAT',
         hint: `Share of rent collected. The default of 10% is a ${FEE_NOTE}`,
       },
       {
         ...share,
         key: 'placementPct',
         label: 'Placement fee, before VAT',
-        hint: `Share of a year's rent, charged every year. The default of 7,3% is a ${FEE_NOTE}`,
+        hint: `Share of a year's rent, charged every year. Entering it sets the fixed fee to R0. The default of 7,3% is a ${FEE_NOTE}`,
       },
       {
         ...amount,
         key: 'placementFee',
         label: 'Fixed placement fee per year, with VAT',
-        hint: 'Added to the placement fee above.',
+        hint: 'Used instead of the share above. Entering it sets the share to 0%.',
+      },
+      {
+        ...share,
+        key: 'vacancyPct',
+        label: 'Vacancy',
+        hint: 'Share of the year. 8% is about one empty month.',
         placeholder: true,
       },
-      { ...amount, key: 'insurance', label: 'Insurance per month', placeholder: true },
-      { ...amount, key: 'maintenance', label: 'Maintenance per month', placeholder: true },
+      {
+        ...share,
+        key: 'maintenancePct',
+        label: 'Maintenance and irregular repairs',
+        hint: 'Share of rent, also due while the property is empty.',
+        placeholder: true,
+      },
+      {
+        ...share,
+        key: 'levyAllowancePct',
+        label: 'Special levy allowance',
+        hint: 'Share of the monthly levy. Not deducted from taxable profit.',
+        placeholder: true,
+      },
+      {
+        ...amount,
+        key: 'insurance',
+        label: 'Insurance per month',
+        hint: 'From the quote.',
+        placeholder: true,
+      },
       { ...amount, key: 'otherMonthly', label: 'Other costs per month', placeholder: true },
-      {
-        ...amount,
-        key: 'levyAllowance',
-        label: 'Special levy allowance per month',
-        placeholder: true,
-      },
-      {
-        ...amount,
-        key: 'repairAllowance',
-        label: 'Irregular repair allowance per month',
-        placeholder: true,
-      },
-      {
-        kind: 'choice',
-        key: 'levyDeductible',
-        label: 'Deduct special levies from taxable profit',
-        hint: 'Levies for improvements are not repairs. Ask your tax specialist.',
-        options: yesNo,
-      },
     ],
   },
   {
     title: 'Growth per year',
     settings: [
-      { ...growth, key: 'rentGrowthPct', label: 'Rent' },
-      { ...growth, key: 'costGrowthPct', label: 'Costs' },
-      { ...growth, key: 'valueGrowthPct', label: 'Property value' },
-    ],
-  },
-  {
-    title: 'Sale',
-    settings: [
-      {
-        kind: 'number',
-        unit: 'years',
-        min: 1,
-        max: 40,
-        whole: true,
-        key: 'holdingYears',
-        label: 'Holding period',
-      },
-      {
-        ...rate,
-        key: 'hurdlePct',
-        label: 'Comparison return',
-        hint: 'What this cash could earn elsewhere, after tax.',
-        placeholder: true,
-      },
-      {
-        ...share,
-        key: 'sellingCommissionPct',
-        label: 'Selling commission, before VAT',
-        placeholder: true,
-      },
-      { ...amount, key: 'otherSellingCosts', label: 'Other selling costs', placeholder: true },
+      { ...growth, key: 'rentGrowthBadPct', label: 'Rent, bad case' },
+      { ...growth, key: 'rentGrowthPct', label: 'Rent, normal case' },
+      { ...growth, key: 'rentGrowthGoodPct', label: 'Rent, good case' },
+      { ...growth, key: 'costGrowthBadPct', label: 'Costs, bad case' },
+      { ...growth, key: 'costGrowthPct', label: 'Costs, normal case' },
+      { ...growth, key: 'costGrowthGoodPct', label: 'Costs, good case' },
+      { ...growth, key: 'valueGrowthBadPct', label: 'Property value, bad case' },
+      { ...growth, key: 'valueGrowthPct', label: 'Property value, normal case' },
+      { ...growth, key: 'valueGrowthGoodPct', label: 'Property value, good case' },
     ],
   },
   {
@@ -189,15 +174,14 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
         ...share,
         key: 'distributedPct',
         label: 'Trust profit distributed',
-        hint: 'Also applied to the gain when the property is sold.',
-        placeholder: true,
+        hint: "Taxed at the individual's rate. Any part kept is taxed at 45%.",
         owner: 'trust',
       },
       {
         ...amount,
         key: 'trustSetupCost',
         label: 'Trust setup cost',
-        placeholder: true,
+        hint: 'R0 when the trust already exists.',
         owner: 'trust',
       },
       {
@@ -261,34 +245,35 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   depositPct: 10,
   bondRatePct: PRIME_RATE,
   termYears: 20,
-  occupancyPct: 92,
+  vacancyPct: 8,
   commissionPct: 10,
   placementPct: 7.3,
   placementFee: 0,
   insurance: 300,
-  maintenance: 500,
+  maintenancePct: 8,
   otherMonthly: 0,
-  levyAllowance: 200,
-  repairAllowance: 300,
-  levyDeductible: false,
-  rentGrowthPct: 5,
-  costGrowthPct: 6,
+  levyAllowancePct: 10,
+  rentGrowthBadPct: 3,
+  rentGrowthPct: 6,
+  rentGrowthGoodPct: 10,
+  costGrowthBadPct: 9,
+  costGrowthPct: 7,
+  costGrowthGoodPct: 5,
+  valueGrowthBadPct: 2,
   valueGrowthPct: 5,
-  holdingYears: 10,
+  valueGrowthGoodPct: 10,
   hurdlePct: 10,
-  sellingCommissionPct: 5,
-  otherSellingCosts: 5_000,
   owner: 'trust',
   marginalRatePct: 36,
   personalLossesOffset: false,
-  distributedPct: 0,
+  distributedPct: 100,
   trustUpfrontPct: 30,
   trustMonthlyPct: 30,
   rentCountsForTrust: false,
   loanRatePct: 0,
   officialRatePct: OFFICIAL_RATE,
   donationsExemption: DONATIONS_TAX.annualExemption,
-  trustSetupCost: 10_000,
+  trustSetupCost: 0,
   trustAnnualCost: 8_000,
 }
 
@@ -305,7 +290,6 @@ export const SCENARIO_LIMITS = {
   rateChangePct: { unit: 'points', min: -20, max: 20 },
   emptyMonths: { unit: 'months', min: 0, max: 12, whole: true },
   specialLevy: { unit: 'R', min: 0, max: 10_000_000 },
-  valueGrowthPct: { unit: '%', min: -20, max: 30 },
 } satisfies Record<string, NumberLimits>
 
 export const RULE_LIMITS = {

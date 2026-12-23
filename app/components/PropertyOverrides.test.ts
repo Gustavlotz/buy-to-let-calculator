@@ -32,7 +32,7 @@ describe('PropertyOverrides', () => {
     expect(wrapper.text()).not.toContain('Accepted, no source')
   })
   it('takes a source for a trust setting when only this property has a trust', () => {
-    confirmSetting('trustSetupCost')
+    confirmSetting('trustAnnualCost')
     setAssumption('owner', 'individual')
     setOverride(current(), 'owner', 'trust')
     expect(mountOverrides().findAll('.source')).toHaveLength(1)

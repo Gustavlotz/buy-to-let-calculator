@@ -25,7 +25,7 @@ The app models, stress tests and compares South African buy-to-let properties bo
 | Area | State |
 |---|---|
 | Calculator, stress tests, rules, comparison | Built. Upfront cash and pre-tax year 1 cash flow match another calculator for an individual owner. Tax and multi-year results have not been checked by a specialist |
-| Assumptions | Working, but 21 of the 32 defaults are placeholders |
+| Assumptions | Working, but 12 of the 33 defaults are placeholders |
 | Area information (schools, transport, travel times, jobs, safety, water, municipal, supply) | Built. Coverage is uneven outside the big metros |
 | Overall area risk rating | Not built |
 | Automatic refresh of area data on a published site | Not built |
@@ -39,8 +39,8 @@ The app models, stress tests and compares South African buy-to-let properties bo
 
 In order of how much each could mislead someone:
 
-1. **Placeholder assumptions drive every result.** Growth, costs, occupancy, tax rate and funding split are stand-ins until the owner changes them.
-2. **The tax treatment is unreviewed.** This covers the trust deed, the funding method, section 7C, trust distributions and capital gains tax.
+1. **Placeholder assumptions drive every result.** Vacancy, maintenance, other running costs, tax rate and funding split are stand-ins until the owner changes them. The growth figures are the owner's own, without a source.
+2. **The tax treatment is unreviewed.** This covers the trust deed, the funding method, section 7C and trust distributions.
 3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. An accepted placeholder is labelled "accepted, no source" until its value changes or the owner adds a source.
 4. **Blank levies and rates count as R0 in the figures.** The verdict then shows "Incomplete", unless a rule already fails, but the returns still look better than they are.
 5. **Stress test defaults are not marked on the Rules page,** although they are defaults rather than the owner's figures. The label next to each verdict names the bad case while any of its figures is still the default.
@@ -59,14 +59,14 @@ In order of how much each could mislead someone:
 | Compare | Up to 5 properties side by side, sorted by return, cash flow or list order |
 | Assumptions | Shared defaults, with placeholders flagged and tariff sources listed |
 | Quick screen | Price, rent, levies, rates and deposit in; monthly cash flow, bad year and verdict out. Can save the property or open an email draft to the agent |
-| Rules and stress | The owner's limits, and the best and bad cases |
+| Rules and stress | The owner's limits, and the good and bad cases |
 
 ### Results for each property
 
-- Monthly cash flow before and after tax, upfront cash, total cash invested and profit after the sale.
+- Monthly cash flow before and after tax, upfront cash, total cash invested and equity after the bond term.
 - Gross and net yield, break-even rent and maximum offer.
-- Property return (IRR on all cash) and funder return (IRR on the individual's own cash).
-- Base, best and bad case side by side, a year-by-year table and chart, and the funder's loan account.
+- Property return (IRR on all cash). It counts the equity still held after the bond term.
+- Bad, normal and good case side by side, a year-by-year table and chart, and the funder's loan account.
 - A verdict: passes the rules, fails a rule, incomplete, or no rules set.
 
 ### Due diligence checklist
@@ -84,7 +84,7 @@ In order of how much each could mislead someone:
 
 ### Other features
 
-- **What-if sliders** for bond rate, rent and occupancy. Nothing is saved until "Keep these" is chosen.
+- **What-if sliders** for bond rate, rent and vacancy. Nothing is saved until "Keep these" is chosen.
 - **Overrides:** any assumption can be changed for one property.
 - **Location scores:** 1 to 5 with a note, for rental demand, sale price history, rent compared with price, competing supply, building finances and area. They are entered by hand and **do not affect the returns or the verdict**.
 - **Export and import** as a JSON file.
@@ -98,29 +98,20 @@ In order of how much each could mislead someone:
 
 ## 4. Placeholder data and defaults
 
-A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 21 apply. With an individual, 15 apply.
+A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 12 apply. With an individual, 8 apply.
 
 ### Placeholders
 
 | Setting | Default | Applies to |
 |---|---|---|
 | Deposit | 10% | Both |
-| Occupancy | 92% | Both |
-| Fixed placement fee per year | R0 | Both |
+| Vacancy | 8% of the year | Both |
 | Insurance per month | R300 | Both |
-| Maintenance per month | R500 | Both |
+| Maintenance and irregular repairs | 8% of rent | Both |
 | Other costs per month | R0 | Both |
-| Special levy allowance per month | R200 | Both |
-| Irregular repair allowance per month | R300 | Both |
-| Rent growth per year | 5% | Both |
-| Cost growth per year | 6% | Both |
-| Property value growth per year | 5% | Both |
+| Special levy allowance | 10% of the levy | Both |
 | Comparison return (hurdle) | 10% | Both |
-| Selling commission, before VAT | 5% | Both |
-| Other selling costs | R5 000 | Both |
 | Individual's marginal tax rate | 36% | Both |
-| Trust profit distributed | 0% | Trust |
-| Trust setup cost | R10 000 | Trust |
 | Trust admin cost per year | R8 000 | Trust |
 | Trust's share of upfront costs | 30% | Trust |
 | Trust's share of monthly shortfalls | 30% | Trust |
@@ -134,24 +125,36 @@ The two 30% funding shares are explicitly undecided by the owner.
 |---|---|---|
 | Bond rate | 10.75% (prime) | A real offer may differ |
 | Bond term | 20 years | |
-| Agent commission, before VAT | 10% of rent collected | PayProp average (14 May 2026), not a quote |
+| Management commission, before VAT | 10% of rent collected | PayProp average (14 May 2026), not a quote |
 | Placement fee, before VAT | 7.3% of a year's rent, every year | PayProp average (14 May 2026), not a quote. PayProp calls it an upfront fee on fully managed leases that almost half of agencies charge, and does not say if it is charged again at renewal |
-| Holding period | 10 years | Strongly affects the IRR |
+| Fixed placement fee per year | R0 | Used instead of the share. Entering one sets the other to 0 |
+| Trust profit distributed | 100% | The owner's figure (2026-12-23) |
+| Trust setup cost | R0 | The owner's trust already exists (2026-12-23) |
 | Owner | Trust | |
-| Deduct special levies | No | Question for the tax specialist |
 | Set personal losses against other income | No | The cautious option |
 | Rent counts towards the trust's share | No | Decided by the owner |
 | SARS official interest rate | 8.25% | |
 | Donations tax exemption left | R150 000 | Lower if other donations are made |
 
+### Growth per year
+
+The owner's figures (2026-12-23), without a source.
+
+| | Bad | Normal | Good |
+|---|---|---|---|
+| Rent | 3% | 6% | 10% |
+| Costs | 9% | 7% | 5% |
+| Property value | 2% | 5% | 10% |
+
+The bad case never uses a better figure than the normal one, and the good case never a worse one. This matters when only the normal figure is changed.
+
 ### Stress and rule defaults
 
-| | Best case | Bad case |
+| | Good case | Bad case |
 |---|---|---|
 | Bond rate change | −1 point | +3 points |
 | Empty months at the start of year 1 | 0 | 3 |
 | Special levy in month 1 | R0 | R20 000 |
-| Property value growth per year | 7% | 0% |
 
 All rule limits start blank. "Must survive the bad case" starts switched on, so a new property shows "Incomplete" until its levies, its rates, the available cash and the monthly limit are entered.
 
@@ -164,7 +167,6 @@ All were last checked on 2026-12-22. They are in `app/config/tax.ts` and `app/co
 | Transfer duty | 2026/27 table, nothing up to R1 210 000 | SARS | Official |
 | Personal tax brackets | 18% to 45%, 2027 tax year | SARS | Official |
 | Trust income tax | 45% | Budget 2026 tax guide | Official |
-| Capital gains tax | R50 000 exclusion; 80% inclusion for trusts, 40% for individuals | SARS | Official |
 | Donations tax | 20%, or 25% above R30 million; R150 000 a year exempt | Budget 2026 tax guide | Official |
 | SARS official interest rate | 8.25% from 1 October 2026 | SARS | Official |
 | Attorney fees | Guideline from 1 July 2026 | Law Society of South Africa | Official guideline; actual quotes vary |
@@ -187,18 +189,21 @@ Ticking "new build" removes transfer duty and nothing else. The price is therefo
 
 ### Monthly cash flow
 
-Rent × occupancy − commission with VAT − placement fee with VAT − levies, rates and running costs − repair and special levy allowances − bond repayment.
+Rent less vacancy − commission with VAT − placement fee with VAT − maintenance − levies, rates and running costs − special levy allowance − bond repayment.
+
+Maintenance is a share of the full rent, so it does not fall with empty months. The special levy allowance is a share of the normal levy.
 
 PayProp does not say whether its averages include VAT, so the app adds VAT to both, which is the cautious reading. The placement fee is a share of a full year's rent, so it does not fall with empty months.
 
 This headline figure and the net yield leave out income tax and trust administration. A separate figure shows cash flow after both.
 
-### Projection and sale
+### Projection
 
 - Runs month by month. Rent, costs and value grow once a year. The bond rate stays constant.
 - Tax is settled every 12 months from the purchase, at one marginal rate throughout. Real tax years run from March to February.
-- The property is sold at the end of the holding period, after commission with VAT, other selling costs, bond settlement and capital gains tax.
-- Base cost for capital gains is price + transfer duty + transfer costs. Bond costs and trust setup are excluded.
+- It runs for the bond term. The property is never sold, so there are no selling costs and no capital gains tax.
+- The property return counts the equity at the end of the term as value, although it is not cash. A real sale would bring in less, after costs and tax.
+- Special levies are never deducted from taxable profit.
 
 ### Trust and funder
 
@@ -207,13 +212,13 @@ This headline figure and the net yield leave out income tax and trust administra
 - Each year the trust pays its tax, credits distributed profit to the loan, then repays the loan from any cash left.
 - Interest charged on the loan is added to it, deducted by the trust and taxed in the funder's hands.
 - **Section 7C:** if the loan's interest is below the SARS official rate, the difference is a deemed donation. It is worked out monthly and taxed yearly after the exemption.
-- Trust profit is taxed at 45%, or at the individual's marginal rate for the part distributed. The same percentage applies to the capital gain.
+- Trust profit is taxed at 45%, or at the individual's marginal rate for the part distributed.
 - Trust losses stay in the trust and reduce only its later profits.
 
 ### Stress tests and rules
 
-- Rate changes last for the whole holding period and also move the SARS official rate.
-- Empty months come on top of the normal occupancy allowance.
+- Rate changes last for the whole bond term and also move the SARS official rate.
+- Empty months come on top of the normal vacancy.
 - **Survives the bad case:** the individual covers each month up to the monthly limit. Anything above it comes from the cash left after buying, which must not run out.
 - **Maximum offer:** the highest price that still earns the comparison return, rounded down to R1 000. It assumes the property is worth the asking price, or the comparable sales value if the owner chooses that, so a lower offer counts as an immediate gain.
 
@@ -222,22 +227,20 @@ This headline figure and the net yield leave out income tax and trust administra
 **Tax**
 
 - The individual who funds the trust is assumed to be the beneficiary who receives distributions.
-- The full R50 000 capital gains exclusion is used at the sale, which assumes no other gains that year.
-- Capital losses have no value, and unused rental losses are not set against the gain.
 - Loan interest is taxed in full, with no interest exemption.
-- The marginal rate does not rise when the property itself adds income or a large gain.
+- The marginal rate does not rise when the property itself adds income.
 - **Attribution rules are not modelled.** This was noticed while writing this document and is not in the project's earlier notes: a low-interest or interest-free loan to a trust may cause income or gains to be taxed in the lender's hands. The specialist should confirm whether it applies.
 
 **Costs**
 
-- There is no separate line for the bank's monthly service fee, bond insurance, bond cancellation or compliance certificates. They must go under "Other costs" (default R0) or "Other selling costs" (default R5 000).
+- There is no separate line for the bank's monthly service fee, bond insurance or compliance certificates. They must go under "Other costs" (default R0).
 - Improvements and furnishing are not modelled.
 
 **Returns**
 
 - An IRR is shown only between −99% and 1 000%; otherwise there is none.
 - If cash flow changes direction more than once, there can be several valid IRRs. The app shows one and does not say so.
-- Cash left in the trust after the sale is not counted in the funder's return. The app shows the amount.
+- There is no separate return for the funder. The app shows the loan still unpaid and the cash left in the trust.
 
 ## 7. Area data: sources and limits
 
@@ -330,7 +333,7 @@ The owner chose to publish the area lists without asking the sources for permiss
 - There is no sync between devices, no accounts and no encryption.
 - Import replaces everything after a confirmation; it does not merge.
 - Unreadable saved data is copied to a backup key and the app starts fresh, with a message.
-- The document has a version number (1), but no general migration code. A future format change needs it. One change is handled: files from before the placement fee became a share of rent keep a rand fee that the owner entered, with the share set to 0%. If the fee was R0, even when accepted, the 7.3% default now applies, so those results change.
+- The document has a version number (1), but no general migration code. A future format change needs it. Two changes are handled. Files from before the placement fee became a share of rent keep a rand fee that the owner entered, with the share set to 0%. If the fee was R0, even when accepted, the 7.3% default now applies, so those results change. Files from before 2026-12-23 (`app/model/oldFiles.ts`) get vacancy from occupancy, and the new defaults for growth, distribution and trust setup where the old ones were unchanged. Maintenance and levy allowances that the owner entered in rand become a percentage for each property that has a rent or levy; without one, the default applies.
 
 ### Google key
 
@@ -358,7 +361,7 @@ There is no CI: Git hooks run the checks on the developer's computer.
 
 - **Upfront cash and pre-tax year 1 cash flow match the Risk Estate calculator to within R1 on ten deals with an individual owner.** Levies, repair and levy allowances, placement fees, trust costs and after-tax figures were not compared. The match on upfront cash is also weaker than it sounds, because the R2 200 sundries were worked back from that same calculator.
 - Tax, projection, loan and IRR code has unit tests. These show that the code does what was intended, **not that the tax treatment is right**.
-- Nothing independent has checked the multi-year projection, IRR, capital gains, section 7C or maximum offer.
+- Nothing independent has checked the multi-year projection, IRR, section 7C or maximum offer.
 
 ### Gaps
 
@@ -397,7 +400,7 @@ Please treat these as settled unless you see a serious problem:
 - [x] Warn when levies or rates are blank.
 - [ ] Flag the stress test defaults on the Rules page.
 - [ ] Tell the user when saved prime or SARS rates differ from the current ones.
-- [ ] Add lines or hints for the bank service fee, bond cancellation and compliance certificates.
+- [ ] Add lines or hints for the bank service fee and compliance certificates.
 - [ ] Say when more than one IRR is possible.
 
 ### Before publishing
@@ -427,15 +430,14 @@ Please treat these as settled unless you see a serious problem:
 
 5. Are the default growth, cost and stress figures reasonable for South Africa?
 6. Is it reasonable that the maximum offer treats a discount as an immediate gain?
-7. Is a constant bond rate with a best and bad case enough?
+7. Is a constant bond rate with a good and bad case enough?
 
 **For the tax specialist**
 
 8. Is section 7C applied correctly, including monthly calculation and the use of the exemption?
-9. Do the attribution rules apply to the funder's loan, for income and for capital gains?
+9. Do the attribution rules apply to the funder's loan, for income?
 10. Can distributed profit be credited to the loan account as modelled, and does the trust deed allow it?
 11. Is the treatment of special levies, bond registration costs and trust administration right?
-12. Is it right not to set unused rental losses against the capital gain?
 
 **Technical**
 

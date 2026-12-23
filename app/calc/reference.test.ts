@@ -11,10 +11,10 @@ const shared = {
   ...plain,
   depositPct: 30,
   insurance: 400,
-  maintenance: 400,
-  otherMonthly: 200,
+  // R400 of this is the site's maintenance, which is in rand there.
+  otherMonthly: 600,
   commissionPct: 8,
-  occupancyPct: 94,
+  vacancyPct: 6,
 }
 const deals = [
   { price: 950_000, rent: 8_500, cash: -2_396, upfront: 351_448 },
@@ -32,7 +32,7 @@ const deals = [
   {
     price: 480_000,
     rent: 5_200,
-    set: { depositPct: 10, occupancyPct: 88 },
+    set: { depositPct: 10, vacancyPct: 12 },
     cash: -3_131,
     upfront: 95_137,
   },
