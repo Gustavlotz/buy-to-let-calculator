@@ -19,7 +19,7 @@ import {
   type Destination,
   type Property,
 } from './document'
-import { SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
+import { DEFAULT_ASSUMPTIONS, SETTINGS, type AssumptionKey, type ScoreKey } from './fields'
 import { missingFigures, missingLimits } from './missing'
 
 const STORAGE_KEY = 'rental-property-calculator'
@@ -173,16 +173,33 @@ export function updateCheck(property: Property, key: CheckKey, changes: Partial<
   Object.assign(property.checklist[key], changes)
 }
 
-/** Placeholder defaults still in use, for one property or for the shared set. */
-export function unconfirmedSettings(property?: Property): AssumptionKey[] {
-  const owner = property ? assumptionsFor(property).owner : doc.value.assumptions.owner
+/** The placeholder settings that apply to one property, or to the shared set. */
+function placeholderKeys(property?: Property): AssumptionKey[] {
+  const { owner } = property ? assumptionsFor(property) : doc.value.assumptions
   return SETTINGS.filter(
-    (setting) =>
-      setting.placeholder &&
-      (!setting.owner || setting.owner === owner) &&
-      !doc.value.confirmed.includes(setting.key) &&
-      property?.overrides[setting.key] === undefined,
-  ).map((setting) => setting.key)
+    (setting) => setting.placeholder && (!setting.owner || setting.owner === owner),
+  ).map(({ key }) => key)
+}
+
+/** Placeholder defaults not yet changed or accepted, for one property or for the shared set. */
+export const unconfirmedSettings = (property?: Property): AssumptionKey[] =>
+  placeholderKeys(property).filter(
+    (key) => !doc.value.confirmed.includes(key) && property?.overrides[key] === undefined,
+  )
+
+/** Placeholders accepted at their default value, which is not the same as having a source. */
+export function acceptedDefaults(property?: Property): AssumptionKey[] {
+  const unconfirmed = unconfirmedSettings(property)
+  const values = property ? assumptionsFor(property) : doc.value.assumptions
+  return placeholderKeys(property).filter(
+    (key) => !unconfirmed.includes(key) && values[key] === DEFAULT_ASSUMPTIONS[key],
+  )
+}
+export const acceptedWithoutSource = (property?: Property): AssumptionKey[] =>
+  acceptedDefaults(property).filter((key) => !doc.value.defaultSources[key]?.trim())
+
+export function setDefaultSource(key: AssumptionKey, source: string): void {
+  doc.value.defaultSources[key] = source
 }
 
 /** True while the rules use the bad case and any of its figures is still the default. */
@@ -195,13 +212,15 @@ function usesDefaultBadCase(): boolean {
 
 /** Which figures behind a property's verdict have no source. The sundries never have one. */
 export function describeUnsourced(property: Property): string {
-  const count = unconfirmedSettings(property).length
-  const parts = ['attorney sundries are an estimate']
-  if (usesDefaultBadCase()) parts.unshift('the bad case uses unsourced default figures')
-  if (count === 1) parts.unshift('1 default assumption is an unsourced placeholder')
-  if (count > 1) parts.unshift(`${count} default assumptions are unsourced placeholders`)
-  const text = new Intl.ListFormat('en').format(parts)
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
+  const count = (keys: AssumptionKey[]) =>
+    `${keys.length} default ${keys.length === 1 ? 'assumption' : 'assumptions'}`
+  const waiting = unconfirmedSettings(property)
+  const accepted = acceptedWithoutSource(property)
+  const parts: string[] = []
+  if (waiting.length > 0) parts.push(`${count(waiting)}: unsourced placeholder.`)
+  if (accepted.length > 0) parts.push(`${count(accepted)}: accepted, no source.`)
+  if (usesDefaultBadCase()) parts.push('The bad case uses unsourced default figures.')
+  return [...parts, 'Attorney sundries are an estimate.'].join(' ')
 }
 
 export const assumptionsFor = (property: Property): Assumptions => ({

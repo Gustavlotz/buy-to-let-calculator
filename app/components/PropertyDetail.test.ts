@@ -2,7 +2,14 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { addProperty, doc, setOverride, updateProperty } from '../model/store'
+import {
+  addProperty,
+  confirmSetting,
+  doc,
+  setOverride,
+  unconfirmedSettings,
+  updateProperty,
+} from '../model/store'
 import PropertyDetail from './PropertyDetail.vue'
 
 vi.mock(import('../location/shared'), async (original) => ({
@@ -25,6 +32,7 @@ const mountDetail = () => mount(PropertyDetail, { props: { property: current() }
 describe('PropertyDetail', () => {
   beforeEach(() => {
     doc.value.properties = []
+    doc.value.confirmed = []
     addProperty()
     updateProperty(current(), { price: 1_000_000, rent: 10_000 })
   })
@@ -59,10 +67,16 @@ describe('PropertyDetail', () => {
   })
   it('points to the assumptions while some are placeholders', async () => {
     const wrapper = mountDetail()
-    expect(wrapper.get('.warning').text()).toContain('unsourced placeholders')
-    expect(wrapper.get('.unsourced').text()).toContain('unsourced placeholders')
+    expect(wrapper.get('.warning').text()).toContain('unsourced placeholder')
+    expect(wrapper.get('.unsourced').text()).toContain('unsourced placeholder')
     await wrapper.get('.warning button').trigger('click')
     expect(wrapper.emitted('assumptions')).toHaveLength(1)
+  })
+  it('keeps the label and the link once every placeholder is accepted', () => {
+    for (const key of unconfirmedSettings(current())) confirmSetting(key)
+    const wrapper = mountDetail()
+    expect(wrapper.get('.unsourced').text()).toContain('accepted, no source')
+    expect(wrapper.find('.warning button').exists()).toBe(true)
   })
   it('writes a money field as a number', async () => {
     const wrapper = mountDetail()

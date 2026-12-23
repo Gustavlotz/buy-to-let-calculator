@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 import { ESSENTIAL_KEYS, emptyChecklist } from './checklist'
 import { emptyDocument, parseDocument } from './document'
 import {
+  acceptedWithoutSource,
   addDestination,
   addProperty,
   analyseProperty,
@@ -14,6 +15,8 @@ import {
   importDocument,
   removeDestination,
   reviewProperty,
+  setAssumption,
+  setDefaultSource,
   setOverride,
   unconfirmedSettings,
   updateCheck,
@@ -104,29 +107,51 @@ describe('figures without a source', () => {
 
   const describeFirst = () => describeUnsourced(doc.value.properties[0]!)
 
-  it('counts the default assumptions still in use, and always names the sundries', () => {
+  const SUNDRIES = 'Attorney sundries are an estimate.'
+  const acceptAll = () => {
+    for (const key of unconfirmedSettings()) confirmSetting(key)
+  }
+
+  it('counts accepted defaults apart from the ones still waiting', () => {
     doc.value.rules.limits.mustSurviveBad = false
-    const [first, ...others] = unconfirmedSettings(doc.value.properties[0])
-    expect(describeFirst()).toBe(
-      `${others.length + 1} default assumptions are unsourced placeholders and attorney sundries are an estimate.`,
-    )
-    for (const key of others) confirmSetting(key)
-    expect(describeFirst()).toBe(
-      '1 default assumption is an unsourced placeholder and attorney sundries are an estimate.',
-    )
+    const [first, ...others] = unconfirmedSettings()
+    const total = others.length + 1
+    expect(describeFirst()).toBe(`${total} default assumptions: unsourced placeholder. ${SUNDRIES}`)
     confirmSetting(first!)
-    expect(describeFirst()).toBe('Attorney sundries are an estimate.')
+    expect(describeFirst()).toBe(
+      `${total - 1} default assumptions: unsourced placeholder. 1 default assumption: accepted, no source. ${SUNDRIES}`,
+    )
+    acceptAll()
+    expect(describeFirst()).toBe(`${total} default assumptions: accepted, no source. ${SUNDRIES}`)
+  })
+  it('keeps the label until the value changes or has a source', () => {
+    acceptAll()
+    const property = doc.value.properties[0]!
+    const isLabelled = () => acceptedWithoutSource(property).includes('depositPct')
+    const { depositPct } = doc.value.assumptions
+    setAssumption('depositPct', depositPct)
+    expect(isLabelled()).toBe(true)
+    setAssumption('depositPct', depositPct + 5)
+    expect(isLabelled()).toBe(false)
+    setOverride(property, 'depositPct', depositPct)
+    expect(isLabelled()).toBe(true)
+    setOverride(property, 'depositPct', depositPct + 1)
+    expect(isLabelled()).toBe(false)
+    setOverride(property, 'depositPct', undefined)
+    setAssumption('depositPct', depositPct)
+    setDefaultSource('depositPct', ' ')
+    expect(isLabelled()).toBe(true)
+    setDefaultSource('depositPct', 'Bank quote')
+    expect(isLabelled()).toBe(false)
   })
   it('names the bad case until all its figures are changed', () => {
-    for (const key of unconfirmedSettings()) confirmSetting(key)
-    const text =
-      'The bad case uses unsourced default figures and attorney sundries are an estimate.'
+    const text = 'The bad case uses unsourced default figures.'
     const { bad } = doc.value.rules.stress
-    expect(describeFirst()).toBe(text)
+    expect(describeFirst()).toContain(text)
     Object.assign(bad, { rateChangePct: 4, emptyMonths: 2, specialLevy: 30_000 })
-    expect(describeFirst()).toBe(text)
+    expect(describeFirst()).toContain(text)
     bad.valueGrowthPct = 1
-    expect(describeFirst()).toBe('Attorney sundries are an estimate.')
+    expect(describeFirst()).not.toContain(text)
   })
 })
 

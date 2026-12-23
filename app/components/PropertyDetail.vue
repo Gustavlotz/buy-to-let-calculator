@@ -20,6 +20,7 @@ import type { Place } from '../location/shared'
 import type { Property } from '../model/document'
 import { METRICS, type Metric } from '../model/metrics'
 import {
+  acceptedWithoutSource,
   analyseProperty,
   assumptionsFor,
   deleteProperty,
@@ -43,7 +44,9 @@ const analysis = computed(() => {
 })
 const base = computed(() => analysis.value?.scenarios.base)
 const isTrust = computed(() => assumptions.value.owner === 'trust')
-const hasPlaceholders = computed(() => unconfirmedSettings(property).length > 0)
+const hasPlaceholders = computed(
+  () => unconfirmedSettings(property).length + acceptedWithoutSource(property).length > 0,
+)
 const unsourced = computed(() => describeUnsourced(property))
 const listingUrl = computed(() =>
   /^https?:\/\//i.test(property.url.trim()) ? property.url.trim() : null,

@@ -91,6 +91,8 @@ export interface CalculatorDocument {
   assumptions: Assumptions
   /** Placeholder defaults that the owner has changed or accepted. */
   confirmed: AssumptionKey[]
+  /** Where the owner found support for a placeholder's default value. */
+  defaultSources: Partial<Record<AssumptionKey, string>>
   rules: Rules
   properties: Property[]
   /** Shared by all properties. */
@@ -145,6 +147,7 @@ export const emptyDocument = (): CalculatorDocument => ({
   schemaVersion: SCHEMA_VERSION,
   assumptions: { ...DEFAULT_ASSUMPTIONS },
   confirmed: [],
+  defaultSources: {},
   rules: {
     limits: {
       maxUpfront: null,
@@ -229,6 +232,16 @@ function readSettings(source: Json, path: string): Partial<Assumptions> {
     if (value === undefined) continue
     if (!isValid(setting, value)) throw new Error(`"${path}.${setting.key}" is not valid`)
     result[setting.key] = value
+  }
+  return result
+}
+
+function readDefaultSources(value: unknown): CalculatorDocument['defaultSources'] {
+  const source = asObject(value ?? {}, 'defaultSources')
+  const result: CalculatorDocument['defaultSources'] = {}
+  for (const { key } of SETTINGS) {
+    const text = readText(source, key)
+    if (text) result[key] = text
   }
   return result
 }
@@ -381,6 +394,7 @@ export function parseDocument(text: string): CalculatorDocument {
       ...readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions'),
     },
     confirmed: SETTINGS.map((setting) => setting.key).filter((key) => confirmed.includes(key)),
+    defaultSources: readDefaultSources(source.defaultSources),
     rules: {
       limits: {
         maxUpfront: limit('maxUpfront'),

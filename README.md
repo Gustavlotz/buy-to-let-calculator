@@ -189,4 +189,4 @@ Supply shows what is being built near a property, how fast homes let there, what
 - **When the repo rate changes:** `PRIME_RATE` and `OFFICIAL_RATE` in `tax.ts`. Saved data keeps the old rate until it is changed under Assumptions.
 - `reference.test.ts` compares year 1 with another calculator's 2026 figures, so it needs new figures when tariffs change.
 
-Defaults marked `placeholder: true` in `app/model/fields.ts` are stand-ins. The app labels them until the owner changes or accepts them.
+Defaults marked `placeholder: true` in `app/model/fields.ts` are stand-ins. The app labels them until the owner changes them. Accepted ones are labelled "accepted, no source" until the owner adds a source.

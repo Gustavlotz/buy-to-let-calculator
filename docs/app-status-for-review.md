@@ -39,9 +39,9 @@ The app models, stress tests and compares South African buy-to-let properties bo
 
 In order of how much each could mislead someone:
 
-1. **Placeholder assumptions drive every result.** Growth, costs, occupancy, tax rate and funding split are stand-ins until the owner changes or accepts them.
+1. **Placeholder assumptions drive every result.** Growth, costs, occupancy, tax rate and funding split are stand-ins until the owner changes them.
 2. **The tax treatment is unreviewed.** This covers the trust deed, the funding method, section 7C, trust distributions and capital gains tax.
-3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. Accepting a placeholder removes it from that count, but does not give it a source.
+3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. An accepted placeholder is labelled "accepted, no source" until its value changes or the owner adds a source.
 4. **Blank levies and rates count as R0 in the figures.** The verdict then shows "Incomplete", unless a rule already fails, but the returns still look better than they are.
 5. **Stress test defaults are not marked on the Rules page,** although they are defaults rather than the owner's figures. The label next to each verdict names the bad case while any of its defaults is in use.
 6. **Saved data keeps old rates.** When prime or the SARS rate is updated in the code, existing saved data keeps the old one until it is changed by hand.
@@ -91,7 +91,7 @@ In order of how much each could mislead someone:
 
 ## 4. Placeholder data and defaults
 
-A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. Accepting one only removes the flag; it does not check the value. With a trust as owner, 22 apply. With an individual, 16 apply.
+A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 22 apply. With an individual, 16 apply.
 
 ### Placeholders
 

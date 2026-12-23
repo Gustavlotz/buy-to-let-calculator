@@ -43,7 +43,7 @@ describe('compare page', () => {
     expect(cells[0]).toMatch(
       /^\? Incomplete\s*Missing: levies, rates and taxes,.*14 essential checks$/,
     )
-    expect(cells[1]).toContain('attorney sundries are an estimate')
+    expect(cells[1]).toContain('Attorney sundries are an estimate')
     expect(cells.slice(2)).toEqual(['21 (14 essential)', '1'])
   })
   it('shows at most five, and another only after one is unticked', async () => {
