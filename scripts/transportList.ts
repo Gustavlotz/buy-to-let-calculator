@@ -1,3 +1,4 @@
+import { OVERPASS } from './overpass.ts'
 import type {
   ListedRoute,
   ListedStop,
@@ -165,7 +166,6 @@ const FARES =
 const JOHANNESBURG = 'https://ags.joburg.org.za/server/rest/services/Transportation/MapServer'
 const EKURHULENI = 'https://gis.ekurhuleni.gov.za/arcgis/rest/services/GMS/GMS/MapServer'
 const DURBAN = 'https://services3.arcgis.com/HO0zfySJshlD6Twu/arcgis/rest/services'
-const OVERPASS = 'https://overpass-api.de/api/interpreter'
 
 /** Everything, with lines simplified to about 30 m so that the file stays small. */
 const layer = (address: string) =>

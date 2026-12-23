@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../../location/shared'
 import {
+  findBuildingSites,
   findDevelopments,
   findHomesForSale,
   findLettingAgents,
@@ -17,6 +18,7 @@ import SupplyModule from './SupplyModule.vue'
 
 vi.mock(import('../../location/supply'), async (original) => ({
   ...(await original()),
+  findBuildingSites: vi.fn<typeof findBuildingSites>(),
   findDevelopments: vi.fn<typeof findDevelopments>(),
   findHomesForSale: vi.fn<typeof findHomesForSale>(),
   findLettingAgents: vi.fn<typeof findLettingAgents>(),
@@ -71,6 +73,13 @@ const homes: HomesForSale = {
   ],
   url: 'https://findhomes.test/for-sale/mowbray',
 }
+const sites = [
+  {
+    title: 'Mapped as being built',
+    radiusKm: 1,
+    items: [{ placeId: 'way/1', name: 'The Modern', url: 'https://maps.test', distanceKm: 0.2 }],
+  },
+]
 const plainText = (wrapper: { text: () => string }) => wrapper.text().replaceAll(/\s+/g, ' ')
 const checks = emptyProperty().supplyChecks
 const mountModule = async (changes: object = {}) => {
@@ -84,6 +93,7 @@ const mountModule = async (changes: object = {}) => {
 describe('SupplyModule', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-23T10:00:00Z'), toFake: ['Date'] })
+    vi.mocked(findBuildingSites).mockReset().mockResolvedValue(sites)
     vi.mocked(findDevelopments).mockReset().mockResolvedValue(developments)
     vi.mocked(findHomesForSale).mockReset().mockResolvedValue(homes)
     vi.mocked(findLettingSpeed).mockReset().mockResolvedValue(speed)
@@ -96,6 +106,7 @@ describe('SupplyModule', () => {
   it('keeps notes and counts without a location', async () => {
     const wrapper = await mountModule({ place: null, area: '' })
     expect(findDevelopments).not.toHaveBeenCalled()
+    expect(findBuildingSites).not.toHaveBeenCalled()
     expect(findHomesForSale).not.toHaveBeenCalled()
     expect(findLettingSpeed).not.toHaveBeenCalled()
     expect(findLettingAgents).not.toHaveBeenCalled()
@@ -268,5 +279,21 @@ describe('SupplyModule', () => {
     await flushPromises()
     expect(search.text()).toBe('')
     expect(wrapper.text()).toContain('ERF 1 MOWBRAY')
+  })
+  it('shows building sites where the city has no plans', async () => {
+    vi.mocked(findDevelopments).mockResolvedValue(null)
+    const text = plainText(await mountModule())
+    expect(text).toContain('The Modern')
+    expect(text).toContain('OpenStreetMap contributors')
+  })
+  it('explains a failed building site search and tries again', async () => {
+    vi.mocked(findBuildingSites).mockRejectedValueOnce(new Error('No list'))
+    const wrapper = await mountModule()
+    const search = wrapper.get('output[aria-label="Building site search"]')
+    expect(search.text()).toBe('No list')
+    await wrapper.get('.actions button').trigger('click')
+    await flushPromises()
+    expect(search.text()).toBe('')
+    expect(wrapper.text()).toContain('The Modern')
   })
 })
