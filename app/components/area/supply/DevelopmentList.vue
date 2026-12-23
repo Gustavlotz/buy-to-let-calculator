@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatDay, formatInput } from '../../../format'
+import { formatDay, formatInput, formatMonth } from '../../../format'
 import type { Development } from '../../../location/supply'
 
-const props = defineProps<{ developments: Development[]; dateLabel: string }>()
+const props = defineProps<{ developments: Development[] }>()
 
 const MAX_SHOWN = 5
 const homesText = (homes: number) => `${formatInput(homes)} ${homes === 1 ? 'home' : 'homes'}`
@@ -20,12 +20,20 @@ const summary = computed(() => {
   const inFlats = flats ? `, at least ${formatInput(flats)} of them in blocks of flats` : ''
   return `${homesText(total('homes'))} on ${sites}${inFlats}.`
 })
-const describe = ({ name, detail, homes, date }: Development) =>
+function describeExpected(expected: Development['expected']): string {
+  if (!expected) return ''
+  const now = new Date().toISOString().slice(0, 10)
+  if (expected.to < now) return 'past the usual time to finish'
+  const from = expected.from > now ? `${formatMonth(expected.from)} to ` : 'by '
+  return `estimated completion ${from}${formatMonth(expected.to)}`
+}
+const describe = ({ name, detail, homes, stage, date, expected }: Development) =>
   [
     name,
     homes !== null && homesText(homes),
     detail,
-    date && `${props.dateLabel} ${formatDay(date)}`,
+    [stage, date && formatDay(date)].filter(Boolean).join(' '),
+    describeExpected(expected),
   ]
     .filter(Boolean)
     .join(', ')
@@ -34,11 +42,18 @@ const describe = ({ name, detail, homes, date }: Development) =>
 <template>
   <p class="finding">{{ summary }}</p>
   <template v-if="developments.length">
-    <p v-if="developments.length > MAX_SHOWN" class="muted">Showing {{ MAX_SHOWN }}:</p>
     <ul>
       <li v-for="development in developments.slice(0, MAX_SHOWN)" :key="development.id">
         {{ describe(development) }}
       </li>
     </ul>
+    <details v-if="developments.length > MAX_SHOWN">
+      <summary>Show {{ developments.length - MAX_SHOWN }} more</summary>
+      <ul>
+        <li v-for="development in developments.slice(MAX_SHOWN)" :key="development.id">
+          {{ describe(development) }}
+        </li>
+      </ul>
+    </details>
   </template>
 </template>

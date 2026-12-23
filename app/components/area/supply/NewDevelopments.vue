@@ -32,7 +32,7 @@ const { result, status, load } = useAreaSearch(
   <AreaModule
     is-part
     title="Planned developments"
-    description="New homes nearby that are proposed or approved, but not started."
+    description="New homes nearby that are proposed or approved, with no recorded start."
   >
     <output class="note" :class="{ error: result?.problem }" aria-label="Development search">{{
       result?.problem ?? status
@@ -41,12 +41,12 @@ const { result, status, load } = useAreaSearch(
       <button type="button" class="button" @click="load">Try again</button>
     </div>
     <p v-if="result?.developments === null" class="finding">
-      There is no public data on new developments for this location. Only Cape Town and Johannesburg
-      have it. Ask the municipality's planning office.
+      The app has no public data on new developments for this location. Ask the municipality's
+      planning office.
     </p>
     <template v-if="result?.developments">
       <p>{{ result.developments.area }}:</p>
-      <DevelopmentList :developments="result.developments.planned" date-label="approved" />
+      <DevelopmentList :developments="result.developments.planned" />
     </template>
   </AreaModule>
   <AreaModule
@@ -57,7 +57,7 @@ const { result, status, load } = useAreaSearch(
     <template v-if="result?.developments">
       <template v-if="result.developments.building">
         <p>{{ result.developments.area }}:</p>
-        <DevelopmentList :developments="result.developments.building" date-label="started" />
+        <DevelopmentList :developments="result.developments.building" />
       </template>
       <p v-else class="finding">
         The city does not publish what is being built. Look around the area for building sites.
@@ -69,9 +69,12 @@ const { result, status, load } = useAreaSearch(
     <template v-if="result.developments.updatedOn">
       The data last changed on {{ formatDay(result.developments.updatedOn) }}.
     </template>
-    Source:
-    <a :href="result.developments.source.url" target="_blank" rel="noopener noreferrer"
-      >{{ result.developments.source.name }}<span class="sr-only"> in a new tab</span></a
+    {{ result.developments.sources.length === 1 ? 'Source' : 'Sources' }}:
+    <template v-for="({ name, url }, index) in result.developments.sources" :key="url"
+      >{{ index ? ', ' : ''
+      }}<a :href="url" target="_blank" rel="noopener noreferrer"
+        >{{ name }}<span class="sr-only"> in a new tab</span></a
+      ></template
     >.
   </p>
 </template>
