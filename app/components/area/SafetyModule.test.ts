@@ -95,6 +95,7 @@ describe('SafetyModule', () => {
   })
   it('says when figures are missing or unchanged', async () => {
     const wrapper = await mountModule('Mowbray')
+    expect(wrapper.get('.period').text()).toContain('The lines start in April 2020.')
     const cells = wrapper
       .findAll('tbody tr')[0]!
       .findAll('td')

@@ -48,6 +48,12 @@ export function nearestStations(stations: CrimeStation[], place: Coordinates): C
     .map(({ station }) => station)
 }
 
+/** Stations that opened later have no figures for the years before. */
+export const firstYearWithFigures = (
+  years: number[],
+  { counts }: CrimeStation,
+): number | undefined => years.find((_, i) => CRIMES.some(({ key }) => counts[key][i] !== null))
+
 /** Stations nearby that opened after the first year, and so may have taken over part of the area. */
 export function newStationsNear(
   { years, stations }: CrimeList,
@@ -57,7 +63,7 @@ export function newStationsNear(
   return stations.flatMap((other) => {
     if (other.name === name || !other.position) return []
     if (distanceKm(position, other.position) > NEW_STATION_RADIUS_KM) return []
-    const year = years.find((_, i) => CRIMES.some(({ key }) => other.counts[key][i] !== null))
+    const year = firstYearWithFigures(years, other)
     return year === undefined || year === years[0] ? [] : [{ name: other.name, year }]
   })
 }
