@@ -7,6 +7,7 @@ import { useAreaSearch } from '../areaSearch'
 import BuildingSites from './BuildingSites.vue'
 import DevelopmentList from './DevelopmentList.vue'
 import SatelliteView from './SatelliteView.vue'
+import VacantLand from './VacantLand.vue'
 
 /** Two parts of the supply module, which share one search. */
 const props = defineProps<{ place: Place | null }>()
@@ -70,6 +71,7 @@ const { result, status, load } = useAreaSearch(
       </template>
     </template>
     <BuildingSites :place="place" />
+    <VacantLand :place="place" />
     <SatelliteView :place="place" />
   </AreaModule>
   <p v-if="result?.developments" class="warning">

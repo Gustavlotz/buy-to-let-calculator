@@ -128,6 +128,7 @@ describe('SupplyModule', () => {
     const wrapper = await mountModule({ place: null, area: '' })
     expect(findDevelopments).not.toHaveBeenCalled()
     expect(findBuildingSites).not.toHaveBeenCalled()
+    expect(findVacantLand).not.toHaveBeenCalled()
     expect(findSatelliteViews).not.toHaveBeenCalled()
     expect(findHomesForSale).not.toHaveBeenCalled()
     expect(findLettingSpeed).not.toHaveBeenCalled()
@@ -327,18 +328,39 @@ describe('SupplyModule', () => {
     vi.mocked(findVacantLand).mockResolvedValueOnce(null)
     expect(plainText(await mountModule())).toContain('no city list of vacant land')
   })
-  it('keeps the vacant land when the building sites fail, and the other way round', async () => {
-    vi.mocked(findBuildingSites).mockRejectedValueOnce(new Error('No list'))
-    vi.mocked(findVacantLand).mockResolvedValueOnce(land).mockRejectedValueOnce(new Error('Down'))
+  it('shows the building sites while the vacant land is still loading', async () => {
+    let finish: (found: VacantLand) => void = () => {}
+    vi.mocked(findVacantLand).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
     const wrapper = await mountModule()
-    const search = wrapper.get('output[aria-label="Building site search"]')
-    expect(search.text()).toBe('No list')
+    const search = wrapper.get('output[aria-label="Vacant land search"]')
+    expect(wrapper.text()).toContain('The Modern')
+    expect(search.text()).toBe('Looking for vacant land…')
+    finish(land)
+    await flushPromises()
+    expect(search.text()).toBe('')
     expect(plainText(wrapper)).toContain('Mixed Use')
+  })
+  it.each([
+    ['Building site search', findBuildingSites, 'The Modern', 'Mixed Use'],
+    ['Vacant land search', findVacantLand, 'Mixed Use', 'The Modern'],
+  ])('explains a failed %s, keeps the other, and tries again', async (label, find, own, other) => {
+    vi.mocked<(place: Place) => Promise<unknown>>(find).mockRejectedValueOnce(new Error('Down'))
+    const wrapper = await mountModule()
+    const search = wrapper.get(`output[aria-label="${label}"]`)
+    expect(search.text()).toBe('Down')
+    expect(plainText(wrapper)).toContain(other)
+    expect(plainText(wrapper)).not.toContain(own)
+    expect(plainText(wrapper)).not.toContain('no city list of vacant land')
     await wrapper.get('.actions button').trigger('click')
     await flushPromises()
-    expect(search.text()).toBe('Down')
-    expect(plainText(wrapper)).toContain('The Modern')
-    expect(plainText(wrapper)).not.toContain('no city list of vacant land')
+    expect(search.text()).toBe('')
+    expect(plainText(wrapper)).toContain(own)
+    const others = [findBuildingSites, findVacantLand].filter((item) => item !== find)
+    for (const item of others) expect(item).toHaveBeenCalledTimes(1)
   })
   it('shows the older photo beside the newest, with their dates', async () => {
     const wrapper = await mountModule()
