@@ -6,7 +6,7 @@ import { formatRand, isNegative } from '../format'
 import { describeMissing, describeReview, describeUnchecked } from '../model/checklist'
 import { SCORES } from '../model/fields'
 import { METRICS, describeRule, type Metric } from '../model/metrics'
-import { results, type PropertyResult } from '../model/store'
+import { describeUnsourced, results, type PropertyResult } from '../model/store'
 
 // Keeps the ticked properties and the sort order while other pages are open.
 definePageMeta({ keepalive: true })
@@ -100,6 +100,12 @@ const ruleOf = (column: Column, key: string) =>
                 <td v-for="{ property, review } in columns" :key="property.id" class="verdict">
                   <VerdictBadge :verdict="review.verdict" :label="describeReview(review)" />
                   <span class="muted">{{ describeMissing(review) }}</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Figures without a source</th>
+                <td v-for="{ property } in columns" :key="property.id" class="unsourced">
+                  {{ describeUnsourced(property) }}
                 </td>
               </tr>
               <tr>
@@ -211,6 +217,7 @@ td {
 }
 .rule,
 .score,
+.unsourced,
 .verdict {
   white-space: normal;
 }

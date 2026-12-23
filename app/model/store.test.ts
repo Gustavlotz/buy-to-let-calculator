@@ -7,12 +7,15 @@ import {
   addDestination,
   addProperty,
   analyseProperty,
+  confirmSetting,
+  describeUnsourced,
   doc,
   exportDocument,
   importDocument,
   removeDestination,
   reviewProperty,
   setOverride,
+  unconfirmedSettings,
   updateCheck,
   updateProperty,
   updateScore,
@@ -90,6 +93,27 @@ describe('store', () => {
     setOverride(property, 'depositPct', undefined)
     await nextTick()
     expect(saved().overrides).toEqual({ bondRatePct: 11 })
+  })
+})
+
+describe('figures without a source', () => {
+  beforeEach(() => {
+    doc.value = emptyDocument()
+    addProperty()
+  })
+
+  it('counts the default assumptions still in use, and always names the sundries', () => {
+    const property = doc.value.properties[0]!
+    const [first, ...others] = unconfirmedSettings(property)
+    expect(describeUnsourced(property)).toBe(
+      `${others.length + 1} default assumptions are unsourced placeholders, and attorney sundries are an estimate.`,
+    )
+    for (const key of others) confirmSetting(key)
+    expect(describeUnsourced(property)).toBe(
+      '1 default assumption is an unsourced placeholder, and attorney sundries are an estimate.',
+    )
+    confirmSetting(first!)
+    expect(describeUnsourced(property)).toBe('Attorney sundries are an estimate.')
   })
 })
 

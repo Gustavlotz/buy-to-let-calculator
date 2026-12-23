@@ -185,6 +185,17 @@ export function unconfirmedSettings(property?: Property): AssumptionKey[] {
   ).map((setting) => setting.key)
 }
 
+/** Which figures behind a property's verdict have no source. The sundries never have one. */
+export function describeUnsourced(property: Property): string {
+  const count = unconfirmedSettings(property).length
+  if (count === 0) return 'Attorney sundries are an estimate.'
+  const defaults =
+    count === 1
+      ? '1 default assumption is an unsourced placeholder'
+      : `${count} default assumptions are unsourced placeholders`
+  return `${defaults}, and attorney sundries are an estimate.`
+}
+
 export const assumptionsFor = (property: Property): Assumptions => ({
   ...doc.value.assumptions,
   ...property.overrides,
