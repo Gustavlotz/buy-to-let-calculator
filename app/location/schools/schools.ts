@@ -97,7 +97,7 @@ export async function findUniversities(
   const official = await loadList().catch(() => null)
   const listed = new Set(official?.schools.map(({ name }) => name.toLowerCase()))
   return {
-    title: 'Well-known universities',
+    title: 'Well-known universities (may be incomplete)',
     radiusKm: UNIVERSITY_RADIUS_KM,
     items: places.filter(({ name }) => !listed.has(name.toLowerCase())),
     isFromGoogle: true,
