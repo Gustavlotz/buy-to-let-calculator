@@ -44,6 +44,10 @@ function toPoints(counts: (number | null)[]): string {
 </script>
 
 <template>
+  <p class="note period">
+    Cases reported from April {{ latestYear }} to March {{ latestYear + 1 }}, compared with the same
+    months 5 and 10 years earlier. The lines start in April {{ list.years[0] }}.
+  </p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Change in reported crime">
     <table>
       <thead>

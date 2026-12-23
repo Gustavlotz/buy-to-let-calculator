@@ -87,6 +87,9 @@ describe('SafetyModule', () => {
       .map((cell) => cell.text().replaceAll('\n', ' ').split(' ').filter(Boolean).join(' '))
     expect(cells).toEqual(['100 10,0 per 1\u00a0000', '+90 from 10', '\u221250,0% from 200'])
     expect(wrapper.get('thead').text()).toContain('2025/26')
+    expect(wrapper.get('.period').text()).toMatch(
+      /^Cases reported from April 2025 to March 2026,.* The lines start in April 2015\.$/s,
+    )
     expect(wrapper.get('.warning').text()).toContain('za-stats')
     expect(wrapper.text()).toContain('first year they have figures: Mowbray (2020/21).')
   })
