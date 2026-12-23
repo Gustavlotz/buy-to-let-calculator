@@ -44,7 +44,7 @@ Mutation tests change the code in small ways and list the changes that no test n
 - `app/location/`: a folder each for `schools`, `transport`, `jobs`, `safety`, `water`, `municipal` and `travel` times. `shared` has what they all use, such as Google Places. Each folder has an `index.ts`; import from the folder, not from the files in it.
 - `modules/areaLists.ts`, `scripts/update-schools.ts`, `scripts/update-transport.ts`, `scripts/update-jobs.ts`, `scripts/update-crime.ts`, `scripts/update-water.ts`, `scripts/update-municipal.ts` and `server/`: keep the school, transport, jobs, crime, water alert and municipal lists current, serve them in development and add them to the build.
 - `app/pages/` and `app/components/`: the interface. Each page is a URL; `app/app.vue` holds the header and tabs.
-- `app/components/area/`: a module each for schools, transport, jobs, safety, water and municipal services. `docs/later-features.md` lists what may follow.
+- `app/components/area/`: a module each for schools, transport, jobs, safety, water, municipal services and supply. Supply only keeps notes so far; its five parts are in `supply/` and their possible sources in `HANDOFF.md`. `docs/later-features.md` lists what may follow.
 
 Development stays on port 5173 because localStorage belongs to one address: on another port, saved properties would not appear. Use Export and Import to move them.
 

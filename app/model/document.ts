@@ -43,6 +43,8 @@ export interface Property {
   waterNotes: string
   /** What the owner knows about the municipality's services there. */
   municipalNotes: string
+  /** What the owner knows about competing homes and new developments there. */
+  supplyNotes: string
   isNewBuild: boolean
   overrides: Partial<Assumptions>
   scores: Record<ScoreKey, { score: number | null; note: string }>
@@ -97,6 +99,7 @@ export function emptyProperty(): Property {
     policeStation: '',
     waterNotes: '',
     municipalNotes: '',
+    supplyNotes: '',
     isNewBuild: false,
     overrides: {},
     scores: Object.fromEntries(
@@ -248,6 +251,7 @@ function readProperty(value: unknown, path: string): Property {
     policeStation: readText(source, 'policeStation'),
     waterNotes: readText(source, 'waterNotes'),
     municipalNotes: readText(source, 'municipalNotes'),
+    supplyNotes: readText(source, 'supplyNotes'),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
     overrides: readSettings(
       asObject(source.overrides ?? {}, `${path}.overrides`),

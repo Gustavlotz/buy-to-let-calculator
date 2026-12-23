@@ -3,6 +3,7 @@ import JobsModule from './JobsModule.vue'
 import MunicipalServicesModule from './MunicipalServicesModule.vue'
 import SafetyModule from './SafetyModule.vue'
 import SchoolsModule from './SchoolsModule.vue'
+import SupplyModule from './SupplyModule.vue'
 import TransportModule from './TransportModule.vue'
 import TravelModule from './TravelModule.vue'
 import WaterModule from './WaterModule.vue'
@@ -61,6 +62,11 @@ defineProps<{
       :place="place"
       :notes="property.municipalNotes"
       @update:notes="updateProperty(property, { municipalNotes: $event })"
+    />
+    <SupplyModule
+      :place="place"
+      :notes="property.supplyNotes"
+      @update:notes="updateProperty(property, { supplyNotes: $event })"
     />
   </section>
 </template>

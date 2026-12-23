@@ -31,7 +31,7 @@ Updated 2026-12-22. **The app runs and the build is complete.** Interface, chart
 | `app/style.css` | Colour and font tokens, shared classes |
 | `app/location/shared/googlePlaces.ts` | Address search and place details from Google Places. Part 1 of the location module |
 | `scripts/schoolList.ts` | Reads the department's spreadsheet as zipped XML and repairs swapped columns and missing decimal points in coordinates. `scripts/update-schools.ts` downloads and saves it, `modules/areaLists.ts` runs that by itself in development and before each build, and `server/routes/school-list.json.get.ts` serves it and becomes a file in the static site |
-| `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport lists stations, stops, minibus taxi ranks and routes, and motorway junctions from the saved list, and asks Google Places for bus stops only where the list has none. Travel times go to the places the owner names, with Google Routes. Jobs counts the formal jobs within 10 km, for seven metros (see "Jobs list" in the README). Safety lists police stations from Google Places and shows 5 and 10 year crime trends for the station the owner picks, suggests the station from a saved map of police areas, and looks up neighbourhood watch areas in the Western Cape (see "Crime figures" in the README). Water shows Cape Town's current water alerts and a 12-month count for the suburb (see "Water alerts" in the README), and the municipality's 2023 Blue Drop score (see "Blue Drop scores"). Municipal services shows audit opinions, electricity billed against bought, and irregular spending from the Treasury's Municipal Money (see "Municipal figures" in the README). Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
+| `app/components/area/` | Part 2. Each module gets the chosen `Place`. Schools lists nearby schools from the Department of Basic Education's list, and universities from Google Places, with straight-line distances; quality and admission areas must be checked with the schools. Transport lists stations, stops, minibus taxi ranks and routes, and motorway junctions from the saved list, and asks Google Places for bus stops only where the list has none. Travel times go to the places the owner names, with Google Routes. Jobs counts the formal jobs within 10 km, for seven metros (see "Jobs list" in the README). Safety lists police stations from Google Places and shows 5 and 10 year crime trends for the station the owner picks, suggests the station from a saved map of police areas, and looks up neighbourhood watch areas in the Western Cape (see "Crime figures" in the README). Water shows Cape Town's current water alerts and a 12-month count for the suburb (see "Water alerts" in the README), and the municipality's 2023 Blue Drop score (see "Blue Drop scores"). Municipal services shows audit opinions, electricity billed against bought, and irregular spending from the Treasury's Municipal Money (see "Municipal figures" in the README). Supply has five parts that are not built yet (see "Supply plan"). Filling the slot of `AreaModule.vue` removes its "Not built yet" label |
 | `app/app.vue`, `app/pages/`, `app/components/` | The interface: a page for each tab, and one for each property |
 
 ## Still open
@@ -75,6 +75,24 @@ Agreed 2026-12-22. All three parts are built, but not yet tried with a real Goog
 - **Personal details:** Durban's rank list has people's names and phone numbers. Leave them out.
 - **Licences:** OpenStreetMap needs a visible credit and the extract must be shared under the same licence (ODbL). No reuse licence was found for Johannesburg, Ekurhuleni or Durban. The owner chose to publish them anyway (see "Decisions from the owner").
 - **Gaps:** nothing usable was found for Tshwane or most smaller towns. Tshwane and the Gauteng transport department could be asked for their rank data.
+
+## Supply plan
+
+The frame and a note for each property are built. The five parts in `app/components/area/supply/` have no data yet. Sources were checked on 2026-12-23. Start with Cape Town's building plans, which could feed two parts.
+
+| Part | Source | State |
+|---|---|---|
+| Planned developments | Cape Town's [building plan approvals](https://services6.arcgis.com/nyYfO9SxHU2ChQd9/arcgis/rest/services/Building_Plan_Approvals_2014_to_2025/FeatureServer/0), 2014 to 2026 | Usable, no key. Plans approved with no commencement date. Has the suburb, erf, type of work and number of units |
+| Planned developments | Johannesburg's [proposed townships](https://ags.joburg.org.za/server/rest/services/Property/MapServer/28) | 514 outlines with a name and zoning type, but no date. Check how current it is first |
+| Construction on the ground | The same Cape Town table | Plans with a commencement date and no completion date |
+| Construction on the ground | OpenStreetMap, `building=construction` and `landuse=construction` | Not tested: Overpass was too busy. Would have to join the saved transport download |
+| Rental competition, units for sale | Property24 and Private Property | No public API found, only scrapers, and the spec rules out scraping. Ask them for a data licence |
+| How fast they let | TPN's vacancy survey, FindHomes Rentals | Reports and a website. No API found |
+
+- **Cape Town's table:** 247 845 plans, last changed 2026-09-01, with approvals up to June 2026. It has no coordinates, so match on the suburb, or on the erf through the City's land parcels. The same erf can have several alike rows, so check whether they are one plan before counting units. The start and completion dates are text, as month/day/year.
+- **Old plans:** 40 268 have a start and no completion date, some probably finished without being recorded. Use recent ones only.
+- **Terms:** the City's [open data terms](https://www.capetown.gov.za/General/Terms-of-use-open-data) apply. Read them before publishing the data.
+- **Gaps:** no source was found for Tshwane, Ekurhuleni, Durban or smaller towns, after a short search.
 
 ## Decisions from the owner
 

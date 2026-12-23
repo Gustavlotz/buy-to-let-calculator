@@ -19,6 +19,7 @@ describe('saved document', () => {
       policeStation: 'Claremont',
       waterNotes: 'Has a borehole',
       municipalNotes: 'Refuse is collected on Mondays',
+      supplyNotes: 'Two new blocks next door',
       price: 950_000,
       rent: 9_500,
     }
@@ -57,6 +58,7 @@ describe('saved document', () => {
       policeStation: _p,
       waterNotes: _w,
       municipalNotes: _m,
+      supplyNotes: _supply,
       ...old
     } = emptyProperty()
     const { properties } = roundTrip({ ...emptyDocument(), properties: [old] })
@@ -70,6 +72,7 @@ describe('saved document', () => {
         policeStation: '',
         waterNotes: '',
         municipalNotes: '',
+        supplyNotes: '',
       },
     ])
   })
