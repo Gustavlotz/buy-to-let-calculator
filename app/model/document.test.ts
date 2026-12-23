@@ -55,7 +55,6 @@ describe('saved document', () => {
     doc.properties.push(property)
     doc.confirmed = ['depositPct']
     doc.destinations = [{ placeId: 'ChIJ2', name: 'Work' }]
-    doc.rules.stress.bad.valueGrowthPct = null
     expect(roundTrip(doc)).toEqual(doc)
   })
   it('has one setting for every assumption, with a valid default', () => {
@@ -189,7 +188,7 @@ describe('saved document', () => {
     expect(properties[0]?.overrides).toEqual({ depositPct: 20 })
   })
   it('keeps the sources of known settings, and loads files saved before there were any', () => {
-    const defaultSources = { depositPct: 'Bank quote', occupancyPct: 5, other: 'Unknown' }
+    const defaultSources = { depositPct: 'Bank quote', vacancyPct: 5, other: 'Unknown' }
     expect(roundTrip({ ...emptyDocument(), defaultSources }).defaultSources).toEqual({
       depositPct: 'Bank quote',
     })
@@ -253,36 +252,114 @@ describe('numbers', () => {
   })
 })
 
-describe('placement fee in files from before it was a share of rent', () => {
-  const { placementPct: _new, ...oldAssumptions } = DEFAULT_ASSUMPTIONS
-  const load = (assumptions: object, confirmed: string[] = [], overrides: object = {}) =>
-    parseDocument(
-      JSON.stringify({
-        ...emptyDocument(),
-        assumptions,
-        confirmed,
-        properties: [{ ...emptyProperty(), overrides }],
-      }),
-    )
+const {
+  vacancyPct: _v,
+  maintenancePct: _m,
+  levyAllowancePct: _l,
+  ...sharedWithOldFiles
+} = DEFAULT_ASSUMPTIONS
+/** The defaults of a file saved before running costs were percentages. */
+const oldAssumptions = {
+  ...sharedWithOldFiles,
+  occupancyPct: 92,
+  maintenance: 500,
+  repairAllowance: 300,
+  levyAllowance: 200,
+  levyDeductible: false,
+  rentGrowthPct: 5,
+  costGrowthPct: 6,
+  valueGrowthPct: 5,
+  holdingYears: 10,
+  distributedPct: 0,
+  trustSetupCost: 10_000,
+}
+const load = (assumptions: object, overrides: object = {}, others: object = {}) =>
+  roundTrip({
+    ...emptyDocument(),
+    assumptions,
+    properties: [{ ...emptyProperty(), rent: 10_000, levies: 1_000, overrides }],
+    ...others,
+  })
 
-  it('takes the new default when the old one was R0, even if accepted', () => {
-    expect(load(oldAssumptions).assumptions.placementPct).toBe(7.3)
-    expect(load(oldAssumptions, ['placementFee']).assumptions.placementPct).toBe(7.3)
+describe('files from before running costs were percentages', () => {
+  it('takes the new defaults where the old ones were unchanged', () => {
+    const { assumptions, properties } = load(oldAssumptions)
+    expect(assumptions).toEqual(DEFAULT_ASSUMPTIONS)
+    expect(properties[0]!.overrides).toEqual({})
   })
-  it('keeps the results of a fee that the owner entered', () => {
-    const entered = load({ ...oldAssumptions, placementFee: 5_000 }).assumptions
-    expect(entered).toMatchObject({ placementFee: 5_000, placementPct: 0 })
+  it('keeps the figures that the owner entered', () => {
+    const entered = { rentGrowthPct: 4, distributedPct: 50, trustSetupCost: 3_000 }
+    const { assumptions } = load({ ...oldAssumptions, ...entered, occupancyPct: 87.7 })
+    expect(assumptions).toMatchObject({ ...entered, vacancyPct: 12.3 })
   })
-  it('keeps the fee of one property', () => {
-    const [property] = load(oldAssumptions, [], { placementFee: 0 }).properties
-    expect(property!.overrides).toEqual({ placementFee: 0, placementPct: 0 })
-    expect(load(oldAssumptions).properties[0]!.overrides).toEqual({})
-  })
-  it('leaves new files as they are', () => {
-    const saved = load({ ...DEFAULT_ASSUMPTIONS, placementFee: 100 }, ['placementFee'], {
-      placementFee: 200,
+  it('turns entered amounts into a percentage for each property', () => {
+    const { properties } = load(
+      { ...oldAssumptions, maintenance: 900 },
+      { occupancyPct: 95, levyAllowance: 50 },
+    )
+    expect(properties[0]!.overrides).toEqual({
+      vacancyPct: 5,
+      maintenancePct: 12,
+      levyAllowancePct: 5,
     })
-    expect(saved.assumptions.placementPct).toBe(7.3)
-    expect(saved.properties[0]!.overrides).toEqual({ placementFee: 200 })
+  })
+  it('moves the accepted vacancy and its source', () => {
+    const { confirmed, defaultSources } = load(
+      oldAssumptions,
+      {},
+      { confirmed: ['occupancyPct'], defaultSources: { occupancyPct: 'Agent' } },
+    )
+    expect(confirmed).toEqual(['vacancyPct'])
+    expect(defaultSources).toEqual({ vacancyPct: 'Agent' })
+  })
+  it('moves an entered value growth from the stress cases to the assumptions', () => {
+    const { rules } = emptyDocument()
+    const stress = {
+      best: { ...rules.stress.best, valueGrowthPct: 8 },
+      bad: { ...rules.stress.bad, valueGrowthPct: 0 },
+    }
+    const saved = load(oldAssumptions, {}, { rules: { ...rules, stress } })
+    expect(saved.assumptions).toMatchObject({ valueGrowthGoodPct: 8, valueGrowthBadPct: 2 })
+    expect(saved.rules.stress).toEqual(rules.stress)
+  })
+  it.each([120, null, '92'])('rejects an occupancy of %s', (occupancyPct) => {
+    expect(() => load({ ...oldAssumptions, occupancyPct })).toThrow()
+  })
+  it('rejects properties and overrides that are not objects', () => {
+    expect(() => load(oldAssumptions, [])).toThrow()
+    expect(() => load(oldAssumptions, {}, { properties: [[]] })).toThrow()
+    expect(() => load(oldAssumptions, {}, { assumptions: undefined })).toThrow()
+  })
+  it('keeps the figures of a property when the shared ones are missing', () => {
+    const { overrides } = load({}, { occupancyPct: 80, maintenance: 1_500 }).properties[0]!
+    expect(overrides).toEqual({ vacancyPct: 20, maintenancePct: 18 })
+  })
+})
+
+describe('only one placement fee', () => {
+  const { placementPct: _new, ...beforeShare } = oldAssumptions
+
+  it('takes the average share in files from before it was one', () => {
+    expect(load(beforeShare).assumptions).toMatchObject({ placementPct: 7.3, placementFee: 0 })
+  })
+  it('keeps a fixed fee that the owner entered', () => {
+    const fee = { placementFee: 5_000 }
+    const expected = { placementFee: 5_000, placementPct: 0 }
+    expect(load({ ...beforeShare, ...fee }).assumptions).toMatchObject(expected)
+    expect(load({ ...DEFAULT_ASSUMPTIONS, ...fee }).assumptions).toMatchObject(expected)
+    expect(load(DEFAULT_ASSUMPTIONS, fee).properties[0]!.overrides).toEqual(expected)
+  })
+  it('keeps the share for a property that had no fixed fee', () => {
+    const { overrides } = load({ ...oldAssumptions, placementFee: 1_000 }, { placementFee: 0 })
+      .properties[0]!
+    expect(overrides).toEqual({ placementPct: 7.3, placementFee: 0 })
+  })
+  it('keeps the fee of one property from before it was a share', () => {
+    const { overrides } = load(beforeShare, { placementFee: 0 }).properties[0]!
+    expect(overrides).toEqual({ placementFee: 0, placementPct: 0 })
+  })
+  it('drops the shared fixed fee for a property with its own share', () => {
+    const { overrides } = load(DEFAULT_ASSUMPTIONS, { placementPct: 5 }).properties[0]!
+    expect(overrides).toEqual({ placementPct: 5, placementFee: 0 })
   })
 })

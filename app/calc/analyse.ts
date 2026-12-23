@@ -6,6 +6,28 @@ import { monthlyFigures, yearOneRatios, type MonthlyFigures, type YearOneRatios 
 
 export type ScenarioName = 'base' | 'best' | 'bad'
 
+/**
+ * The assumptions with the growth of one case. The base case is the normal one. The bad case is
+ * never better than it, and the good case never worse, even when only the normal figure changed.
+ */
+export function withGrowthOf(a: Assumptions, name: ScenarioName): Assumptions {
+  if (name === 'base') return a
+  if (name === 'bad') {
+    return {
+      ...a,
+      rentGrowthPct: Math.min(a.rentGrowthBadPct, a.rentGrowthPct),
+      costGrowthPct: Math.max(a.costGrowthBadPct, a.costGrowthPct),
+      valueGrowthPct: Math.min(a.valueGrowthBadPct, a.valueGrowthPct),
+    }
+  }
+  return {
+    ...a,
+    rentGrowthPct: Math.max(a.rentGrowthGoodPct, a.rentGrowthPct),
+    costGrowthPct: Math.min(a.costGrowthGoodPct, a.costGrowthPct),
+    valueGrowthPct: Math.max(a.valueGrowthGoodPct, a.valueGrowthPct),
+  }
+}
+
 export interface Analysis {
   assumptions: Assumptions
   month: MonthlyFigures
@@ -30,8 +52,8 @@ export function analyse(
 ): Analysis {
   const month = monthlyFigures(deal, assumptions)
   const base = project(deal, assumptions)
-  const best = project(deal, assumptions, stress.best)
-  const bad = project(deal, assumptions, stress.bad)
+  const best = project(deal, withGrowthOf(assumptions, 'best'), stress.best)
+  const bad = project(deal, withGrowthOf(assumptions, 'bad'), stress.bad)
   const rules = checkRules(limits, base, bad)
   return {
     assumptions,

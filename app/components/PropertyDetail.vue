@@ -53,16 +53,11 @@ const listingUrl = computed(() =>
   /^https?:\/\//i.test(property.url.trim()) ? property.url.trim() : null,
 )
 
-const headline: Metric[] = [
-  METRICS.cashBeforeTax,
-  METRICS.cashAfterTax,
-  METRICS.propertyIrr,
-  METRICS.funderIrr,
-]
+const headline: Metric[] = [METRICS.cashBeforeTax, METRICS.cashAfterTax, METRICS.propertyIrr]
 const others: Metric[] = [
   METRICS.upfront,
   METRICS.totalInvested,
-  METRICS.profit,
+  METRICS.equity,
   METRICS.maxOffer,
   METRICS.breakEvenRent,
   METRICS.grossYield,
@@ -74,10 +69,10 @@ const monthLines = computed(() => {
   if (!month) return []
   return [
     { label: 'Rent collected', amount: month.rentCollected },
-    { label: 'Agent commission, with VAT', amount: -month.commission },
+    { label: 'Management commission, with VAT', amount: -month.commission },
     { label: 'Placement fee, with VAT', amount: -month.placement },
+    { label: 'Maintenance and repairs', amount: -month.maintenance },
     { label: 'Levies, rates and running costs', amount: -month.runningCosts },
-    { label: 'Repair allowance', amount: -month.repairAllowance },
     { label: 'Special levy allowance', amount: -month.levyAllowance },
     { label: 'Bond repayment', amount: -month.bondRepayment },
   ]
@@ -98,23 +93,12 @@ const sundries = computed(() => {
   const { transferSundries, bondSundries } = officialTariffs
   return transferSundries + (base.value?.upfront.bondCosts ? bondSundries : 0)
 })
-const saleLines = computed(() => {
-  const exit = base.value?.exit
-  if (!exit) return []
-  return [
-    { label: 'Sale price', amount: exit.salePrice },
-    { label: 'Selling costs', amount: -exit.sellingCosts },
-    { label: 'Bond settled', amount: -exit.bondSettled },
-    { label: 'Capital gains tax', amount: -exit.gainsTax },
-  ]
-})
 
 function keep(): void {
   const { rent, ...changed } = whatIf.value
   if (rent !== undefined) updateProperty(property, { rent })
   if (changed.bondRatePct !== undefined) setOverride(property, 'bondRatePct', changed.bondRatePct)
-  if (changed.occupancyPct !== undefined)
-    setOverride(property, 'occupancyPct', changed.occupancyPct)
+  if (changed.vacancyPct !== undefined) setOverride(property, 'vacancyPct', changed.vacancyPct)
   whatIf.value = {}
 }
 function remove(): void {
@@ -176,7 +160,7 @@ function remove(): void {
           :saved="{
             rent: property.rent ?? 0,
             bondRatePct: assumptions.bondRatePct,
-            occupancyPct: assumptions.occupancyPct,
+            vacancyPct: assumptions.vacancyPct,
           }"
           @keep="keep"
         />
@@ -253,7 +237,7 @@ function remove(): void {
           <div class="pair">
             <YearChart
               title="Cash flow after tax"
-              note="Per year, without the sale"
+              note="Per year"
               kind="bars"
               :points="base.years.map((row) => ({ year: row.year, value: row.cashAfterTax }))"
             />
@@ -272,26 +256,12 @@ function remove(): void {
           <StressTable :analysis="analysis" />
         </section>
 
-        <section class="card stack">
-          <h2>Sale at the end of year {{ base.years.length }}</h2>
-          <dl class="breakdown">
-            <template v-for="line in saleLines" :key="line.label">
-              <dt>{{ line.label }}</dt>
-              <dd>{{ formatRand(line.amount) }}</dd>
-            </template>
-            <dt class="total">Cash from the sale</dt>
-            <dd class="total" :class="{ negative: base.exit.netProceeds < 0 }">
-              {{ formatRand(base.exit.netProceeds) }}
-            </dd>
-          </dl>
-        </section>
-
         <section v-if="isTrust" class="card stack">
           <div>
             <h2>Loan from the individual</h2>
             <p class="muted">
-              {{ formatRand(base.loanUnpaid) }} is still unpaid after the sale, and
-              {{ formatRand(base.trustCash) }} is left in the trust.
+              {{ formatRand(base.loanUnpaid) }} is still unpaid after year {{ base.years.length }},
+              and {{ formatRand(base.trustCash) }} is left in the trust.
             </p>
           </div>
           <LoanTable :projection="base" />

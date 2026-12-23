@@ -64,7 +64,9 @@ describe('quick screen', () => {
     const field = (name: string) => wrapper.findAll('.field')[labels.indexOf(name)]!
     const placement = field('Placement fee, before VAT')
     expect(placement.text()).toContain('7,3% is a PayProp average, not a quote')
-    expect(field('Agent commission, before VAT').text()).toContain('PayProp average, not a quote')
+    expect(field('Management commission, before VAT').text()).toContain(
+      'PayProp average, not a quote',
+    )
     expect(placement.get('input').attributes('placeholder')).toBe('7,3')
     await placement.get('input').setValue('0')
     expect(draft.value.overrides).toEqual({ placementPct: 0 })

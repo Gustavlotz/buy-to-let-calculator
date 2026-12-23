@@ -1,4 +1,4 @@
-import { CGT, DONATIONS_TAX, TRUST_TAX_RATE } from '../config/tax'
+import { DONATIONS_TAX, TRUST_TAX_RATE } from '../config/tax'
 
 export interface ProfitTax {
   /** Profit left after using losses from earlier years. */
@@ -40,12 +40,6 @@ export function taxPersonalProfit(
   if (net < 0 && !offsetsOtherIncome) return { tax: 0, lossCarried: -net }
   return { tax: net * (marginalRatePct / 100), lossCarried: 0 }
 }
-
-export const trustGainsTax = (gain: number): number =>
-  Math.max(0, gain) * CGT.trustInclusion * TRUST_TAX_RATE
-
-export const personalGainsTax = (gain: number, marginalRatePct: number): number =>
-  Math.max(0, gain - CGT.annualExclusion) * CGT.personalInclusion * (marginalRatePct / 100)
 
 /** Tax on this year's donation, given the taxable donations already made. */
 export function donationsTax(

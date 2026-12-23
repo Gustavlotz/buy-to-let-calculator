@@ -23,6 +23,7 @@ import {
   type Setting,
   type SupplyKey,
 } from './fields'
+import { upgradeOldFile } from './oldFiles'
 
 export const SCHEMA_VERSION = 1
 
@@ -176,8 +177,8 @@ export const emptyDocument = (): CalculatorDocument => ({
       mustSurviveBad: true,
     },
     stress: {
-      best: { rateChangePct: -1, emptyMonths: 0, specialLevy: 0, valueGrowthPct: 7 },
-      bad: { rateChangePct: 3, emptyMonths: 3, specialLevy: 20_000, valueGrowthPct: 0 },
+      best: { rateChangePct: -1, emptyMonths: 0, specialLevy: 0 },
+      bad: { rateChangePct: 3, emptyMonths: 3, specialLevy: 20_000 },
     },
   },
   properties: [],
@@ -254,11 +255,11 @@ function readSettings(source: Json, path: string): Partial<Assumptions> {
   return result
 }
 
-/** Files from before the fee was a share of rent keep the placement fee that the owner entered. */
-const keepOldPlacementFee = (
-  settings: Partial<Assumptions>,
-  isEntered: boolean,
-): Partial<Assumptions> => (isEntered ? { ...settings, placementPct: 0 } : settings)
+/** Only one kind of placement fee applies. A fixed fee wins, because its default is R0. */
+function keepOnePlacementFee(settings: Partial<Assumptions>): Partial<Assumptions> {
+  if (settings.placementFee) return { ...settings, placementPct: 0 }
+  return settings.placementPct ? { ...settings, placementFee: 0 } : settings
+}
 
 function readDefaultSources(value: unknown): CalculatorDocument['defaultSources'] {
   const source = asObject(value ?? {}, 'defaultSources')
@@ -273,12 +274,11 @@ function readDefaultSources(value: unknown): CalculatorDocument['defaultSources'
 function readScenario(value: unknown, fallback: Scenario, path: string): Scenario {
   if (value === undefined) return fallback
   const source = asObject(value, path)
-  const { rateChangePct, emptyMonths, specialLevy, valueGrowthPct } = SCENARIO_LIMITS
+  const { rateChangePct, emptyMonths, specialLevy } = SCENARIO_LIMITS
   return {
     rateChangePct: readNumber(source, 'rateChangePct', rateChangePct, fallback.rateChangePct, path),
     emptyMonths: readNumber(source, 'emptyMonths', emptyMonths, fallback.emptyMonths, path),
     specialLevy: readNumber(source, 'specialLevy', specialLevy, fallback.specialLevy, path),
-    valueGrowthPct: readNumber<null>(source, 'valueGrowthPct', valueGrowthPct, null, path),
   }
 }
 
@@ -389,9 +389,8 @@ function readProperty(value: unknown, path: string): Property {
     useSalesValue: readFlag(source, 'useSalesValue', false, path),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
     noBodyCorporate: readFlag(source, 'noBodyCorporate', false, path),
-    overrides: readSettings(
-      asObject(source.overrides ?? {}, `${path}.overrides`),
-      `${path}.overrides`,
+    overrides: keepOnePlacementFee(
+      readSettings(asObject(source.overrides ?? {}, `${path}.overrides`), `${path}.overrides`),
     ),
   }
 }
@@ -416,10 +415,11 @@ export function parseDocument(text: string): CalculatorDocument {
   } catch {
     throw new Error('It is not a JSON file')
   }
-  const source = asObject(json, 'file')
-  if (source.schemaVersion !== SCHEMA_VERSION) {
+  const file = asObject(json, 'file')
+  if (file.schemaVersion !== SCHEMA_VERSION) {
     throw new Error(`Its schemaVersion must be ${SCHEMA_VERSION}`)
   }
+  const source = upgradeOldFile(file)
   const defaults = emptyDocument()
   const rules = asObject(source.rules, 'rules')
   const limits = asObject(rules.limits ?? {}, 'rules.limits')
@@ -436,20 +436,12 @@ export function parseDocument(text: string): CalculatorDocument {
     return property
   })
   const confirmed: unknown[] = Array.isArray(source.confirmed) ? source.confirmed : []
-  let assumptions = readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions')
-  if (assumptions.placementPct === undefined) {
-    assumptions = keepOldPlacementFee(assumptions, Boolean(assumptions.placementFee))
-    for (const property of properties) {
-      const { overrides } = property
-      property.overrides = keepOldPlacementFee(overrides, overrides.placementFee !== undefined)
-    }
-  }
+  const assumptions = keepOnePlacementFee(
+    readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions'),
+  )
   return {
     schemaVersion: SCHEMA_VERSION,
-    assumptions: {
-      ...defaults.assumptions,
-      ...assumptions,
-    },
+    assumptions: { ...defaults.assumptions, ...assumptions },
     confirmed: SETTINGS.map((setting) => setting.key).filter((key) => confirmed.includes(key)),
     defaultSources: readDefaultSources(source.defaultSources),
     rules: {

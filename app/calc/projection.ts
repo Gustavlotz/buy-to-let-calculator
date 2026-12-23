@@ -1,14 +1,7 @@
-import { VAT_RATE } from '../config/tax'
 import { CashBook } from './cashBook'
 import { irr } from './irr'
 import type { LedgerEntry } from './loanLedger'
-import {
-  donationsTax,
-  personalGainsTax,
-  taxPersonalProfit,
-  taxTrustProfit,
-  trustGainsTax,
-} from './tax'
+import { donationsTax, taxPersonalProfit, taxTrustProfit } from './tax'
 import { BASE_SCENARIO, type Assumptions, type Deal, type Scenario } from './types'
 import {
   loanAmount,
@@ -42,41 +35,28 @@ export interface YearRow {
   donationsTax: number
 }
 
-export interface Exit {
-  salePrice: number
-  sellingCosts: number
-  bondSettled: number
-  gain: number
-  gainsTax: number
-  netProceeds: number
-}
-
 export interface Projection {
   upfront: Upfront
   years: YearRow[]
-  exit: Exit
-  /** Monthly cash, index 0 being the purchase. Includes every tax and the sale. */
+  /** Monthly cash after every tax, index 0 being the purchase. */
   propertyFlows: number[]
+  /** The same cash, with the equity still held counted in the last month. Nothing is sold. */
+  returnFlows: number[]
   /** Only the individual's own cash. */
   funderFlows: number[]
   /** Extra money the trust put in from its own funds; always zero or negative. */
   trustFlows: number[]
-  /** Property cash each month from month 1, before the sale. */
+  /** Property cash each month from month 1. */
   holdingFlows: number[]
   ledger: LedgerEntry[]
   loanUnpaid: number
   /** Cash still in the trust at the end. */
   trustCash: number
   propertyIrr: number | null
-  funderIrr: number | null
   totalInvested: number
-  profit: number
-  funderProfit: number
 }
 
 const grown = (pct: number, years: number): number => (1 + pct / 100) ** years
-
-const sum = (flows: number[]): number => flows.reduce((total, flow) => total + flow, 0)
 
 /** What carries over from one month or year to the next. */
 interface Run {
@@ -99,7 +79,6 @@ const underScenario = (base: Assumptions, scenario: Scenario): Assumptions => ({
   ...base,
   bondRatePct: Math.max(0, base.bondRatePct + scenario.rateChangePct),
   officialRatePct: Math.max(0, base.officialRatePct + scenario.rateChangePct),
-  valueGrowthPct: scenario.valueGrowthPct ?? base.valueGrowthPct,
 })
 
 function payBond(run: Run): { interest: number; paid: number } {
@@ -137,9 +116,9 @@ function runMonths(run: Run, row: YearRow): { notDeductible: number; loanInteres
     const commission = isEmpty ? 0 : first.commission * rentFactor
     const levies = first.levyAllowance * costFactor + (month === 1 ? scenario.specialLevy : 0)
     const placement = first.placement * rentFactor
-    const costs =
-      commission + placement + (first.runningCosts + first.repairAllowance) * costFactor + levies
-    if (!a.levyDeductible) notDeductible += levies
+    const maintenance = first.maintenance * rentFactor
+    const costs = commission + placement + maintenance + first.runningCosts * costFactor + levies
+    notDeductible += levies
 
     const { interest, paid } = payBond(run)
     const { charged, deemedDonation } = chargeLoan(run, month)
@@ -231,35 +210,7 @@ function runYear(run: Run, year: number, marketValue: number): YearRow {
   return row
 }
 
-function sell(run: Run, month: number, salePrice: number, baseCost: number): Exit {
-  const { a, bond, cash } = run
-  const sellingCosts =
-    salePrice * (a.sellingCommissionPct / 100) * (1 + VAT_RATE) + a.otherSellingCosts
-  const gain = salePrice - sellingCosts - baseCost
-  let gainsTax: number
-  if (run.isTrust) {
-    const distributed = Math.max(0, gain) * (a.distributedPct / 100)
-    const trustTax = trustGainsTax(gain - distributed)
-    const recipientTax = personalGainsTax(distributed, a.marginalRatePct)
-    gainsTax = trustTax + recipientTax
-    cash.settle(month, salePrice - sellingCosts - bond - trustTax, monthlyShare(run))
-    cash.ledger.add(month, 'distribution', distributed)
-    cash.funderPays(month, recipientTax)
-    cash.repayFunder(month)
-  } else {
-    gainsTax = personalGainsTax(gain, a.marginalRatePct)
-    cash.settle(month, salePrice - sellingCosts - bond - gainsTax, monthlyShare(run))
-  }
-  return {
-    salePrice,
-    sellingCosts,
-    bondSettled: bond,
-    gain,
-    gainsTax,
-    netProceeds: salePrice - sellingCosts - bond - gainsTax,
-  }
-}
-
+/** Runs for the bond term. The property is never sold. */
 export function project(
   deal: Deal,
   base: Assumptions,
@@ -267,11 +218,10 @@ export function project(
 ): Projection {
   const a = underScenario(base, scenario)
   const isTrust = a.owner === 'trust'
-  const holdingYears = Math.round(a.holdingYears)
-  const months = holdingYears * 12
+  const termYears = Math.round(a.termYears)
   const upfront = upfrontCosts(deal, a)
   const marketValue = deal.marketValue ?? deal.price
-  const cash = new CashBook(months, isTrust)
+  const cash = new CashBook(termYears * 12, isTrust)
   const run: Run = {
     a,
     isTrust,
@@ -284,33 +234,26 @@ export function project(
   }
 
   cash.settle(0, -upfront.total, (shortfall) => shortfall * (a.trustUpfrontPct / 100))
-  const years = Array.from({ length: holdingYears }, (_, index) =>
+  const years = Array.from({ length: termYears }, (_, index) =>
     runYear(run, index + 1, marketValue),
   )
   const holdingFlows = cash.propertyFlows.slice(1)
-  const exit = sell(
-    run,
-    months,
-    marketValue * grown(a.valueGrowthPct, holdingYears),
-    deal.price + upfront.transferDuty + upfront.transferCosts,
-  )
+  const returnFlows = [...cash.propertyFlows]
+  returnFlows[termYears * 12]! += years.at(-1)!.equity
 
   return {
     upfront,
     years,
-    exit,
     propertyFlows: cash.propertyFlows,
+    returnFlows,
     funderFlows: cash.funderFlows,
     trustFlows: cash.trustFlows,
     holdingFlows,
     ledger: cash.ledger.entries,
     loanUnpaid: cash.ledger.balance,
     trustCash: cash.trustCash,
-    propertyIrr: irr(cash.propertyFlows),
-    funderIrr: irr(cash.funderFlows),
+    propertyIrr: irr(returnFlows),
     totalInvested:
       upfront.total + holdingFlows.reduce((total, flow) => total + Math.max(0, -flow), 0),
-    profit: sum(cash.propertyFlows),
-    funderProfit: sum(cash.funderFlows),
   }
 }

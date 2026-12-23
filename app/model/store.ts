@@ -149,18 +149,27 @@ export function removeDestination(placeId: string): void {
 export function confirmSetting(key: AssumptionKey): void {
   if (!doc.value.confirmed.includes(key)) doc.value.confirmed.push(key)
 }
+/** Only one kind of placement fee applies, so entering one sets the other to 0. */
+function changesFor(key: AssumptionKey, value: unknown): Partial<Assumptions> {
+  const changes: Partial<Assumptions> = { [key]: value }
+  if (key === 'placementPct' && value) changes.placementFee = 0
+  if (key === 'placementFee' && value) changes.placementPct = 0
+  return changes
+}
 export function setAssumption(key: AssumptionKey, value: unknown): void {
-  Object.assign(doc.value.assumptions, { [key]: value })
+  Object.assign(doc.value.assumptions, changesFor(key, value))
   confirmSetting(key)
 }
 /** An undefined value goes back to the shared assumption. */
 export function setOverride(property: Property, key: AssumptionKey, value: unknown): void {
   if (value !== undefined) {
-    Object.assign(property.overrides, { [key]: value })
+    Object.assign(property.overrides, changesFor(key, value))
     return
   }
-  const { [key]: _removed, ...others } = property.overrides
-  property.overrides = others
+  const removed = Object.keys(changesFor(key, 1))
+  property.overrides = Object.fromEntries(
+    Object.entries(property.overrides).filter(([name]) => !removed.includes(name)),
+  )
 }
 export function updateProperty(
   property: Property,

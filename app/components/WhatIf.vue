@@ -20,7 +20,7 @@ function range(value: number, step: number, down: number, up: number) {
   }
 }
 const sliders = computed(() => {
-  const { rent, bondRatePct, occupancyPct } = props.saved
+  const { rent, bondRatePct, vacancyPct } = props.saved
   return [
     {
       key: 'bondRatePct' as Key,
@@ -35,10 +35,10 @@ const sliders = computed(() => {
       ...range(rent, 100, rent / 2, Math.min(Math.max(rent / 2, 5_000), 10_000_000 - rent)),
     },
     {
-      key: 'occupancyPct' as Key,
-      label: 'Occupancy',
+      key: 'vacancyPct' as Key,
+      label: 'Vacancy',
       format: percent,
-      ...range(occupancyPct, 1, Math.min(50, occupancyPct), 100 - occupancyPct),
+      ...range(vacancyPct, 1, vacancyPct, Math.min(50, 100 - vacancyPct)),
     },
   ].map((slider) => ({ ...slider, value: changes.value[slider.key] ?? props.saved[slider.key] }))
 })

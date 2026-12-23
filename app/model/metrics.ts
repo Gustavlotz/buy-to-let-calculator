@@ -35,12 +35,7 @@ export const METRICS = {
   propertyIrr: percent(
     'Property return (IRR)',
     (a) => a.scenarios.base.propertyIrr,
-    'Yearly, after all tax and the sale',
-  ),
-  funderIrr: percent(
-    'Funder return (IRR)',
-    (a) => a.scenarios.base.funderIrr,
-    "Only the individual's own cash",
+    'Yearly, after tax. Counts equity you still hold',
   ),
   cashBeforeTax: rand(
     'Cash flow per month',
@@ -69,10 +64,10 @@ export const METRICS = {
     (a) => a.scenarios.base.totalInvested,
     'Upfront plus every month that runs short',
   ),
-  profit: rand(
-    'Profit after the sale',
-    (a) => a.scenarios.base.profit,
-    'All cash in less all cash out',
+  equity: rand(
+    'Equity after the bond term',
+    (a) => a.scenarios.base.years.at(-1)!.equity,
+    'Property value less the bond. Nothing is sold',
   ),
 } satisfies Record<string, Metric>
 

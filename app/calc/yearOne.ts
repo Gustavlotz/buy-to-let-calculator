@@ -55,36 +55,37 @@ export interface MonthlyFigures {
   commission: number
   /** The share of rent only. It is also due in months without rent. */
   placement: number
-  /** Levies, rates, insurance, maintenance, other costs and the fixed placement fee. */
+  /** A share of the full rent, so it is also due in months without rent. */
+  maintenance: number
+  /** Levies, rates, insurance, other costs and the fixed placement fee. */
   runningCosts: number
-  repairAllowance: number
   levyAllowance: number
   bondRepayment: number
   cashFlow: number
 }
 
 export function monthlyFigures(deal: Deal, a: Assumptions): MonthlyFigures {
-  const rentCollected = deal.rent * (a.occupancyPct / 100)
+  const rentCollected = deal.rent * (1 - a.vacancyPct / 100)
   const commission = withVat(rentCollected * (a.commissionPct / 100))
   const placement = withVat(deal.rent * (a.placementPct / 100))
-  const runningCosts =
-    deal.levies + deal.rates + a.insurance + a.maintenance + a.otherMonthly + a.placementFee / 12
-  const { repairAllowance, levyAllowance } = a
+  const maintenance = deal.rent * (a.maintenancePct / 100)
+  const runningCosts = deal.levies + deal.rates + a.insurance + a.otherMonthly + a.placementFee / 12
+  const levyAllowance = deal.levies * (a.levyAllowancePct / 100)
   const bondRepayment = monthlyRepayment(loanAmount(deal, a), a.bondRatePct, a.termYears)
   return {
     rentCollected,
     commission,
     placement,
+    maintenance,
     runningCosts,
-    repairAllowance,
     levyAllowance,
     bondRepayment,
     cashFlow:
       rentCollected -
       commission -
       placement -
+      maintenance -
       runningCosts -
-      repairAllowance -
       levyAllowance -
       bondRepayment,
   }
@@ -93,15 +94,16 @@ export function monthlyFigures(deal: Deal, a: Assumptions): MonthlyFigures {
 export interface YearOneRatios {
   grossYield: number
   netYield: number
-  /** Null when no rent could cover the costs, for example at 0% occupancy. */
+  /** Null when no rent could cover the costs, for example at 100% vacancy. */
   breakEvenRent: number | null
 }
 
 export function yearOneRatios(deal: Deal, a: Assumptions, month: MonthlyFigures): YearOneRatios {
   const keptPerRand =
-    (a.occupancyPct / 100) * (1 - withVat(a.commissionPct / 100)) - withVat(a.placementPct / 100)
-  const costs =
-    month.runningCosts + month.repairAllowance + month.levyAllowance + month.bondRepayment
+    (1 - a.vacancyPct / 100) * (1 - withVat(a.commissionPct / 100)) -
+    withVat(a.placementPct / 100) -
+    a.maintenancePct / 100
+  const costs = month.runningCosts + month.levyAllowance + month.bondRepayment
   return {
     grossYield: (deal.rent * 12) / deal.price,
     netYield: ((month.cashFlow + month.bondRepayment) * 12) / deal.price,
