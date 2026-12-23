@@ -84,7 +84,7 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 |---|---|---|
 | Planned developments | Live for Cape Town and Johannesburg | No source found for Tshwane, Ekurhuleni, Durban or smaller towns, after a short search |
 | Construction on the ground | Live for Cape Town | OpenStreetMap, `building=construction` and `landuse=construction`. Not tested: Overpass was too busy. Would have to join the saved transport download |
-| Rental competition, units for sale | Counted by hand | Property24 and Private Property have no public API, only scrapers. Their terms and `robots.txt` have not been checked; scrape only if they allow it. Otherwise ask for a data licence |
+| Rental competition, units for sale | Counted by hand | Property24 and Private Property have no public API, and their terms forbid scraping (read on 2026-12-23, see "Supply" in the README). Ask them for a data licence or written permission |
 | How fast they let | Live for the Western Cape from FindHomes, with estate agents from Google. The owner's own figure is entered by hand | FindHomes plans to cover other provinces; then extend the check in `lettingSpeed.ts`. Its MCP server needs a paid account. TPN, PayProp and Lightstone: no public API found |
 
 - **To make a hand count live:** add a source to `app/location/supply/` that returns the number, and show it in place of `HandCount.vue`. The saved counts are in `supplyChecks`, each with its date.
@@ -130,6 +130,7 @@ All checked 2026-12-22; URLs are in `app/config/`.
 - **Attorney sundries, R2 200 each:** inferred from the reference calculator's totals. Not published anywhere I found.
 - **Property24:** transfer duty matches SARS. Its attorney and Deeds Office fees are lower than the 2026 tariffs (at R2 million: R2 390 and R92 lower) and look like last year's, which is an inference. It has no prime rate or tax tables. So official tariffs are the default and Property24 is a per-setting choice (`tariffSource`).
 - **Why a script:** Property24 sent no CORS header, so browser code cannot read it. `npm run update-rates` fetches it, saves it and prints the differences.
+- **Undecided:** Property24's terms forbid automatic devices that copy any part of the site and showing its content without permission (read on 2026-12-23). `npm run update-rates` and the saved tables were added before that was checked. The owner has to decide whether to ask for permission or drop them.
 
 ## Modelling choices to show the tax specialist
 
