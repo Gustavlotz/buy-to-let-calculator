@@ -29,7 +29,7 @@ const times = (wrapper: Awaited<ReturnType<typeof mountModule>>) =>
 describe('TravelModule', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z') })
-    doc.value.destinations = [work]
+    doc.value.destinations = [{ ...work }]
     vi.mocked(findTravelTime)
       .mockReset()
       .mockImplementation((_key, _from, _to, mode) =>
@@ -52,25 +52,67 @@ describe('TravelModule', () => {
   })
   it('does not search without a location or a destination', async () => {
     const wrapper = await mountModule(null)
-    expect(wrapper.text()).toContain('Work')
+    expect(wrapper.get<HTMLInputElement>('li input').element.value).toBe('Work')
     doc.value.destinations = []
     await wrapper.setProps({ place })
     await flushPromises()
     expect(findTravelTime).not.toHaveBeenCalled()
     expect(wrapper.find('.credit').exists()).toBe(false)
   })
-  it('adds a place under the name that was typed, then searches again', async () => {
+  it('adds a place under the text that was typed, then searches again', async () => {
     const wrapper = await mountModule()
-    expect(wrapper.find('input[type="search"]').exists()).toBe(false)
-    await wrapper.get('input[type="text"]').setValue(' Campus ')
     vi.mocked(suggestPlaces).mockResolvedValue([{ placeId: 'campus', title: 'UCT', detail: '' }])
-    await wrapper.get('input[type="search"]').setValue('upper campus')
+    await wrapper.get('input[type="search"]').setValue(' Campus ')
     await vi.advanceTimersByTimeAsync(300)
     await wrapper.get('.suggestions button').trigger('click')
     await flushPromises()
     expect(doc.value.destinations).toEqual([work, { placeId: 'campus', name: 'Campus' }])
     expect(times(wrapper)).toHaveLength(4)
-    expect(wrapper.find('input[type="search"]').exists()).toBe(false)
+    const search = wrapper.get<HTMLInputElement>('input[type="search"]').element
+    expect(search.value).toBe('')
+    expect(document.activeElement).toBe(search)
+  })
+  it('keeps the name of a place that is picked again', async () => {
+    const wrapper = await mountModule()
+    vi.mocked(suggestPlaces).mockResolvedValue([{ placeId: 'work', title: 'Office', detail: '' }])
+    await wrapper.get('input[type="search"]').setValue('office')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.get('.suggestions button').trigger('click')
+    await flushPromises()
+    expect(doc.value.destinations).toEqual([work])
+    expect(document.activeElement).toBe(wrapper.get('li input').element)
+  })
+  it('moves the focus to the fifth place, as the search field is gone', async () => {
+    doc.value.destinations = ['a', 'b', 'c', 'd'].map((id) => ({ placeId: id, name: id }))
+    const wrapper = await mountModule()
+    vi.mocked(suggestPlaces).mockResolvedValue([{ placeId: 'e', title: 'Gym', detail: '' }])
+    await wrapper.get('input[type="search"]').setValue('gym')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.get('.suggestions button').trigger('click')
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.findAll('li input')[4]?.element)
+  })
+  it('names a place after the search that found it, not what was typed since', async () => {
+    const wrapper = await mountModule()
+    vi.mocked(suggestPlaces).mockResolvedValue([{ placeId: 'campus', title: 'UCT', detail: '' }])
+    const search = wrapper.get('input[type="search"]')
+    await search.setValue('campus')
+    await vi.advanceTimersByTimeAsync(300)
+    await search.setValue('gym')
+    await wrapper.get('.suggestions button').trigger('click')
+    expect(doc.value.destinations.at(-1)).toEqual({ placeId: 'campus', name: 'campus' })
+  })
+  it('renames a place without searching again, and never to nothing', async () => {
+    const wrapper = await mountModule()
+    const name = wrapper.get<HTMLInputElement>('li input')
+    await name.setValue(' Office ')
+    await name.trigger('change')
+    expect(doc.value.destinations).toEqual([{ placeId: 'work', name: 'Office' }])
+    await name.setValue(' ')
+    await name.trigger('change')
+    expect(name.element.value).toBe('Office')
+    expect(doc.value.destinations).toEqual([{ placeId: 'work', name: 'Office' }])
+    expect(findTravelTime).toHaveBeenCalledTimes(2)
   })
   it('asks once for each time when the first place is added', async () => {
     doc.value.destinations = []
@@ -79,17 +121,17 @@ describe('TravelModule', () => {
     await flushPromises()
     expect(findTravelTime).toHaveBeenCalledTimes(2)
   })
-  it('removes a place, and moves the focus to the name field', async () => {
+  it('removes a place, and moves the focus to the search field', async () => {
     const wrapper = await mountModule()
     await wrapper.get('li button').trigger('click')
     await flushPromises()
     expect(doc.value.destinations).toEqual([])
     expect(wrapper.find('.warning').exists()).toBe(false)
-    expect(document.activeElement).toBe(wrapper.get('input[type="text"]').element)
+    expect(document.activeElement).toBe(wrapper.get('input[type="search"]').element)
   })
   it('stops at five places', async () => {
     doc.value.destinations = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ placeId: id, name: id }))
-    expect((await mountModule()).find('input').exists()).toBe(false)
+    expect((await mountModule()).find('input[type="search"]').exists()).toBe(false)
   })
   it('says when there is no route or only a walk', async () => {
     vi.mocked(findTravelTime)
