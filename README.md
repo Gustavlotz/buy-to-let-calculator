@@ -157,7 +157,7 @@ Supply shows what is being built near a property, how fast homes let there, and 
 - **Letting agents** are up to ten estate agents within 5 km, from Google Places. Google does not say which of them let.
 - **Similar units to let, days to find a tenant and units for sale** are counted by hand on Property24 and Private Property, because no public API was found and their terms forbid scraping. The app links to a Google search, saves the date of each check and asks for a new one after 30 days.
   - [Property24's terms](https://www.property24.com/terms-and-conditions) forbid "any robot, spider, other automatic device or manual process to monitor or copy any part of the website" (Terms of Use, item 2). [Private Property's terms](https://www.privateproperty.co.za/terms-and-conditions) forbid "data mining, data harvesting, data extracting" (8.1.6) and copying by an "automatic device or manual process" (13.2).
-  - Neither `robots.txt` blocks the normal listing pages, but the terms still apply. Both were read on 2026-12-23. The words "manual process" could also cover counting by hand, so ask both sites before publishing.
+  - Neither `robots.txt` blocks the normal listing pages, but the terms still apply. The terms and `robots.txt` files were read on 2026-12-23. The words "manual process" could also cover counting by hand, even for private use, so ask both sites about it.
 
 ## Updating the rates
 
