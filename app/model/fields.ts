@@ -7,7 +7,7 @@ type KeysOf<T> = {
 }[AssumptionKey]
 
 export interface NumberLimits {
-  unit: 'R' | '%' | 'years' | 'months' | 'points'
+  unit: 'R' | '%' | 'years' | 'months' | 'points' | 'homes' | 'days'
   min: number
   max: number
   whole?: boolean
@@ -318,3 +318,11 @@ export const SCORES = [
   { key: 'area', label: 'Area' },
 ] as const
 export type ScoreKey = (typeof SCORES)[number]['key']
+
+/** What the owner counts by hand on the listing sites. */
+export const SUPPLY_LIMITS = {
+  toLet: { unit: 'homes', min: 0, max: 10_000, whole: true },
+  daysToLet: { unit: 'days', min: 0, max: 1_000, whole: true },
+  forSale: { unit: 'homes', min: 0, max: 10_000, whole: true },
+} satisfies Record<string, NumberLimits>
+export type SupplyKey = keyof typeof SUPPLY_LIMITS

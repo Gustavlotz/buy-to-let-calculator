@@ -66,7 +66,10 @@ defineProps<{
     <SupplyModule
       :place="place"
       :notes="property.supplyNotes"
+      :checks="property.supplyChecks"
+      :area="property.area"
       @update:notes="updateProperty(property, { supplyNotes: $event })"
+      @update:checks="updateProperty(property, { supplyChecks: $event })"
     />
   </section>
 </template>

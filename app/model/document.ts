@@ -7,13 +7,22 @@ import {
   SCENARIO_LIMITS,
   SCORES,
   SETTINGS,
+  SUPPLY_LIMITS,
   type AssumptionKey,
   type NumberLimits,
   type ScoreKey,
   type Setting,
+  type SupplyKey,
 } from './fields'
 
 export const SCHEMA_VERSION = 1
+
+/** A figure the owner looked up by hand. */
+export interface HandCheck {
+  value: number | null
+  /** The day it was looked up, such as "2026-12-23", or '' without a value. */
+  checkedOn: string
+}
 
 export interface Property {
   id: string
@@ -45,6 +54,7 @@ export interface Property {
   municipalNotes: string
   /** What the owner knows about competing homes and new developments there. */
   supplyNotes: string
+  supplyChecks: Record<SupplyKey, HandCheck>
   isNewBuild: boolean
   overrides: Partial<Assumptions>
   scores: Record<ScoreKey, { score: number | null; note: string }>
@@ -100,6 +110,11 @@ export function emptyProperty(): Property {
     waterNotes: '',
     municipalNotes: '',
     supplyNotes: '',
+    supplyChecks: {
+      toLet: { value: null, checkedOn: '' },
+      daysToLet: { value: null, checkedOn: '' },
+      forSale: { value: null, checkedOn: '' },
+    },
     isNewBuild: false,
     overrides: {},
     scores: Object.fromEntries(
@@ -177,6 +192,12 @@ const readText = (source: Json, key: string): string => {
   const value = source[key]
   return typeof value === 'string' ? value : ''
 }
+/** A day such as "2026-12-23", or '' for anything else. */
+function readDay(source: Json, key: string): string {
+  const day = readText(source, key)
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day) : Number.NaN
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(day) ? day : ''
+}
 function readFlag(source: Json, key: string, fallback: boolean, path: string): boolean {
   const value = source[key] ?? fallback
   if (typeof value !== 'boolean') throw new Error(`"${path}.${key}" must be true or false`)
@@ -209,6 +230,18 @@ function readScenario(value: unknown, fallback: Scenario, path: string): Scenari
     specialLevy: readNumber(source, 'specialLevy', specialLevy, fallback.specialLevy, path),
     valueGrowthPct: readNumber<null>(source, 'valueGrowthPct', valueGrowthPct, null, path),
   }
+}
+
+function readSupplyChecks(value: unknown, path: string): Property['supplyChecks'] {
+  const source = asObject(value ?? {}, path)
+  const read = (key: SupplyKey): HandCheck => {
+    const check = asObject(source[key] ?? {}, `${path}.${key}`)
+    return {
+      value: readNumber<null>(check, 'value', SUPPLY_LIMITS[key], null, `${path}.${key}`),
+      checkedOn: readDay(check, 'checkedOn'),
+    }
+  }
+  return { toLet: read('toLet'), daysToLet: read('daysToLet'), forSale: read('forSale') }
 }
 
 function readProperty(value: unknown, path: string): Property {
@@ -252,6 +285,7 @@ function readProperty(value: unknown, path: string): Property {
     waterNotes: readText(source, 'waterNotes'),
     municipalNotes: readText(source, 'municipalNotes'),
     supplyNotes: readText(source, 'supplyNotes'),
+    supplyChecks: readSupplyChecks(source.supplyChecks, `${path}.supplyChecks`),
     isNewBuild: readFlag(source, 'isNewBuild', false, path),
     overrides: readSettings(
       asObject(source.overrides ?? {}, `${path}.overrides`),
