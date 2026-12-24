@@ -6,6 +6,7 @@ import DueDiligence from './DueDiligence.vue'
 import LoanTable from './LoanTable.vue'
 import LocationPicker from './LocationPicker.vue'
 import LocationScores from './LocationScores.vue'
+import OutdatedRates from './OutdatedRates.vue'
 import PropertyForm from './PropertyForm.vue'
 import PropertyOverrides from './PropertyOverrides.vue'
 import RingFenceWarning from './RingFenceWarning.vue'
@@ -165,6 +166,7 @@ function remove(): void {
         Review assumptions
       </button>
     </p>
+    <OutdatedRates :property="property" />
     <RingFenceWarning :assumptions="assumptions" />
     <TabBar ref="tabBar" v-model="openTab" :tabs="tabs" label="Parts of this property" />
     <p v-if="needsPlace" class="warning">

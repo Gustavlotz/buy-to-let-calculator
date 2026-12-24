@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import OutdatedRates from '../components/OutdatedRates.vue'
 import RingFenceWarning from '../components/RingFenceWarning.vue'
 import SettingField from '../components/SettingField.vue'
 import { officialTariffSources } from '../config/officialTariffs'
@@ -17,6 +18,7 @@ import {
   unconfirmedSettings,
 } from '../model/store'
 
+const heading = useTemplateRef<HTMLElement>('heading')
 const waiting = computed(() => unconfirmedSettings())
 const accepted = computed(() => acceptedDefaults())
 const unsourced = computed(() => acceptedWithoutSource().length)
@@ -36,7 +38,7 @@ const toRecheck = ratesToRecheck(sources, localToday())
 <template>
   <div class="stack">
     <div>
-      <h1>Assumptions</h1>
+      <h1 ref="heading" tabindex="-1">Assumptions</h1>
       <p class="muted">Shared by every property, unless a property overrides them.</p>
     </div>
     <output class="warning" aria-label="Placeholder settings">
@@ -55,6 +57,7 @@ const toRecheck = ratesToRecheck(sources, localToday())
       {{ toRecheck.map(({ what }) => what).join(', ') }}. Compare them with their sources in the
       table below.
     </p>
+    <OutdatedRates :property="null" @cleared="heading?.focus()" />
     <RingFenceWarning :assumptions="doc.assumptions" />
 
     <section v-for="group in groups" :key="group.title" class="card stack">

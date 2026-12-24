@@ -24,8 +24,11 @@ import {
 import {
   AVERAGE_FEES,
   DEFAULT_ASSUMPTIONS,
+  OFFICIAL_DEFAULTS,
+  isOfficialDefault,
   SETTINGS,
   type AssumptionKey,
+  type OfficialDefault,
   type ScoreKey,
 } from './fields'
 import { missingFigures, missingLimits } from './missing'
@@ -158,7 +161,10 @@ function changesFor(key: AssumptionKey, value: unknown): Partial<Assumptions> {
 }
 export function setAssumption(key: AssumptionKey, value: unknown): void {
   Object.assign(doc.value.assumptions, changesFor(key, value))
-  confirmSetting(key)
+  // Choosing today's official rate is not a figure of the owner's own, so it can become outdated.
+  if (isOfficialDefault(key, value)) {
+    doc.value.confirmed = doc.value.confirmed.filter((name) => name !== key)
+  } else confirmSetting(key)
 }
 /** An undefined value goes back to the shared assumption. */
 export function setOverride(property: Property, key: AssumptionKey, value: unknown): void {
@@ -242,6 +248,27 @@ const averageFees = ({ overrides }: Property): string[] =>
     ({ key }) =>
       overrides[key] === undefined && doc.value.assumptions[key] === DEFAULT_ASSUMPTIONS[key],
   ).map(({ name }) => name)
+
+/**
+ * Saved rates left behind by an update of the official ones, for one property or the shared set.
+ * A bond rate or exemption of the owner's own is not outdated, but SARS sets only one official rate.
+ */
+export function outdatedRates(property?: Property): OfficialDefault[] {
+  const values = property ? assumptionsFor(property) : doc.value.assumptions
+  const users = property
+    ? [values]
+    : [values, ...doc.value.properties.map((item) => assumptionsFor(item))]
+  const hasTrust = users.some(({ owner }) => owner === 'trust')
+  const isOwn = (key: OfficialDefault) =>
+    key !== 'officialRatePct' &&
+    (doc.value.confirmed.includes(key) || property?.overrides[key] !== undefined)
+  return OFFICIAL_DEFAULTS.filter(
+    (key) =>
+      (key === 'bondRatePct' || hasTrust) &&
+      values[key] !== DEFAULT_ASSUMPTIONS[key] &&
+      !isOwn(key),
+  )
+}
 
 /** Which figures behind a property's results have no source. The sundries never have one. */
 export function describeUnsourced(property: Property): string {

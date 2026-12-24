@@ -184,7 +184,7 @@ Supply shows what is being built near a property, how fast homes let there, a li
 ## Updating the rates
 
 - **Every year:** transfer duty, attorney and Deeds Office fees in `officialTariffs.ts`; tax tables in `tax.ts`.
-- **When the repo rate changes:** `PRIME_RATE` and `OFFICIAL_RATE` in `tax.ts`. Saved data keeps the old rate until it is changed under Assumptions.
+- **When the repo rate changes:** `PRIME_RATE` and `OFFICIAL_RATE` in `tax.ts`. Saved data keeps the old rate, and Assumptions and each property that uses it show a warning until it is replaced or, except for the SARS rate, kept as the owner's own. A bond rate or donations tax exemption that the owner entered is left alone.
 - **After each check, even if nothing changed:** set `checkedOn` and the next `recheckOn` for the rate. From its `recheckOn` day, the Assumptions page warns that a rate may be out of date.
 - `reference.test.ts` compares year 1 with another calculator's 2026 figures, so it needs new figures when tariffs change.
 
