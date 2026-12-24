@@ -44,7 +44,7 @@ In order of how much each could mislead someone:
 3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. An accepted placeholder is labelled "accepted, no source" until its value changes or the owner adds a source.
 4. **Blank levies and rates count as R0 in the figures.** The verdict then shows "Incomplete", unless a rule already fails, but the returns still look better than they are.
 5. **Stress test defaults are not marked on the Rules page,** although they are defaults rather than the owner's figures. The label next to each verdict names the bad case while any of its figures is still the default.
-6. **Saved data keeps old rates.** When prime or the SARS rate is updated in the code, existing saved data keeps the old one until it is changed by hand.
+6. **Saved data keeps old rates.** When prime, the SARS rate or the donations tax exemption is updated in the code, existing saved data keeps the old one until it is replaced. An old bond rate or exemption can also be kept as the owner's own. The Assumptions page and each affected property warn about it, but the property list, Compare and quick screen do not.
 7. **Area data can be missing without meaning "nothing there".** Many sources are partial, old or limited to certain cities.
 8. **Terms of use are unsettled** for several sources, which matters before publishing.
 
@@ -400,7 +400,7 @@ Please treat these as settled unless you see a serious problem:
 - [x] Show the placeholder warning on the property list and Compare pages.
 - [x] Warn when levies or rates are blank.
 - [ ] Flag the stress test defaults on the Rules page.
-- [ ] Tell the user when saved prime or SARS rates differ from the current ones.
+- [x] Tell the user when saved prime or SARS rates differ from the current ones.
 - [ ] Add lines or hints for the bank service fee and compliance certificates.
 - [ ] Say when more than one IRR is possible.
 

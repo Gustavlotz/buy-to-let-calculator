@@ -22,6 +22,7 @@ import {
   type ScoreKey,
   type Setting,
   type SupplyKey,
+  isOfficialDefault,
 } from './fields'
 import { upgradeOldFile } from './oldFiles'
 
@@ -96,7 +97,7 @@ export interface Destination {
 export interface CalculatorDocument {
   schemaVersion: typeof SCHEMA_VERSION
   assumptions: Assumptions
-  /** Placeholder defaults that the owner has changed or accepted. */
+  /** Settings that the owner has changed, and placeholder defaults that they accepted. */
   confirmed: AssumptionKey[]
   /** Where the owner found support for a placeholder's default value. */
   defaultSources: Partial<Record<AssumptionKey, string>>
@@ -439,10 +440,13 @@ export function parseDocument(text: string): CalculatorDocument {
   const assumptions = keepOnePlacementFee(
     readSettings(asObject(source.assumptions, 'assumptions'), 'assumptions'),
   )
+  const allAssumptions = { ...defaults.assumptions, ...assumptions }
   return {
     schemaVersion: SCHEMA_VERSION,
-    assumptions: { ...defaults.assumptions, ...assumptions },
-    confirmed: SETTINGS.map((setting) => setting.key).filter((key) => confirmed.includes(key)),
+    assumptions: allAssumptions,
+    confirmed: SETTINGS.map((setting) => setting.key).filter(
+      (key) => confirmed.includes(key) && !isOfficialDefault(key, allAssumptions[key]),
+    ),
     defaultSources: readDefaultSources(source.defaultSources),
     rules: {
       limits: {

@@ -241,6 +241,10 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
 
 export const SETTINGS: Setting[] = SETTING_GROUPS.flatMap((group) => group.settings)
 
+/** Saved settings whose default follows an official rate, so an update in the code can leave them behind. */
+export const OFFICIAL_DEFAULTS = ['bondRatePct', 'officialRatePct', 'donationsExemption'] as const
+export type OfficialDefault = (typeof OFFICIAL_DEFAULTS)[number]
+
 export const DEFAULT_ASSUMPTIONS: Assumptions = {
   depositPct: 10,
   bondRatePct: PRIME_RATE,
@@ -276,6 +280,10 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   trustSetupCost: 0,
   trustAnnualCost: 8_000,
 }
+
+const officialDefaults: readonly AssumptionKey[] = OFFICIAL_DEFAULTS
+export const isOfficialDefault = (key: AssumptionKey, value: unknown): boolean =>
+  officialDefaults.includes(key) && value === DEFAULT_ASSUMPTIONS[key]
 
 export const PROPERTY_LIMITS = {
   price: { unit: 'R', min: 10_000, max: 1_000_000_000 },

@@ -312,6 +312,13 @@ describe('files from before running costs were percentages', () => {
     expect(confirmed).toEqual(['vacancyPct'])
     expect(defaultSources).toEqual({ vacancyPct: 'Agent' })
   })
+  it("does not count the current official rate as the owner's own", () => {
+    const file = { confirmed: ['bondRatePct', 'depositPct'] }
+    expect(load({ ...oldAssumptions, bondRatePct: 10.75 }, {}, file).confirmed).toEqual([
+      'depositPct',
+    ])
+    expect(load({ ...oldAssumptions, bondRatePct: 10.25 }, {}, file).confirmed).toHaveLength(2)
+  })
   it('moves an entered value growth from the stress cases to the assumptions', () => {
     const { rules } = emptyDocument()
     const stress = {
