@@ -35,5 +35,11 @@ export interface Source {
   source: string
   url: string
   checkedOn: string
+  /** The first day on which the value may have changed. Left out for an estimate. */
+  recheckOn?: string
   note?: string
 }
+
+/** The rates that may have changed by `today`, a day such as "2026-12-23". */
+export const ratesToRecheck = (sources: Source[], today: string): Source[] =>
+  sources.filter(({ recheckOn }) => recheckOn !== undefined && recheckOn <= today)

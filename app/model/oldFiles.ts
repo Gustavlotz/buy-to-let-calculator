@@ -78,17 +78,25 @@ export function upgradeOldFile(file: Json): Json {
       typeof valueGrowthPct === 'number' && valueGrowthPct !== OLD_VALUE_GROWTH[name]
     return isEntered ? valueGrowthPct : undefined
   }
+  const growth = {
+    valueGrowthBadPct: growthOf('bad'),
+    valueGrowthGoodPct: growthOf('best'),
+  }
+  const entered = Object.entries(growth).flatMap(([key, value]) =>
+    value === undefined ? [] : [key],
+  )
+  const confirmed: unknown[] = Array.isArray(file.confirmed) ? file.confirmed : []
   const sources = file.defaultSources
   return {
     ...file,
     assumptions: {
       ...Object.fromEntries(kept),
-      valueGrowthBadPct: growthOf('bad'),
-      valueGrowthGoodPct: growthOf('best'),
+      ...growth,
     },
-    confirmed: Array.isArray(file.confirmed)
-      ? file.confirmed.map((key: unknown) => (key === 'occupancyPct' ? 'vacancyPct' : key))
-      : [],
+    confirmed: [
+      ...confirmed.map((key) => (key === 'occupancyPct' ? 'vacancyPct' : key)),
+      ...entered,
+    ],
     defaultSources: isObject(sources) ? { vacancyPct: sources.occupancyPct, ...sources } : sources,
     properties: Array.isArray(file.properties)
       ? file.properties.map((property: unknown) => upgradeProperty(property, shared))

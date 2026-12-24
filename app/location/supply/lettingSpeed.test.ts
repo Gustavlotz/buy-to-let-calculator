@@ -141,6 +141,28 @@ describe('findLettingSpeed', () => {
   })
 })
 
+describe('findSaleLink', () => {
+  beforeEach(() => {
+    vi.mocked(findMunicipality).mockReset().mockResolvedValue({ code: 'CPT', district: 'CPT' })
+    fetchMock.mockReset()
+    serve(page())
+  })
+  const find = async (address: string) => {
+    vi.resetModules()
+    const { findSaleLink } = await import('./saleLink')
+    return findSaleLink({ ...place, address })
+  }
+
+  it.each([
+    ['Mowbray, Cape Town', { isTown: false, url: `${SITE}/for-sale/cape-town/mowbray/8677` }],
+    ['Nowhere, Paarl', { isTown: true, url: `${SITE}/for-sale/paarl/344` }],
+    ['Laingsburg', null],
+  ])('links to the sale page for %s without reading it', async (address, expected) => {
+    await expect(find(address)).resolves.toEqual(expected)
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([PROVINCE])
+  })
+})
+
 describe('findLettingAgents', () => {
   it('asks Google for estate agents nearby', async () => {
     vi.mocked(findNearbyOnce).mockResolvedValue([])
