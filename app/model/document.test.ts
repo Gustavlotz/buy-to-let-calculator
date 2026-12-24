@@ -320,6 +320,7 @@ describe('files from before running costs were percentages', () => {
     }
     const saved = load(oldAssumptions, {}, { rules: { ...rules, stress } })
     expect(saved.assumptions).toMatchObject({ valueGrowthGoodPct: 8, valueGrowthBadPct: 2 })
+    expect(saved.confirmed).toEqual(['valueGrowthGoodPct'])
     expect(saved.rules.stress).toEqual(rules.stress)
   })
   it.each([120, null, '92'])('rejects an occupancy of %s', (occupancyPct) => {

@@ -60,6 +60,7 @@ export const officialTariffSources: Source[] = [
     source: 'SARS',
     url: 'https://www.sars.gov.za/tax-rates/transfer-duty/',
     checkedOn,
+    recheckOn: '2027-03-01',
   },
   {
     what: 'Attorney fees',
@@ -67,6 +68,7 @@ export const officialTariffSources: Source[] = [
     source: 'Law Society of South Africa',
     url: 'https://www.lssa.org.za/wp-content/uploads/2026/06/CONVEYANCING-FEE-GUIDELINES-2026-FINAL.pdf',
     checkedOn,
+    recheckOn: '2027-07-01',
     note: 'A guideline: attorneys may charge more or less.',
   },
   {
@@ -75,6 +77,7 @@ export const officialTariffSources: Source[] = [
     source: 'MortgageCalculator.co.za',
     url: 'https://mortgagecalculator-za.pages.dev/guides/deeds-office-fees',
     checkedOn,
+    recheckOn: '2027-04-01',
     note: 'A copy of the gazetted table, not the gazette itself. Check against the gazette.',
   },
   {

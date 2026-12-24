@@ -5,15 +5,15 @@ import type { Place } from '../../location/shared'
 import {
   findBuildingSites,
   findDevelopments,
-  findHomesForSale,
   findLettingAgents,
   findLettingSpeed,
+  findSaleLink,
   findSatelliteViews,
   findVacantLand,
   type Development,
   type Developments,
-  type HomesForSale,
   type LettingSpeed,
+  type SaleLink,
   type VacantLand,
 } from '../../location/supply'
 import { emptyProperty } from '../../model/document'
@@ -25,7 +25,7 @@ vi.mock(import('../../location/supply'), async (original) => ({
   findSatelliteViews: vi.fn<typeof findSatelliteViews>(),
   findVacantLand: vi.fn<typeof findVacantLand>(),
   findDevelopments: vi.fn<typeof findDevelopments>(),
-  findHomesForSale: vi.fn<typeof findHomesForSale>(),
+  findSaleLink: vi.fn<typeof findSaleLink>(),
   findLettingAgents: vi.fn<typeof findLettingAgents>(),
   findLettingSpeed: vi.fn<typeof findLettingSpeed>(),
 }))
@@ -66,19 +66,7 @@ const speed: LettingSpeed = {
   updatedOn: '2026-12-23',
   url: 'https://findhomes.test/mowbray',
 }
-const homes: HomesForSale = {
-  area: 'Mowbray',
-  isTown: false,
-  summaries: [
-    {
-      name: 'Homes, land and farms',
-      count: 1013,
-      prices: { lowest: 950_000, median: 1_500_000, highest: 7_800_000 },
-    },
-    { name: 'Townhouses', count: 0, prices: null },
-  ],
-  url: 'https://findhomes.test/for-sale/mowbray',
-}
+const saleLink: SaleLink = { isTown: false, url: 'https://findhomes.test/for-sale/mowbray' }
 const sites = [
   {
     title: 'Mapped as being built',
@@ -116,7 +104,7 @@ describe('SupplyModule', () => {
     vi.mocked(findVacantLand).mockReset().mockResolvedValue(land)
     vi.mocked(findSatelliteViews).mockReset().mockResolvedValue(views)
     vi.mocked(findDevelopments).mockReset().mockResolvedValue(developments)
-    vi.mocked(findHomesForSale).mockReset().mockResolvedValue(homes)
+    vi.mocked(findSaleLink).mockReset().mockResolvedValue(saleLink)
     vi.mocked(findLettingSpeed).mockReset().mockResolvedValue(speed)
     vi.mocked(findLettingAgents).mockReset().mockResolvedValue(agents)
   })
@@ -130,7 +118,7 @@ describe('SupplyModule', () => {
     expect(findBuildingSites).not.toHaveBeenCalled()
     expect(findVacantLand).not.toHaveBeenCalled()
     expect(findSatelliteViews).not.toHaveBeenCalled()
-    expect(findHomesForSale).not.toHaveBeenCalled()
+    expect(findSaleLink).not.toHaveBeenCalled()
     expect(findLettingSpeed).not.toHaveBeenCalled()
     expect(findLettingAgents).not.toHaveBeenCalled()
     expect(wrapper.findAll('a')).toHaveLength(0)
@@ -217,34 +205,29 @@ describe('SupplyModule', () => {
     expect(text).toContain('Mowbray Lettings')
     expect(text).not.toContain('no public figures')
   })
-  it('shows what is for sale, with the credit', async () => {
+  it('links to what is for sale in the suburb', async () => {
     const wrapper = await mountModule()
-    const rows = wrapper
-      .findAll('tbody tr')
-      .map((row) => row.findAll('th, td').map((cell) => cell.text()))
-    expect(rows).toEqual([
-      ['Homes, land and farms', '1\u00a0013', 'R1,5m', 'R950k', 'R7,8m'],
-      ['Townhouses', '0', 'None', 'None', 'None'],
-    ])
-    expect(plainText(wrapper)).toContain('For sale in Mowbray now')
-    expect(plainText(wrapper)).not.toContain('whole town')
-    expect(wrapper.find('a[href="https://findhomes.test/for-sale/mowbray"]').exists()).toBe(true)
+    const link = wrapper.get('a[href="https://findhomes.test/for-sale/mowbray"]')
+    expect(link.text()).toContain('for sale in this suburb on FindHomes')
+    expect(plainText(wrapper)).not.toContain('found no page for the suburb')
   })
-  it('says when the sale figures are for the town, or missing', async () => {
-    vi.mocked(findHomesForSale).mockResolvedValueOnce({ ...homes, isTown: true })
-    expect(plainText(await mountModule())).toContain('these are for the whole town')
-    vi.mocked(findHomesForSale).mockResolvedValueOnce(null)
-    expect(plainText(await mountModule())).toContain('no sale figures for this location')
+  it('says when the sale link is for the town, or missing', async () => {
+    vi.mocked(findSaleLink).mockResolvedValueOnce({ ...saleLink, isTown: true })
+    const text = plainText(await mountModule())
+    expect(text).toContain('for sale in this town on FindHomes')
+    expect(text).toContain('The app found no page for the suburb')
+    vi.mocked(findSaleLink).mockResolvedValueOnce(null)
+    expect(plainText(await mountModule())).toContain('No FindHomes page was found')
   })
   it('explains a failed sale search and tries again', async () => {
-    vi.mocked(findHomesForSale).mockRejectedValueOnce(new Error('Down'))
+    vi.mocked(findSaleLink).mockRejectedValueOnce(new Error('Down'))
     const wrapper = await mountModule()
     const search = wrapper.get('output[aria-label="Homes for sale search"]')
     expect(search.text()).toBe('Down')
     await wrapper.get('.actions button').trigger('click')
     await flushPromises()
     expect(search.text()).toBe('')
-    expect(plainText(wrapper)).toContain('For sale in Mowbray now')
+    expect(wrapper.find(`a[href="${saleLink.url}"]`).exists()).toBe(true)
   })
   it('lists the developments', async () => {
     const text = (await mountModule()).text().replaceAll(/\s+/g, ' ')

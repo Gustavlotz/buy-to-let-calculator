@@ -1,6 +1,6 @@
 # Rental property calculator: documentation and current state
 
-State of `main` at commit `19597e5`, 2026-12-23. This document is self-contained: you should not need the repository to review it. File paths are given for anyone who has it.
+State of `main` at commit `19597e5`, 2026-12-23, with the changes to rates, placeholders and units for sale of 2026-12-24. This document is self-contained: you should not need the repository to review it. File paths are given for anyone who has it.
 
 **Contents**
 
@@ -25,7 +25,7 @@ The app models, stress tests and compares South African buy-to-let properties bo
 | Area | State |
 |---|---|
 | Calculator, stress tests, rules, comparison | Built. Upfront cash and pre-tax year 1 cash flow match another calculator for an individual owner. Tax and multi-year results have not been checked by a specialist |
-| Assumptions | Working, but 12 of the 33 defaults are placeholders |
+| Assumptions | Working, but 21 of the 33 defaults are placeholders |
 | Area information (schools, transport, travel times, jobs, safety, water, municipal, supply) | Built. Coverage is uneven outside the big metros |
 | Overall area risk rating | Not built |
 | Automatic refresh of area data on a published site | Not built |
@@ -39,7 +39,7 @@ The app models, stress tests and compares South African buy-to-let properties bo
 
 In order of how much each could mislead someone:
 
-1. **Placeholder assumptions drive every result.** Vacancy, maintenance, other running costs, tax rate and funding split are stand-ins until the owner changes them. The growth figures are the owner's own, without a source.
+1. **Placeholder assumptions drive every result.** Vacancy, maintenance, other running costs, tax rate and funding split are stand-ins until the owner changes them. The growth figures are the owner's own, but have no source, so they are marked as placeholders too.
 2. **The tax treatment is unreviewed.** This covers the trust deed, the funding method, section 7C and trust distributions.
 3. **Many defaults have no source.** The property page, the property list and the Compare page say how many next to each verdict. An accepted placeholder is labelled "accepted, no source" until its value changes or the owner adds a source.
 4. **Blank levies and rates count as R0 in the figures.** The verdict then shows "Incomplete", unless a rule already fails, but the returns still look better than they are.
@@ -98,7 +98,7 @@ In order of how much each could mislead someone:
 
 ## 4. Placeholder data and defaults
 
-A placeholder is a stand-in chosen during development, not a researched figure and not the owner's. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 12 apply. With an individual, 8 apply.
+A placeholder is a stand-in chosen during development, not a researched figure. The growth figures are the owner's own, but count as placeholders because they have no source. The app counts and flags these until they are changed or accepted. An accepted one is labelled "accepted, no source" until its value changes or the owner adds a source under Assumptions. With a trust as owner, 21 apply. With an individual, 17 apply.
 
 ### Placeholders
 
@@ -116,6 +116,7 @@ A placeholder is a stand-in chosen during development, not a researched figure a
 | Trust's share of upfront costs | 30% | Trust |
 | Trust's share of monthly shortfalls | 30% | Trust |
 | Interest charged on the funder's loan | 0% | Trust |
+| Growth, nine figures (see below) | 2% to 10% | Both |
 
 The two 30% funding shares are explicitly undecided by the owner.
 
@@ -160,7 +161,7 @@ All rule limits start blank. "Must survive the bad case" starts switched on, so 
 
 ## 5. Rates and tariffs
 
-All were last checked on 2026-12-22. They are in `app/config/tax.ts` and `app/config/officialTariffs.ts`.
+All were last checked on 2026-12-22, except prime. They are in `app/config/tax.ts` and `app/config/officialTariffs.ts`.
 
 | Item | Value used | Source | Confidence |
 |---|---|---|---|
@@ -171,13 +172,13 @@ All were last checked on 2026-12-22. They are in `app/config/tax.ts` and `app/co
 | SARS official interest rate | 8.25% from 1 October 2026 | SARS | Official |
 | Attorney fees | Guideline from 1 July 2026 | Law Society of South Africa | Official guideline; actual quotes vary |
 | Bank initiation fee | R6 037.50 at most, with VAT | Nedbank 2026 fees | One bank's published fee |
-| **Prime rate** | 10.75% | The project spec | **Not taken from a bank or the Reserve Bank.** It fits the SARS rate, which implies a 7.25% repo rate |
+| Prime rate | 10.75% | South African Reserve Bank, checked 2026-12-24 | Official |
 | **Deeds Office fees** | From 1 April 2026 | MortgageCalculator.co.za | **Secondary copy.** Not checked against the gazette |
 | **Attorney sundries** | R2 200 each for transfer and bond | Worked back from the Risk Estate calculator | **Estimate.** No published source found |
 
 **Section 20A (ring-fencing of rental losses):** the warning appears only for an individual owner, from a 39% marginal rate, which is income above R695 800 in the app's table. A 2025 proposal would lower the income threshold to R673 000 from 1 March 2026, but its enactment was not confirmed. If it applies, the app gives no warning for incomes between R673 000 and R695 800.
 
-**Upkeep:** tariffs and tax tables change yearly, and prime and the SARS rate change with the repo rate. All are updated by hand in the code.
+**Upkeep:** tariffs and tax tables change yearly, and prime and the SARS rate change with the repo rate. All are updated by hand in the code. The Assumptions page warns from the day each may have changed.
 
 ## 6. How the calculations work
 
@@ -274,7 +275,7 @@ The area modules inform the owner; nothing in them changes the financial results
 | Vacant land | Cape Town and Ekurhuleni, live | Cape Town's are 2023 plans. Only about 10% of Ekurhuleni's stands have a land use |
 | Satellite photos | Sentinel-2 through Microsoft, national | 10 m per pixel: shows cleared land and large sites, not houses |
 | How fast homes let | FindHomes, Western Cape | Not matched on size or rent. A withdrawn advert counts as let. Days to let is read from page text and disappears if FindHomes rewords it |
-| Units for sale | FindHomes, Western Cape | Read from page text, so the search fails if FindHomes rewords it. Includes land and farms; not matched on bedrooms or price |
+| Units for sale | A link to FindHomes, Western Cape | No figures in the app: browsers block reading the sale pages from another site |
 | Letting agents | Google Places, national | Cannot tell letting agents from sales agents |
 | Similar units to let, days to let, similar units for sale | **Counted by hand** on listing sites | No public API. The app asks for a new count after 30 days |
 
@@ -365,11 +366,11 @@ There is no CI: Git hooks run the checks on the developer's computer.
 
 ### Gaps
 
-- The four browser tests cover adding a property, turning "No body corporate or HOA" on and off, comparable sales and the quick screen, each with a reload. Compare, rules, import, export and the area modules have no browser test.
+- The five browser tests cover adding a property, turning "No body corporate or HOA" on and off, comparable sales, the quick screen and the property tabs, most with a reload. Compare, rules, import, export and the area modules have no browser test.
 - Tests of the area modules use made-up responses. A source that changes its format will not fail any test.
 - The live sources and Google services were not called for this document. The project notes say the transport and travel features had not been tried with a real Google key; whether that has since changed is not recorded.
 - Exporting and importing a checklist has a unit test. Unreadable saved data was checked by hand in Chrome, according to the project notes.
-- The latest mutation report covers only five supply files. Tests caught 356 of 518 deliberate code changes (69%). It says nothing about the calculations.
+- The mutation report of 2026-12-23 on five supply files is the only one summarised here. Tests caught 356 of 518 deliberate code changes (69%). It says nothing about the calculations.
 
 ## 11. Decisions already made
 
@@ -379,7 +380,7 @@ Please treat these as settled unless you see a serious problem:
 - Only official tariffs are used. Property24's fee tables were removed because its terms forbid automatic copying.
 - Properties stay in the browser. A small server may be added for the area lists only.
 - Scraping is acceptable unless a site does not allow it. Terms and `robots.txt` are read first and noted.
-- From FindHomes' sale pages, only the page summary is used, not the listings.
+- FindHomes' sale pages are only linked to, not read.
 - Area modules should help show high or low risk rather than give details. The rating itself comes later.
 - Checks run in Git hooks, with no CI.
 
@@ -390,7 +391,7 @@ Please treat these as settled unless you see a serious problem:
 - [ ] Replace or accept all placeholder assumptions, including both funding shares.
 - [ ] Have a trust tax specialist review the deed, funding method and tax formulas (section 13).
 - [ ] Confirm the section 20A threshold, and change when the warning starts if it is R673 000.
-- [ ] Check Deeds Office fees against the gazette, and prime against the Reserve Bank or a bank.
+- [ ] Check Deeds Office fees against the gazette.
 - [ ] Replace the R2 200 sundries with a real attorney's quote.
 - [ ] Check the multi-year results against an independent spreadsheet.
 

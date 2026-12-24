@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emptyDocument } from '../model/document'
 import { confirmSetting, doc, unconfirmedSettings } from '../model/store'
 import AssumptionsPage from './assumptions.vue'
@@ -8,6 +8,9 @@ import AssumptionsPage from './assumptions.vue'
 describe('assumptions page', () => {
   beforeEach(() => {
     doc.value = emptyDocument()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('counts the placeholders and drops the ones that are accepted', () => {
@@ -31,5 +34,19 @@ describe('assumptions page', () => {
     expect(status()).not.toContain('no source')
     expect(wrapper.text()).not.toContain('Accepted, no source')
     expect(wrapper.find('.source input').exists()).toBe(true)
+  })
+  it('marks the growth figures as placeholders', () => {
+    const growth = unconfirmedSettings().filter((key) => key.includes('Growth'))
+    expect(growth).toHaveLength(9)
+  })
+  it('warns about rates from the day they may have changed', () => {
+    const warningOn = (day: string) => {
+      vi.useFakeTimers({ now: new Date(`${day}T10:00:00Z`), toFake: ['Date'] })
+      const note = mount(AssumptionsPage).find('p.warning')
+      return note.exists() ? note.text().replaceAll(/\s+/g, ' ') : ''
+    }
+    expect(warningOn('2026-12-31')).toBe('')
+    expect(warningOn('2027-01-27')).toContain('out of date: Bank initiation fee. Compare')
+    expect(warningOn('2027-01-28')).toContain('Prime rate, Official interest rate')
   })
 })

@@ -3,7 +3,9 @@ import { computed } from 'vue'
 import RingFenceWarning from '../components/RingFenceWarning.vue'
 import SettingField from '../components/SettingField.vue'
 import { officialTariffSources } from '../config/officialTariffs'
+import { ratesToRecheck } from '../config/tariffTypes'
 import { TAX_SOURCES } from '../config/tax'
+import { localToday } from '../format'
 import { SETTING_GROUPS, type Setting } from '../model/fields'
 import {
   acceptedDefaults,
@@ -28,6 +30,7 @@ function accept(settings: Setting[]): void {
   for (const { key } of settings) confirmSetting(key)
 }
 const sources = [...officialTariffSources, ...TAX_SOURCES]
+const toRecheck = ratesToRecheck(sources, localToday())
 </script>
 
 <template>
@@ -47,6 +50,11 @@ const sources = [...officialTariffSources, ...TAX_SOURCES]
         Change the value or add a source to remove that label.
       </template>
     </output>
+    <p v-if="toRecheck.length" class="warning" role="note">
+      <strong>These rates may be out of date:</strong>
+      {{ toRecheck.map(({ what }) => what).join(', ') }}. Compare them with their sources in the
+      table below.
+    </p>
     <RingFenceWarning :assumptions="doc.assumptions" />
 
     <section v-for="group in groups" :key="group.title" class="card stack">

@@ -24,12 +24,11 @@ export async function readPage(path: string, signal?: AbortSignal): Promise<stri
   return response.text()
 }
 
-/** The areas that a page links to, in one section of the site. */
-export function readAreaLinks(html: string, section: 'rental-insights' | 'for-sale'): AreaPage[] {
-  const links = html.matchAll(/\/([a-z-]+)(\/([a-z\d-]+)(?:\/([a-z\d-]+))?\/\d+)/g)
+function readAreaLinks(html: string): AreaPage[] {
+  const links = html.matchAll(/\/rental-insights(\/([a-z\d-]+)(?:\/([a-z\d-]+))?\/\d+)/g)
   return [...links]
-    .filter(([, found, , town = '']) => found === section && !NOT_TOWNS.has(town))
-    .map(([, , path = '', town = '', suburb]) => ({ path, town, suburb }))
+    .filter(([, , town = '']) => !NOT_TOWNS.has(town))
+    .map(([, path = '', town = '', suburb]) => ({ path, town, suburb }))
 }
 
 /** Kept until the app is closed. */
@@ -38,7 +37,7 @@ let knownPages: AreaPage[] | undefined
 async function loadAreaPages(signal?: AbortSignal): Promise<AreaPage[]> {
   if (knownPages) return knownPages
   const html = await readPage(PROVINCE_PAGE, signal)
-  const pages = readAreaLinks(html, 'rental-insights')
+  const pages = readAreaLinks(html)
   if (!pages.some(({ suburb }) => suburb)) throw new Error('FindHomes did not list its suburbs')
   knownPages = pages
   return pages
@@ -55,7 +54,7 @@ const toSlug = (name: string) =>
     .replace(/^v-(?:and-)?a-waterfront$/, 'waterfront')
 
 /** The page of the address's suburb, or else of its town. */
-export function choosePage(pages: AreaPage[], address: string): AreaPage | undefined {
+function choosePage(pages: AreaPage[], address: string): AreaPage | undefined {
   const parts = new Set(address.split(',').map((part) => toSlug(part)))
   const towns = pages.filter(({ town, suburb }) => !suburb && parts.has(town))
   // Addresses say Cape Town for the whole metro, where FindHomes has towns such as Blouberg.

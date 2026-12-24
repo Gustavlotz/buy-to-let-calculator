@@ -80,13 +80,13 @@ Agreed 2026-12-22. All three parts are built, but not yet tried with a real Goog
 
 ## Supply plan
 
-All five parts are built (2026-12-23). How they work is under "Supply" in the README. Four get data live, of which two also keep the owner's own figure; rental competition is counted by hand until there is a source.
+All five parts are built (2026-12-23). How they work is under "Supply" in the README. Three get data live, one of which also keeps the owner's own figure; units for sale is a link with a hand count, and rental competition is counted by hand until there is a source.
 
 | Part | Now | What could replace or extend it |
 |---|---|---|
 | Planned developments | Live for Cape Town, Johannesburg and Ekurhuleni, with the stage, and an estimated completion for Cape Town | See "Sources looked at" below. No source gives a completion date |
 | Construction on the ground | Homes being built and finished, live for Cape Town. Mapped building sites for the whole country, from a saved OpenStreetMap list. Vacant land, live for Cape Town and Ekurhuleni. Two dated satellite photos, a year apart, for anywhere | Vacant land for Johannesburg, Durban and Tshwane: no source found. Johannesburg has only a 2018 valuation layer, and Durban only building footprints from 2016 |
-| Units for sale | Live totals and asking prices for the Western Cape from FindHomes. Similar units are counted by hand | As below. Matching bedrooms and price would mean reading each listing, which the owner decided against without FindHomes' permission |
+| Units for sale | A link to FindHomes' sale page for the suburb or town, Western Cape only. Similar units are counted by hand | FindHomes' sale pages cannot be read from another site in a browser. Ask FindHomes for permission before reading them through a server |
 | Rental competition | Counted by hand | Property24 and Private Property have no public API, and their terms forbid scraping (read on 2026-12-23, see "Supply" in the README). Ask them for a data licence or written permission |
 | How fast they let | Live for the Western Cape from FindHomes, with estate agents from Google. The owner's own figure is entered by hand | FindHomes plans to cover other provinces; then extend the check in `findHomes.ts`. Its MCP server needs a paid account. TPN, PayProp and Lightstone: no public API found |
 
@@ -105,14 +105,14 @@ All five parts are built (2026-12-23). How they work is under "Supply" in the RE
 ## Decisions from the owner
 
 - Never sell (2026-12-23). The sale, selling costs, capital gains tax and funder return were removed. The projection runs for the bond term, and the property return counts the equity still held.
-- Growth has a bad, normal and good figure: rent 3/6/10%, costs 9/7/5%, property value 2/5/10% (2026-12-23).
+- Growth has a bad, normal and good figure: rent 3/6/10%, costs 9/7/5%, property value 2/5/10% (2026-12-23). They have no source, so they are marked as placeholders (2026-12-24).
 - Vacancy, maintenance and the special levy allowance are percentages. Only one placement fee applies: a share of rent or a fixed amount. Special levies are never deducted from taxable profit (2026-12-23).
 - All trust profit is distributed, and the trust already exists, so its setup cost is R0 (2026-12-23).
 - Rent comes off first; only the shortfall is split between the trust and the individual.
 - The funding split percentages are undecided: "We can configure it later". Both default to 30% as placeholders.
 
 - Scraping is fine, unless the site does not allow it (2026-12-23). Before adding a source, read its terms and `robots.txt`, and note in the README what they say and the date.
-- FindHomes' sale pages: read only the summary of each page, not the listings, because its terms and its `llms.txt` contradict each other (2026-12-23).
+- FindHomes' sale pages: only link to them (2026-12-24). Browsers block reading them from another site, and its terms and its `llms.txt` contradict each other, so ask before using a proxy.
 - Use only the official tariffs (2026-12-23). The Property24 fee tables and `npm run update-rates` were removed, because Property24's terms forbid automatic copying. Files saved with that option still open and use the official tariffs.
 - Move from plain Vue and Vite to Nuxt (2026-12-22). It stays browser-only (`ssr: false`).
 - The school list must stay current by itself, with no command to run (2026-12-22). It is checked again 30 days after a successful check and is not in git. The static build includes it: the department reserves all rights, but the owner chose to publish without asking (2026-12-22).
@@ -137,10 +137,10 @@ The full text is in the original Claude Code chat. This is a summary of it.
 
 ## Figures: what is solid and what is not
 
-All checked 2026-12-22; URLs are in `app/config/`.
+All checked 2026-12-22, except prime; URLs are in `app/config/`.
 
 - **From official sources:** transfer duty, attorney fee guideline (LSSA, from 1 July 2026), tax tables, donations tax, official interest rate 8.25%.
-- **Prime, 10.75%:** from the spec; the reference calculator uses it too.
+- **Prime, 10.75%:** from the Reserve Bank, checked 2026-12-24.
 - **Deeds Office fees:** from a secondary website, not the gazette.
 - **Attorney sundries, R2 200 each:** inferred from the reference calculator's totals. Not published anywhere I found.
 
@@ -155,4 +155,4 @@ All checked 2026-12-22; URLs are in `app/config/`.
 - Maximum offer assumes the property is still worth the asking price, so a lower offer does not lower its later value.
 - "Survives the bad case": the individual covers each month up to the monthly limit; anything above it comes from cash left after buying, which must not run out.
 
-Defaults for deposit, vacancy, maintenance, the levy allowance, insurance, other costs, marginal rate, trust admin, funding shares, loan interest and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `app/model/fields.ts`.
+Defaults for deposit, vacancy, maintenance, the levy allowance, insurance, other costs, marginal rate, trust admin, funding shares, loan interest and hurdle return are my stand-ins, not the owner's figures. They carry `placeholder: true` in `app/model/fields.ts`. The nine growth figures are the owner's, but carry it too because they have no source.

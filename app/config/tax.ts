@@ -1,6 +1,9 @@
 import type { Source } from './tariffTypes'
 
 const checkedOn = '2026-12-22'
+/** From https://www.resbank.co.za/en/home/what-we-do/monetary-policy/monetary-policy-committee */
+const nextRepoDecision = '2027-01-28'
+const nextTaxYear = '2027-03-01'
 
 export const VAT_RATE = 0.15
 
@@ -41,10 +44,10 @@ export const TAX_SOURCES: Source[] = [
   {
     what: 'Prime rate',
     value: '10,75%',
-    source: 'Project spec, November 2026',
-    url: 'https://riskestate.com/buy-to-let-calculator',
-    checkedOn,
-    note: 'Matches the SARS official rate, which implies a repo rate of 7,25%.',
+    source: 'South African Reserve Bank',
+    url: 'https://www.resbank.co.za/en/home/what-we-do/statistics/key-statistics/current-market-rates',
+    checkedOn: '2026-12-24',
+    recheckOn: nextRepoDecision,
   },
   {
     what: 'Official interest rate',
@@ -52,6 +55,7 @@ export const TAX_SOURCES: Source[] = [
     source: 'SARS Table 3',
     url: 'https://www.sars.gov.za/legal-pub-irt-03-interest-rates-table-3',
     checkedOn,
+    recheckOn: nextRepoDecision,
   },
   {
     what: 'Personal tax brackets',
@@ -59,6 +63,7 @@ export const TAX_SOURCES: Source[] = [
     source: 'SARS',
     url: 'https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/',
     checkedOn,
+    recheckOn: nextTaxYear,
   },
   {
     what: 'Trust income tax',
@@ -66,6 +71,7 @@ export const TAX_SOURCES: Source[] = [
     source: 'Budget 2026 tax guide',
     url: budgetGuide,
     checkedOn,
+    recheckOn: nextTaxYear,
   },
   {
     what: 'Donations tax',
@@ -73,6 +79,7 @@ export const TAX_SOURCES: Source[] = [
     source: 'Budget 2026 tax guide',
     url: budgetGuide,
     checkedOn,
+    recheckOn: nextTaxYear,
   },
   {
     what: 'Bank initiation fee',
@@ -80,5 +87,6 @@ export const TAX_SOURCES: Source[] = [
     source: 'Nedbank 2026 fees',
     url: 'https://business.nedbank.co.za/content/dam/nedbank/pdfs/rates-and-fees/sbs-asset-related-fees-2026.pdf',
     checkedOn,
+    recheckOn: '2027-01-01',
   },
 ]

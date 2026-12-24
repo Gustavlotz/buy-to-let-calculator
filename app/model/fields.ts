@@ -37,7 +37,7 @@ const yesNo = [
 ]
 const amount = { kind: 'number', unit: 'R', min: 0, max: 10_000_000 } as const
 const share = { kind: 'number', unit: '%', min: 0, max: 100 } as const
-const growth = { kind: 'number', unit: '%', min: -20, max: 30 } as const
+const growth = { kind: 'number', unit: '%', min: -20, max: 30, placeholder: true } as const
 const rate = { kind: 'number', unit: '%', min: 0, max: 40 } as const
 
 /** From https://www.payprop.com/blog/how-agency-fees-are-changing-in-south-africa (14 May 2026). */
